@@ -83,4 +83,24 @@ A dated list of `analogy` / `source-domain` / `application` triples.
 
 ## progress.md (Orchestrator)
 
-A milestone checklist with statuses, plus a streak/coverage summary.
+```markdown
+---
+topic: <slug>
+started: <YYYY-MM-DD>
+---
+
+## Milestones
+
+- [ ] Week 1 — <verifiable outcome>
+- [ ] Week 2 — <verifiable outcome>
+
+## Streak
+
+<!-- last active date + consecutive active days -->
+
+## Coverage
+
+<!-- fraction of milestones completed -->
+```
+
+The orchestrator checks off milestones as the learner completes them and updates the streak and coverage on each session.

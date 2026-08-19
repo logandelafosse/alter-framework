@@ -1,0 +1,21 @@
+{
+  "name": "alter-templates",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "spaced-repetition",
+    "socratic-quiz",
+    "feynman",
+    "progress-dashboard",
+    "cornell-notes"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "vitest": "^2.1.1"
+  }
+}

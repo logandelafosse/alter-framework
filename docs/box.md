@@ -45,20 +45,37 @@ Validate with `node scripts/check-curriculum.mjs courses/<topic-slug>/curriculum
 
 ## library.md (Librarian)
 
-One entry per curated ground-truth source:
+Must start with a YAML frontmatter block, then two sections, in order.
 
-```yaml
+```markdown
+---
+topic: <slug>
+milestone: <which milestone these sources serve>
+---
+
+## Sources
+
 - title:
   kind:          # textbook | paper | primary-doc | video | course | tool
   url:
   authority:     # why this source is ground-truth
   use:           # what to read/watch/do with it
   ignore:        # what adjacent noise to skip
+
+## Ignore
+
+<!-- what to avoid entirely, and why -->
 ```
+
+- At least three sources, each with all six fields.
+- `authority` must justify why the source is ground-truth (primary/canonical, not a secondary write-up).
+- `## Ignore` is explicit — it's the "defense from distraction".
+
+Validate with `node scripts/check-library.mjs courses/<topic-slug>/library.md`.
 
 ## notes/ (Tutor)
 
-One file per session, frontmatter with `date` and `topic`, then a `## Confusions` section and an `## Active-recall prompts` section.
+One file per session. Frontmatter with `date` and `topic`, then a `## Confusions` section and an `## Active-recall prompts` section.
 
 ## insights.md (Roommate)
 

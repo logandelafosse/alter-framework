@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-19T00:00:00.000Z",
+  "title": "Design System: ALTER",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Warm Gold", "canonical": "#E6B422", "tonalRamp": ["#2E2406", "#4A3A0A", "#66500E", "#836612", "#9F7C16", "#BC921A", "#D8A81E", "#F5C95B"] },
+      "primary-hover": { "role": "primary", "displayName": "Gold Bright", "canonical": "#F2C744", "tonalRamp": ["#2E2406", "#4A3A0A", "#66500E", "#836612", "#9F7C16", "#BC921A", "#E6B422", "#F2C744"] },
+      "base": { "role": "neutral", "displayName": "Warm Ink", "canonical": "#15130F", "tonalRamp": ["#0A0908", "#15130F", "#211E18", "#2E2A22", "#3C372D", "#4B4538", "#5A5344", "#6A6250"] },
+      "surface": { "role": "neutral", "displayName": "Surface", "canonical": "#1E1B16", "tonalRamp": ["#0A0908", "#12100D", "#1E1B16", "#2A261F", "#373228", "#453F33", "#534C3E", "#625A4A"] },
+      "elevated": { "role": "neutral", "displayName": "Elevated", "canonical": "#272319", "tonalRamp": ["#0A0908", "#161310", "#1E1B16", "#272319", "#33302A", "#403B34", "#4E483F", "#5D564B"] },
+      "sunken": { "role": "neutral", "displayName": "Sunken", "canonical": "#100E0B", "tonalRamp": ["#050404", "#0A0908", "#100E0B", "#1A1712", "#242019", "#2F2A21", "#3A3429", "#463F31"] },
+      "text-primary": { "role": "neutral", "displayName": "Ivory Paper", "canonical": "#F4F0E6", "tonalRamp": ["#1A1917", "#33312E", "#4D4A45", "#66635D", "#807D75", "#9A968D", "#B3B0A6", "#F4F0E6"] },
+      "success": { "role": "status", "displayName": "Success", "canonical": "#4FB37A", "tonalRamp": ["#0E2A1C", "#17432C", "#215D3D", "#2A764D", "#34905E", "#3DA96F", "#4FB37A", "#7FD3A5"] },
+      "warning": { "role": "status", "displayName": "Warning", "canonical": "#E6B422", "tonalRamp": ["#2E2406", "#4A3A0A", "#66500E", "#836612", "#9F7C16", "#BC921A", "#D8A81E", "#F5C95B"] },
+      "danger": { "role": "status", "displayName": "Danger", "canonical": "#E05563", "tonalRamp": ["#3A0F16", "#5A1822", "#7A202E", "#9A293A", "#BA3146", "#D04552", "#E05563", "#F08A94"] },
+      "info": { "role": "status", "displayName": "Info", "canonical": "#6E93E0", "tonalRamp": ["#16233A", "#22355A", "#2F477A", "#3B599A", "#486BBA", "#557DD0", "#6E93E0", "#9AB6EB"] },
+      "grade-again": { "role": "grade", "displayName": "Again", "canonical": "#E05563", "tonalRamp": ["#3A0F16", "#5A1822", "#7A202E", "#9A293A", "#BA3146", "#D04552", "#E05563", "#F08A94"] },
+      "grade-hard": { "role": "grade", "displayName": "Hard", "canonical": "#E08A3C", "tonalRamp": ["#3A1F0A", "#5A3010", "#7A4116", "#9A521C", "#BA6322", "#D07428", "#E08A3C", "#EFAF75"] },
+      "grade-good": { "role": "grade", "displayName": "Good", "canonical": "#4FB37A", "tonalRamp": ["#0E2A1C", "#17432C", "#215D3D", "#2A764D", "#34905E", "#3DA96F", "#4FB37A", "#7FD3A5"] },
+      "grade-easy": { "role": "grade", "displayName": "Easy", "canonical": "#5FB6C4", "tonalRamp": ["#122E33", "#1B474D", "#255F66", "#2E7880", "#38909A", "#41A9B4", "#5FB6C4", "#93D3DC"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The one poster heading per screen; the deliberate sans exception." },
+      "headline": { "displayName": "Headline", "purpose": "Section headings." },
+      "title": { "displayName": "Title", "purpose": "Card and question titles." },
+      "reading": { "displayName": "Reading", "purpose": "Card faces, prompts, answers, notes, explanations." },
+      "body": { "displayName": "Body", "purpose": "Buttons, form text, UI copy." },
+      "label": { "displayName": "Label", "purpose": "Meta, timestamps, chip labels." },
+      "eyebrow": { "displayName": "Eyebrow", "purpose": "The only uppercase; small section markers." }
+    },
+    "shadows": [
+      { "name": "shadow-sm", "value": "0 1px 2px rgba(10, 9, 7, 0.16)", "purpose": "Hover lift on cards and rows." },
+      { "name": "shadow-md", "value": "0 2px 10px rgba(10, 9, 7, 0.22)", "purpose": "Card faces and popped surfaces." },
+      { "name": "shadow-lg", "value": "0 10px 32px rgba(10, 9, 7, 0.38)", "purpose": "Modals, dialogs, dragged cards." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(0.2, 0.7, 0.2, 1)", "purpose": "Default easing." },
+      { "name": "dur-fast", "value": "120ms", "purpose": "Hover, focus, chip toggles." },
+      { "name": "dur-base", "value": "200ms", "purpose": "Reveal, panel, popover." },
+      { "name": "dur-slow", "value": "360ms", "purpose": "Card flip, route change." }
+    ],
+    "breakpoints": [
+      { "name": "rail-collapse", "value": "900px" },
+      { "name": "stack", "value": "720px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single bright surface — the next action.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Continue</button>",
+      "css": ".ds-btn{font:600 15px/1.55 'DM Sans',system-ui,sans-serif;border:none;cursor:pointer;border-radius:var(--r-md);padding:var(--s-3) var(--s-5);transition:transform var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}.ds-btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-hover));color:var(--fg-on-accent);box-shadow:0 4px 20px var(--accent-muted)}.ds-btn-primary:hover{box-shadow:0 6px 24px var(--accent-muted)}.ds-btn-primary:active{transform:scale(0.97)}.ds-btn:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quiet alternative; 1px border, no fill.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Restore draft</button>",
+      "css": ".ds-btn{font:600 15px/1.55 'DM Sans',system-ui,sans-serif;border:none;cursor:pointer;border-radius:var(--r-md);padding:var(--s-3) var(--s-5)}.ds-btn-secondary{background:transparent;border:1px solid var(--line-2);color:var(--fg-1);transition:border-color var(--dur-fast) var(--ease)}.ds-btn-secondary:hover{border-color:var(--line-accent)}.ds-btn:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The recurring low, wide container; hairline border carries hierarchy.",
+      "html": "<div class=\"ds-card\">Card content</div>",
+      "css": ".ds-card{background:var(--surface);border:1px solid var(--line-1);border-radius:var(--r-lg);padding:var(--card-p);color:var(--fg-1);font:400 15px/1.55 'DM Sans',sans-serif;transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}.ds-card:hover{border-color:var(--line-accent);box-shadow:var(--shadow-md)}"
+    },
+    {
+      "name": "Gap Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill flagging a jargon term in a Feynman explanation.",
+      "html": "<span class=\"ds-chip\">jargon</span>",
+      "css": ".ds-chip{font:400 13px/1.55 'DM Sans',sans-serif;border:1px solid var(--danger);background:var(--incorrect-bg);color:var(--fg-1);border-radius:var(--r-full);padding:var(--s-1) var(--s-3)}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Sunken well; placeholder is a prompt, not 'Type here'.",
+      "html": "<input class=\"ds-input\" placeholder=\"Explain it like I'm five\" />",
+      "css": ".ds-input{background:var(--sunken);border:1px solid var(--line-2);border-radius:var(--r-md);color:var(--fg-1);font:400 15px/1.55 'DM Sans',sans-serif;padding:var(--s-3)}.ds-input:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}"
+    },
+    {
+      "name": "StateNote (Correct)",
+      "kind": "custom",
+      "refersTo": "statenote",
+      "description": "The canonical feedback treatment: border + left edge + wash + label.",
+      "html": "<div class=\"ds-note\"><span class=\"ds-note-label\">Correct</span>That matches the source. Next interval: 6 days.</div>",
+      "css": ".ds-note{border:1px solid var(--line-1);border-left:2px solid var(--correct);background:var(--correct-bg);border-radius:var(--r-md);padding:var(--s-4);color:var(--fg-1);font:400 15px/1.55 'DM Sans',sans-serif}.ds-note-label{display:block;font:600 11px/1.25 'DM Sans',sans-serif;letter-spacing:0.05em;text-transform:uppercase;color:var(--correct);margin-bottom:var(--s-2)}"
+    },
+    {
+      "name": "GradeBar",
+      "kind": "custom",
+      "refersTo": "gradebar",
+      "description": "Four equal grade buttons; never nudges toward Good.",
+      "html": "<div class=\"ds-gradebar\"><button>Again <kbd>1</kbd></button><button>Hard <kbd>2</kbd></button><button class=\"on\">Good <kbd>3</kbd></button><button>Easy <kbd>4</kbd></button></div>",
+      "css": ".ds-gradebar{display:flex;gap:var(--s-2)}.ds-gradebar button{flex:1;min-height:44px;border:1px solid var(--line-2);background:transparent;color:var(--fg-1);border-radius:var(--r-md);font:500 13px/1.55 'DM Sans',sans-serif;cursor:pointer}.ds-gradebar button.on{border-color:var(--grade-good);background:var(--grade-good-bg);color:var(--grade-good)}.ds-gradebar kbd{font-family:ui-monospace,monospace;font-size:11px;color:var(--fg-3)}"
+    },
+    {
+      "name": "MasteryDot",
+      "kind": "custom",
+      "refersTo": "masterydot",
+      "description": "10px progress dot; saturation, not hue.",
+      "html": "<span class=\"ds-dot ds-dot-learning\" aria-label=\"Learning\"></span>",
+      "css": ".ds-dot{display:inline-block;width:10px;height:10px;border-radius:999px;background:var(--mastery-new);border:1.5px solid var(--mastery-new)}.ds-dot-learning{background:var(--mastery-learning);border-color:var(--mastery-learning)}.ds-dot-mastered{background:var(--mastery-mastered);border-color:var(--mastery-mastered);box-shadow:0 0 0 3px var(--grade-good-bg)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Scholar's Desk",
+    "overview": "A warm, focused place of study: ink, paper, and one brass lamp. ALTER is an AI self-learning suite, and its interface should feel like the desk of a serious but unhurried student — nothing to click except the next real step, nothing to read except the material. Warm ink on ivory paper, one gold accent, serif for what you read, sans for what you act on.\n\nThe system is optimized for long, focused sessions: low glare, comfortable measure, generous but disciplined spacing, and a dark mode as the default so the screen never shouts. It is editorial rather than app-store; the typography carries the personality, and chrome recedes. Distraction is the enemy, so visual noise — badges, upsells, decoration, motion for its own sake — is absent by policy.",
+    "keyCharacteristics": [
+      "Warm, editorial, scholarly; calm and low-distraction.",
+      "Dark (warm ink) is the default; light (ivory paper) is an equal, not a fallback.",
+      "One gold accent that always means 'the next action.'",
+      "Serif for reading, sans for acting; sentence case everywhere.",
+      "Borders carry hierarchy; shadows mean only 'floating.'"
+    ],
+    "rules": [
+      { "name": "The One Bright Surface Rule", "body": "Gold is the only saturated, always-on color in the product. If two things on a screen are gold and bright, one of them shouldn't be there.", "section": "colors" },
+      { "name": "The Warm Ink, Ivory Paper Rule", "body": "Never pure black, never pure white. Ink is #15130F (warm near-black); paper is #F4F0E6 (warm near-white).", "section": "colors" },
+      { "name": "The Serif Reads, Sans Acts Rule", "body": "Anything the learner thinks about is Source Serif; anything they click is DM Sans.", "section": "typography" },
+      { "name": "The Borders Carry Hierarchy Rule", "body": "Resting cards use hairlines, not shadows. A hard drop shadow on a resting card is a bug.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do style everything from var(--*); no raw hex values in app code.",
+      "Do use Source Serif for anything read, DM Sans for anything clicked.",
+      "Do keep gold rare — it marks the next action.",
+      "Do signal every state with color + a word + a shape change.",
+      "Do keep the 68ch reading measure and the single global focus ring.",
+      "Do degrade the card flip to a cross-fade under prefers-reduced-motion."
+    ],
+    "donts": [
+      "Don't put a hard drop shadow on a resting card.",
+      "Don't use ALL CAPS except the 11px eyebrow.",
+      "Don't nudge the learner toward 'Good' — the four grade buttons are equal.",
+      "Don't say 'Wrong!' — say 'Not yet,' with what's missing and where to look.",
+      "Don't add notifications, badges, upsells, or motion for its own sake.",
+      "Don't use springs, parallax, or confetti."
+    ]
+  }
+}

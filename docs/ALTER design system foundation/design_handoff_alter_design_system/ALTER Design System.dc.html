@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALTER — Design System</title>
+<link rel="stylesheet" href="alter-tokens.css">
+<style>
+  body { background: var(--base); color: var(--fg-1); }
+  section { animation: alter-fade-up 400ms var(--ease) both; }
+  .flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:var(--base);color:var(--fg-1);font-family:var(--font-sans);padding:0 var(--s-6) var(--s-9)">
+
+  <header style="max-width:var(--max-app);margin:0 auto;padding:var(--s-8) 0 var(--s-7);display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s-6);flex-wrap:wrap">
+    <div style="max-width:60ch;display:flex;flex-direction:column;gap:var(--s-3)">
+      <div style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--accent)">Design system · v1</div>
+      <h1 style="margin:0;font-family:var(--font-sans);font-size:var(--fs-h1);font-weight:800;line-height:var(--lh-tight);letter-spacing:var(--ls-display);color:var(--fg-1)">ALTER</h1>
+      <p style="margin:0;font-family:var(--font-serif);font-size:var(--fs-body-lg);line-height:var(--lh-reading);color:var(--fg-2);text-wrap:pretty">One visual language for five study apps — flashcards, Socratic quiz, Feynman writing, progress, Cornell notes. Warm editorial surfaces, one bright accent, nothing on screen that isn't doing work. Defense from distraction, made literal.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:var(--s-3);align-items:flex-start">
+      <div style="display:flex;gap:var(--s-1);padding:var(--s-1);border:1px solid var(--line-1);border-radius:var(--r-full);background:var(--surface)">
+        <button type="button" onClick="{{ setDark }}" style="{{ darkBtn }}">Dark</button>
+        <button type="button" onClick="{{ setLight }}" style="{{ lightBtn }}">Light</button>
+      </div>
+      <div style="display:flex;gap:var(--s-1);padding:var(--s-1);border:1px solid var(--line-1);border-radius:var(--r-full);background:var(--surface)">
+        <button type="button" onClick="{{ setCompact }}" style="{{ compactBtn }}">Compact</button>
+        <button type="button" onClick="{{ setBalanced }}" style="{{ balancedBtn }}">Balanced</button>
+        <button type="button" onClick="{{ setGenerous }}" style="{{ generousBtn }}">Generous</button>
+      </div>
+      <div style="font-size:var(--fs-small);color:var(--fg-3)">Both modes and all three densities ship in <span style="font-family:var(--font-mono)">tokens.css</span>.</div>
+    </div>
+  </header>
+
+  <nav style="max-width:var(--max-app);margin:0 auto var(--s-8);border-top:1px solid var(--line-1);border-bottom:1px solid var(--line-1);padding:var(--s-3) 0;display:flex;gap:var(--s-5);flex-wrap:wrap;font-size:var(--fs-small);color:var(--fg-3)">
+    <a href="#tokens" style="color:var(--fg-2)">01 · Tokens</a>
+    <a href="#type" style="color:var(--fg-2)">02 · Type &amp; layout</a>
+    <a href="#feedback" style="color:var(--fg-2)">03 · Feedback language</a>
+    <a href="#components" style="color:var(--fg-2)">04 · Component inventory</a>
+    <a href="#chrome" style="color:var(--fg-2)">05 · App chrome</a>
+    <a href="#file" style="color:var(--fg-2)">06 · tokens.css</a>
+  </nav>
+
+  <!-- ================= 01 TOKENS ================= -->
+  <section id="tokens" style="max-width:var(--max-app);margin:0 auto var(--s-9)">
+    <div style="display:flex;align-items:baseline;gap:var(--s-4);margin-bottom:var(--s-6)">
+      <span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--accent)">01</span>
+      <h2 style="margin:0;font-family:var(--font-serif);font-size:var(--fs-h2);font-weight:600;line-height:var(--lh-snug);color:var(--fg-1)">Design tokens</h2>
+    </div>
+
+    <h3 style="margin:0 0 var(--s-4);font-family:var(--font-sans);font-size:var(--fs-h4);font-weight:700;color:var(--fg-1)">Color — semantic, never raw hex in components</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--s-4);margin-bottom:var(--s-7)">
+
+      <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--card-p);display:flex;flex-direction:column;gap:var(--s-3)">
+        <div style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3)">Surfaces</div>
+        <div style="display:flex;flex-direction:column;gap:var(--s-2)">
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:32px;height:32px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--base);flex:none"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--base</span><span style="font-size:var(--fs-small);color:var(--fg-3);margin-left:auto">page</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:32px;height:32px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);flex:none"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--surface</span><span style="font-size:var(--fs-small);color:var(--fg-3);margin-left:auto">cards</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:32px;height:32px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--elevated);flex:none"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--elevated</span><span style="font-size:var(--fs-small);color:var(--fg-3);margin-left:auto">modals</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:32px;height:32px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--sunken);flex:none"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--sunken</span><span style="font-size:var(--fs-small);color:var(--fg-3);margin-left:auto">inputs</span></div>
+        </div>
+      </div>
+
+      <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--card-p);display:flex;flex-direction:column;gap:var(--s-3)">
+        <div style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3)">Text &amp; lines</div>
+        <div style="display:flex;flex-direction:column;gap:var(--s-2)">
+          <div style="display:flex;align-items:baseline;gap:var(--s-3)"><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-1);min-width:9ch">--fg-1</span><span style="color:var(--fg-1);font-size:var(--fs-small)">Primary — headings, card faces</span></div>
+          <div style="display:flex;align-items:baseline;gap:var(--s-3)"><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2);min-width:9ch">--fg-2</span><span style="color:var(--fg-2);font-size:var(--fs-small)">Body prose, long reading</span></div>
+          <div style="display:flex;align-items:baseline;gap:var(--s-3)"><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-3);min-width:9ch">--fg-3</span><span style="color:var(--fg-3);font-size:var(--fs-small)">Meta, counts, timestamps</span></div>
+          <div style="display:flex;align-items:baseline;gap:var(--s-3)"><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-4);min-width:9ch">--fg-4</span><span style="color:var(--fg-4);font-size:var(--fs-small)">Decorative only — never text</span></div>
+          <div style="height:1px;background:var(--line-1);margin:var(--s-2) 0"></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2);min-width:9ch">--line-1</span><span style="flex:1;height:1px;background:var(--line-1)"></span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2);min-width:9ch">--line-2</span><span style="flex:1;height:1px;background:var(--line-2)"></span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2);min-width:9ch">--line-accent</span><span style="flex:1;height:1px;background:var(--line-accent)"></span></div>
+        </div>
+      </div>
+
+      <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--card-p);display:flex;flex-direction:column;gap:var(--s-3)">
+        <div style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3)">Accent &amp; status</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)">
+          <div style="display:flex;align-items:center;gap:var(--s-2)"><span style="width:24px;height:24px;border-radius:var(--r-xs);background:var(--accent);flex:none"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--accent</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-2)"><span style="width:24px;height:24px;border-radius:var(--r-xs);background:var(--accent-muted);border:1px solid var(--line-accent);flex:none"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">-muted</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-2)"><span style="width:24px;height:24px;border-radius:var(--r-xs);background:var(--success);flex:none"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--success</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-2)"><span style="width:24px;height:24px;border-radius:var(--r-xs);background:var(--warning);flex:none"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--warning</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-2)"><span style="width:24px;height:24px;border-radius:var(--r-xs);background:var(--danger);flex:none"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--danger</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-2)"><span style="width:24px;height:24px;border-radius:var(--r-xs);background:var(--info);flex:none"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--info</span></div>
+        </div>
+        <p style="margin:var(--s-2) 0 0;font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-3);text-wrap:pretty">Gold is the only bright surface in the product, so it always reads as “the next action”. Red is never body text and never an info bar.</p>
+      </div>
+
+      <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--card-p);display:flex;flex-direction:column;gap:var(--s-3)">
+        <div style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3)">Grades &amp; mastery</div>
+        <div style="display:flex;flex-direction:column;gap:var(--s-2)">
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:44px;height:10px;border-radius:var(--r-full);background:var(--grade-again);flex:none"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--grade-again</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:44px;height:10px;border-radius:var(--r-full);background:var(--grade-hard);flex:none"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--grade-hard</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:44px;height:10px;border-radius:var(--r-full);background:var(--grade-good);flex:none"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--grade-good</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:44px;height:10px;border-radius:var(--r-full);background:var(--grade-easy);flex:none"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--grade-easy</span></div>
+        </div>
+        <p style="margin:var(--s-2) 0 0;font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-3);text-wrap:pretty">A single hue-walk red → orange → green → teal, so four buttons read as one scale rather than four unrelated states.</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s-4)">
+      <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--card-p)">
+        <div style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3);margin-bottom:var(--s-4)">Spacing · 4px base</div>
+        <div style="display:flex;flex-direction:column;gap:var(--s-2)">
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:4px;height:12px;background:var(--accent)"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--s-1 · 4</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:8px;height:12px;background:var(--accent)"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--s-2 · 8</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:16px;height:12px;background:var(--accent)"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--s-4 · 16</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:24px;height:12px;background:var(--accent)"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--s-5 · 24 · card padding</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:48px;height:12px;background:var(--accent)"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--s-7 · 48</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:96px;height:12px;background:var(--accent)"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-2)">--s-9 · 96 · sections</span></div>
+        </div>
+      </div>
+
+      <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--card-p)">
+        <div style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3);margin-bottom:var(--s-4)">Radius</div>
+        <div style="display:flex;gap:var(--s-3);flex-wrap:wrap">
+          <div style="display:flex;flex-direction:column;gap:var(--s-2);align-items:center"><span style="width:56px;height:44px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--elevated)"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-3)">sm 8</span></div>
+          <div style="display:flex;flex-direction:column;gap:var(--s-2);align-items:center"><span style="width:56px;height:44px;border:1px solid var(--line-2);border-radius:var(--r-md);background:var(--elevated)"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-3)">md 10</span></div>
+          <div style="display:flex;flex-direction:column;gap:var(--s-2);align-items:center"><span style="width:56px;height:44px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--elevated)"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-3)">lg 14</span></div>
+          <div style="display:flex;flex-direction:column;gap:var(--s-2);align-items:center"><span style="width:56px;height:44px;border:1px solid var(--line-2);border-radius:var(--r-xl);background:var(--elevated)"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-3)">xl 20</span></div>
+        </div>
+        <p style="margin:var(--s-4) 0 0;font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-3);text-wrap:pretty">Buttons 10, cards 14, modals/flashcards 20 — soft enough to feel calm, tight enough to stay editorial.</p>
+      </div>
+
+      <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--card-p)">
+        <div style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3);margin-bottom:var(--s-4)">Elevation</div>
+        <div style="display:flex;gap:var(--s-4);flex-wrap:wrap">
+          <div style="display:flex;flex-direction:column;gap:var(--s-2);align-items:center"><span style="width:64px;height:44px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line-1);box-shadow:var(--shadow-sm)"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-3)">sm</span></div>
+          <div style="display:flex;flex-direction:column;gap:var(--s-2);align-items:center"><span style="width:64px;height:44px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line-1);box-shadow:var(--shadow-md)"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-3)">md</span></div>
+          <div style="display:flex;flex-direction:column;gap:var(--s-2);align-items:center"><span style="width:64px;height:44px;border-radius:var(--r-md);background:var(--elevated);border:1px solid var(--line-1);box-shadow:var(--shadow-lg)"></span><span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--fg-3)">lg</span></div>
+        </div>
+        <p style="margin:var(--s-4) 0 0;font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-3);text-wrap:pretty">Borders carry hierarchy; shadows only signal “floating above the page” (popover, modal, dragged card).</p>
+      </div>
+
+      <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--card-p)">
+        <div style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3);margin-bottom:var(--s-4)">Motion</div>
+        <div style="display:flex;flex-direction:column;gap:var(--s-3);font-size:var(--fs-small);color:var(--fg-2)">
+          <div style="display:flex;justify-content:space-between;gap:var(--s-3)"><span style="font-family:var(--font-mono)">--dur-fast 120ms</span><span style="color:var(--fg-3)">hover, focus, chips</span></div>
+          <div style="display:flex;justify-content:space-between;gap:var(--s-3)"><span style="font-family:var(--font-mono)">--dur-base 200ms</span><span style="color:var(--fg-3)">reveal, popover</span></div>
+          <div style="display:flex;justify-content:space-between;gap:var(--s-3)"><span style="font-family:var(--font-mono)">--dur-slow 360ms</span><span style="color:var(--fg-3)">card flip, route</span></div>
+          <div style="display:flex;justify-content:space-between;gap:var(--s-3)"><span style="font-family:var(--font-mono)">--ease</span><span style="color:var(--fg-3)">cubic-bezier(.2,.7,.2,1)</span></div>
+        </div>
+        <p style="margin:var(--s-4) 0 0;font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-3);text-wrap:pretty">One entrance (<span style="font-family:var(--font-mono)">fade-up</span> 12px/400ms). No springs, no parallax. <span style="font-family:var(--font-mono)">prefers-reduced-motion</span> collapses everything to 1ms in the token file.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 TYPE ================= -->
+  <section id="type" style="max-width:var(--max-app);margin:0 auto var(--s-9)">
+    <div style="display:flex;align-items:baseline;gap:var(--s-4);margin-bottom:var(--s-6)">
+      <span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--accent)">02</span>
+      <h2 style="margin:0;font-family:var(--font-serif);font-size:var(--fs-h2);font-weight:600;line-height:var(--lh-snug);color:var(--fg-1)">Type &amp; layout rules</h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:var(--s-6);align-items:start">
+      <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--s-6);display:flex;flex-direction:column;gap:var(--s-5)">
+        <div style="display:flex;flex-direction:column;gap:var(--s-1)">
+          <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--accent)">Eyebrow · DM Sans 600 · 11/0.18em</span>
+          <div style="font-family:var(--font-sans);font-size:var(--fs-h1);font-weight:800;line-height:var(--lh-tight);letter-spacing:var(--ls-display);color:var(--fg-1)">Retrieval, not re-reading</div>
+          <span style="font-size:var(--fs-small);color:var(--fg-3);font-family:var(--font-mono)">H1 · DM Sans 800 · 44/1.1 — the one sans headline, poster-like</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:var(--s-1)">
+          <div style="font-family:var(--font-serif);font-size:var(--fs-h2);font-weight:600;line-height:var(--lh-snug);color:var(--fg-1)">Session two — thermodynamics</div>
+          <span style="font-size:var(--fs-small);color:var(--fg-3);font-family:var(--font-mono)">H2 · Source Serif 600 · 32/1.25</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:var(--s-1)">
+          <div style="font-family:var(--font-serif);font-size:var(--fs-h3);font-weight:600;line-height:var(--lh-snug);color:var(--fg-1)">What does entropy actually measure?</div>
+          <span style="font-size:var(--fs-small);color:var(--fg-3);font-family:var(--font-mono)">H3 · Source Serif 600 · 24/1.25 — quiz prompts, card fronts</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:var(--s-2);max-width:var(--max-read)">
+          <p style="margin:0;font-family:var(--font-serif);font-size:var(--read-fs);line-height:var(--lh-reading);color:var(--fg-1);text-wrap:pretty">Reading text is Source Serif at 17px / 1.7 with a 68ch measure. Every surface a learner reads for more than ten seconds — card backs, explanations, notes, elaboration prompts — uses this style. Chrome never does.</p>
+          <span style="font-size:var(--fs-small);color:var(--fg-3);font-family:var(--font-mono)">Reading · Source Serif 400 · var(--read-fs)/1.7 · max-width 68ch</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:var(--s-2)">
+          <p style="margin:0;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--fg-2);max-width:60ch">UI text is DM Sans 15/1.55 — buttons, labels, inputs, empty states, everything a learner acts on rather than reads.</p>
+          <span style="font-size:var(--fs-small);color:var(--fg-3);font-family:var(--font-mono)">Body · DM Sans 400 · 15/1.55</span>
+        </div>
+        <div style="display:flex;gap:var(--s-4);align-items:baseline;flex-wrap:wrap">
+          <span style="font-size:var(--fs-small);color:var(--fg-3);letter-spacing:var(--ls-caps)">14 due · 3 new · 12-day streak</span>
+          <span style="font-size:var(--fs-small);color:var(--fg-3);font-family:var(--font-mono)">Meta · DM Sans · 13 · --fg-3 · dot separators</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:var(--s-4)">
+        <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--card-p)">
+          <div style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3);margin-bottom:var(--s-3)">The rule</div>
+          <p style="margin:0 0 var(--s-3);font-size:var(--fs-body);line-height:var(--lh-body);color:var(--fg-2)"><strong style="color:var(--fg-1)">Serif reads, sans acts.</strong> If a learner is thinking about the words, it's Source Serif. If they're about to click it, it's DM Sans. H1 is the deliberate exception — sans 800, for an editorial poster feel at the top of a session.</p>
+          <p style="margin:0;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--fg-2)">Sentence case everywhere. No ALL CAPS except the 11px eyebrow. No title case.</p>
+        </div>
+        <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--card-p);display:flex;flex-direction:column;gap:var(--s-3)">
+          <div style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3)">Layout</div>
+          <div style="display:flex;justify-content:space-between;gap:var(--s-3);font-size:var(--fs-small);color:var(--fg-2)"><span>Reading column</span><span style="font-family:var(--font-mono);color:var(--fg-3)">68ch</span></div>
+          <div style="display:flex;justify-content:space-between;gap:var(--s-3);font-size:var(--fs-small);color:var(--fg-2)"><span>App shell</span><span style="font-family:var(--font-mono);color:var(--fg-3)">1200px</span></div>
+          <div style="display:flex;justify-content:space-between;gap:var(--s-3);font-size:var(--fs-small);color:var(--fg-2)"><span>Top bar height</span><span style="font-family:var(--font-mono);color:var(--fg-3)">68px</span></div>
+          <div style="display:flex;justify-content:space-between;gap:var(--s-3);font-size:var(--fs-small);color:var(--fg-2)"><span>App rail width</span><span style="font-family:var(--font-mono);color:var(--fg-3)">236px</span></div>
+          <div style="display:flex;justify-content:space-between;gap:var(--s-3);font-size:var(--fs-small);color:var(--fg-2)"><span>Section rhythm</span><span style="font-family:var(--font-mono);color:var(--fg-3)">--s-9</span></div>
+          <p style="margin:var(--s-2) 0 0;font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-3);text-wrap:pretty">One primary action per screen. A study screen holds at most one card, one prompt, one grade bar — never a sidebar of suggestions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 FEEDBACK ================= -->
+  <section id="feedback" style="max-width:var(--max-app);margin:0 auto var(--s-9)">
+    <div style="display:flex;align-items:baseline;gap:var(--s-4);margin-bottom:var(--s-6)">
+      <span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--accent)">03</span>
+      <h2 style="margin:0;font-family:var(--font-serif);font-size:var(--fs-h2);font-weight:600;line-height:var(--lh-snug);color:var(--fg-1)">Feedback &amp; state language</h2>
+    </div>
+    <p style="margin:0 0 var(--s-6);max-width:var(--max-read);font-family:var(--font-serif);font-size:var(--read-fs);line-height:var(--lh-reading);color:var(--fg-2);text-wrap:pretty">Feedback is stated, never celebrated. Every state uses the same three-part treatment: a 2px left-edge rule in the state color, a 12%-alpha wash, and one line of copy in <span style="font-family:var(--font-mono);font-size:var(--fs-small)">--fg-1</span>. Color is never the only signal — each state also carries a word and an icon-weight change, so it survives color blindness and grayscale printing.</p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--s-4);margin-bottom:var(--s-6)">
+      <div style="border:1px solid var(--line-1);border-left:2px solid var(--correct);border-radius:var(--r-md);background:var(--correct-bg);padding:var(--s-4) var(--s-5)">
+        <div style="display:flex;align-items:center;gap:var(--s-2);margin-bottom:var(--s-2)"><span style="width:8px;height:8px;border-radius:var(--r-full);background:var(--correct)"></span><strong style="font-size:var(--fs-small);letter-spacing:var(--ls-caps);color:var(--correct)">Correct</strong></div>
+        <p style="margin:0;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--fg-1)">That matches the source. Next interval: 6 days.</p>
+      </div>
+      <div style="border:1px solid var(--line-1);border-left:2px solid var(--incorrect);border-radius:var(--r-md);background:var(--incorrect-bg);padding:var(--s-4) var(--s-5)">
+        <div style="display:flex;align-items:center;gap:var(--s-2);margin-bottom:var(--s-2)"><span style="width:8px;height:8px;border-radius:var(--r-full);background:var(--incorrect)"></span><strong style="font-size:var(--fs-small);letter-spacing:var(--ls-caps);color:var(--incorrect)">Not yet</strong></div>
+        <p style="margin:0;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--fg-1)">Close, but the mechanism is missing. Read line 3 again.</p>
+      </div>
+      <div style="border:1px solid var(--line-1);border-left:2px solid var(--info);border-radius:var(--r-md);background:var(--surface);padding:var(--s-4) var(--s-5)">
+        <div style="display:flex;align-items:center;gap:var(--s-2);margin-bottom:var(--s-2)"><span style="width:8px;height:8px;border-radius:var(--r-full);background:var(--info)"></span><strong style="font-size:var(--fs-small);letter-spacing:var(--ls-caps);color:var(--info)">Elaborate</strong></div>
+        <p style="margin:0;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--fg-1)">Why would this fail if the system weren't isolated?</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-4)">
+      <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--s-6)">
+        <div style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3);margin-bottom:var(--s-4)">GradeBar · again / hard / good / easy</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-2)">
+          <button type="button" onClick="{{ gradeAgain }}" style="{{ gAgain }}"><span style="display:block;font-weight:600;font-size:var(--fs-body)">Again</span><span style="display:block;font-size:var(--fs-small);opacity:.7">&lt;1 min · 1</span></button>
+          <button type="button" onClick="{{ gradeHard }}" style="{{ gHard }}"><span style="display:block;font-weight:600;font-size:var(--fs-body)">Hard</span><span style="display:block;font-size:var(--fs-small);opacity:.7">2 d · 2</span></button>
+          <button type="button" onClick="{{ gradeGood }}" style="{{ gGood }}"><span style="display:block;font-weight:600;font-size:var(--fs-body)">Good</span><span style="display:block;font-size:var(--fs-small);opacity:.7">6 d · 3</span></button>
+          <button type="button" onClick="{{ gradeEasy }}" style="{{ gEasy }}"><span style="display:block;font-weight:600;font-size:var(--fs-body)">Easy</span><span style="display:block;font-size:var(--fs-small);opacity:.7">14 d · 4</span></button>
+        </div>
+        <p style="margin:var(--s-4) 0 0;font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-3);text-wrap:pretty">Equal width, equal weight — the design must not push the learner toward “Good”. Each carries its predicted interval and its keyboard digit. Selected state fills to the 12% wash with a 1px color border; nothing scales except a 0.97 press.</p>
+      </div>
+
+      <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--s-6)">
+        <div style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3);margin-bottom:var(--s-4)">Mastery · saturation, not hue</div>
+        <div style="display:flex;flex-direction:column;gap:var(--s-4)">
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:10px;height:10px;border-radius:var(--r-full);border:1.5px solid var(--mastery-new)"></span><span style="font-size:var(--fs-body);color:var(--fg-1);min-width:9ch">New</span><span style="font-size:var(--fs-small);color:var(--fg-3)">hollow ring · never seen</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:10px;height:10px;border-radius:var(--r-full);background:var(--mastery-learning)"></span><span style="font-size:var(--fs-body);color:var(--fg-1);min-width:9ch">Learning</span><span style="font-size:var(--fs-small);color:var(--fg-3)">interval &lt; 1 day</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:10px;height:10px;border-radius:var(--r-full);background:var(--mastery-review)"></span><span style="font-size:var(--fs-body);color:var(--fg-1);min-width:9ch">Review</span><span style="font-size:var(--fs-small);color:var(--fg-3)">in rotation</span></div>
+          <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:10px;height:10px;border-radius:var(--r-full);background:var(--mastery-mastered);box-shadow:0 0 0 3px var(--grade-good-bg)"></span><span style="font-size:var(--fs-body);color:var(--fg-1);min-width:9ch">Mastered</span><span style="font-size:var(--fs-small);color:var(--fg-3)">interval &gt; 21 days</span></div>
+        </div>
+        <div style="height:1px;background:var(--line-1);margin:var(--s-5) 0"></div>
+        <div style="display:flex;gap:var(--s-2);flex-wrap:wrap">
+          <span style="font-size:var(--fs-small);padding:var(--s-1) var(--s-3);border-radius:var(--r-full);background:var(--sunken);border:1px solid var(--line-1);color:var(--fg-2)">Gap: thermal equilibrium</span>
+          <span style="font-size:var(--fs-small);padding:var(--s-1) var(--s-3);border-radius:var(--r-full);background:var(--incorrect-bg);border:1px solid var(--incorrect);color:var(--fg-1)">Unresolved</span>
+          <span style="font-size:var(--fs-small);padding:var(--s-1) var(--s-3);border-radius:var(--r-full);background:var(--correct-bg);border:1px solid var(--correct);color:var(--fg-1)">Closed</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 COMPONENTS ================= -->
+  <section id="components" style="max-width:var(--max-app);margin:0 auto var(--s-9)">
+    <div style="display:flex;align-items:baseline;gap:var(--s-4);margin-bottom:var(--s-6)">
+      <span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--accent)">04</span>
+      <h2 style="margin:0;font-family:var(--font-serif);font-size:var(--fs-h2);font-weight:600;line-height:var(--lh-snug);color:var(--fg-1)">Component inventory</h2>
+    </div>
+    <p style="margin:0 0 var(--s-7);max-width:var(--max-read);font-family:var(--font-serif);font-size:var(--read-fs);line-height:var(--lh-reading);color:var(--fg-2);text-wrap:pretty">Everything above the line lives in <span style="font-family:var(--font-mono);font-size:var(--fs-small)">shared/</span>: Button, Card, Chip, Field, Textarea, Dialog, Popover, Toolbar, EmptyState, KeyHint, TopBar, AppRail, FocusShell, GradeBar, MasteryDot, StateNote. App packages own only their own domain components, listed per app below.</p>
+
+    <!-- 1 flashcards -->
+    <article style="margin-bottom:var(--s-8)">
+      <div style="display:flex;align-items:baseline;gap:var(--s-3);margin-bottom:var(--s-4);flex-wrap:wrap">
+        <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--accent)">App 01 · spaced-repetition</span>
+        <span style="font-size:var(--fs-small);color:var(--fg-3)">Tutor's retention loop</span>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-5);align-items:start">
+        <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--s-6);display:flex;flex-direction:column;gap:var(--s-5)">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:var(--fs-small);color:var(--fg-3)"><span>Thermodynamics · deck</span><span>7 of 21</span></div>
+          <div style="height:2px;background:var(--sunken);border-radius:var(--r-full);overflow:hidden"><span style="display:block;height:100%;width:33%;background:var(--accent)"></span></div>
+          <div onClick="{{ toggleFlip }}" role="button" tabIndex="0" style="position:relative;min-height:240px;perspective:1200px;cursor:pointer">
+            <div style="{{ flipInner }}">
+              <div class="flip-face" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-3);padding:var(--s-6);border:1px solid var(--line-1);border-radius:var(--r-xl);background:var(--elevated);box-shadow:var(--shadow-md)">
+                <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3)">Front</span>
+                <div style="font-family:var(--font-serif);font-size:var(--fs-h2);font-weight:600;line-height:var(--lh-snug);text-align:center;color:var(--fg-1);text-wrap:balance">What does entropy measure?</div>
+                <span style="font-size:var(--fs-small);color:var(--fg-3)">Space or click to reveal</span>
+              </div>
+              <div class="flip-face" style="position:absolute;inset:0;transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;gap:var(--s-3);padding:var(--s-6);border:1px solid var(--line-accent);border-radius:var(--r-xl);background:var(--elevated);box-shadow:var(--shadow-md)">
+                <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--accent)">Back</span>
+                <p style="margin:0;font-family:var(--font-serif);font-size:var(--read-fs);line-height:var(--lh-reading);color:var(--fg-1);text-wrap:pretty">The number of microscopic arrangements consistent with a system's macroscopic state — a count of ways, not a measure of disorder.</p>
+                <span style="font-size:var(--fs-small);color:var(--fg-3)">Callen, <em>Thermodynamics</em>, §1.2</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-2)">
+            <button type="button" onClick="{{ gradeAgain }}" style="{{ gAgainSm }}">Again</button>
+            <button type="button" onClick="{{ gradeHard }}" style="{{ gHardSm }}">Hard</button>
+            <button type="button" onClick="{{ gradeGood }}" style="{{ gGoodSm }}">Good</button>
+            <button type="button" onClick="{{ gradeEasy }}" style="{{ gEasySm }}">Easy</button>
+          </div>
+        </div>
+        <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s-3)">
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">Flashcard</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Front/back faces on a 360ms Y-flip (cross-fade under reduced-motion); states idle · revealed · graded; Space flips, click flips, focus ring on the whole card.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">GradeBar</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Four equal buttons with predicted intervals; disabled until reveal; keys 1–4; selected → color wash + 1px border; emits a scheduler grade.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">DeckHeader</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Deck name + “n of m” + 2px hairline progress rail; static, no animation on advance.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">MasteryDot</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">10px dot; new (hollow) · learning · review · mastered (halo); tooltip gives interval and ease.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">CardEditor</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Two stacked serif textareas (front/back) + source field; states clean · dirty · saved; ⌘↵ saves and adds another.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">SessionSummary</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">End-of-session panel: counts per grade, time, next due date; single “Done” primary; no confetti, ever.</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 2 quiz -->
+    <article style="margin-bottom:var(--s-8)">
+      <div style="display:flex;align-items:baseline;gap:var(--s-3);margin-bottom:var(--s-4);flex-wrap:wrap">
+        <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--accent)">App 02 · socratic quiz</span>
+        <span style="font-size:var(--fs-small);color:var(--fg-3)">Question → self-answer → reveal</span>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-5);align-items:start">
+        <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--s-6);display:flex;flex-direction:column;gap:var(--s-4)">
+          <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3)">Question 3 of 8 · elaborative interrogation</span>
+          <h3 style="margin:0;font-family:var(--font-serif);font-size:var(--fs-h3);font-weight:600;line-height:var(--lh-snug);color:var(--fg-1);text-wrap:pretty">Why can't a heat engine be perfectly efficient, even in principle?</h3>
+          <div style="border:1px solid var(--line-2);border-radius:var(--r-md);background:var(--sunken);padding:var(--s-4);min-height:96px;font-family:var(--font-serif);font-size:var(--read-fs);line-height:var(--lh-reading);color:var(--fg-2)">Because some energy always leaves as waste heat to a cold reservoir — you can't convert all of it…<span style="display:inline-block;width:1px;height:1.1em;background:var(--accent);vertical-align:text-bottom;margin-left:2px"></span></div>
+          <div style="display:flex;gap:var(--s-3);align-items:center;flex-wrap:wrap">
+            <button type="button" onClick="{{ toggleReveal }}" style="font-family:var(--font-sans);font-size:var(--fs-body);font-weight:600;padding:var(--s-3) var(--s-5);border:none;border-radius:var(--r-md);background:linear-gradient(135deg,var(--accent),var(--accent-hover));color:var(--fg-on-accent);cursor:pointer;box-shadow:0 4px 20px var(--accent-muted)" style-hover="filter:brightness(1.05)" style-active="transform:scale(0.97)">{{ revealLabel }}</button>
+            <span style="font-size:var(--fs-small);color:var(--fg-3);display:flex;align-items:center;gap:var(--s-2)"><span style="font-family:var(--font-mono);font-size:var(--fs-micro);padding:2px 6px;border:1px solid var(--line-2);border-radius:var(--r-xs);color:var(--fg-2)">⌘↵</span>reveal</span>
+          </div>
+          <div style="{{ revealPanel }}">
+            <div style="border:1px solid var(--line-1);border-left:2px solid var(--correct);border-radius:var(--r-md);background:var(--correct-bg);padding:var(--s-4) var(--s-5)">
+              <strong style="display:block;font-size:var(--fs-small);letter-spacing:var(--ls-caps);color:var(--correct);margin-bottom:var(--s-2)">Model answer</strong>
+              <p style="margin:0;font-family:var(--font-serif);font-size:var(--read-fs);line-height:var(--lh-reading);color:var(--fg-1);text-wrap:pretty">Entropy must not decrease overall, so rejecting heat to a colder reservoir is structurally required — the Carnot bound follows from that, not from friction.</p>
+            </div>
+            <div style="border:1px solid var(--line-1);border-left:2px solid var(--info);border-radius:var(--r-md);background:var(--surface);padding:var(--s-4) var(--s-5);margin-top:var(--s-3)">
+              <strong style="display:block;font-size:var(--fs-small);letter-spacing:var(--ls-caps);color:var(--info);margin-bottom:var(--s-2)">Go deeper</strong>
+              <p style="margin:0;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--fg-1)">You said “waste heat”. What sets the <em>minimum</em> amount of it?</p>
+            </div>
+          </div>
+        </div>
+        <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s-3)">
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">QuizPrompt</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Serif H3 question + eyebrow (index · method); states unanswered · answered · revealed; never shows the answer in the DOM before reveal.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">AnswerField</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Auto-growing serif textarea on --sunken; placeholder is a prompt, not “Type here”; ⌘↵ commits, locks, and reveals.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">Reveal</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Collapsed → expanded height/opacity at 200ms; contains the model answer + a self-assessment GradeBar; one-way per question.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">ElaborationPrompt</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Info-rule note quoting the learner's own words back as a follow-up question; appears only after reveal; skippable.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">SelfAssess</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">“Missed it / partly / got it” — the same three grade colors, mapped onto the scheduler.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">SourceCite</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">13px --fg-3 line tying every answer to a library.md source; hover reveals the authority note.</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 3 feynman -->
+    <article style="margin-bottom:var(--s-8)">
+      <div style="display:flex;align-items:baseline;gap:var(--s-3);margin-bottom:var(--s-4);flex-wrap:wrap">
+        <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--accent)">App 03 · feynman</span>
+        <span style="font-size:var(--fs-small);color:var(--fg-3)">Explain it plainly, find the gaps</span>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--s-5);align-items:start">
+        <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--s-6);display:flex;flex-direction:column;gap:var(--s-4)">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:var(--s-3);flex-wrap:wrap">
+            <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3)">Explain to a 12-year-old · draft 2</span>
+            <span style="font-size:var(--fs-small);color:var(--fg-3)">184 words · grade 9.1 · 3 jargon terms</span>
+          </div>
+          <div style="border:1px solid var(--line-2);border-radius:var(--r-md);background:var(--sunken);padding:var(--s-5);font-family:var(--font-serif);font-size:var(--read-fs);line-height:var(--lh-reading);color:var(--fg-1);max-width:var(--max-read);text-wrap:pretty">Heat always spreads out. If you put a hot brick next to a cold one, the heat moves until they match — never the other way. An engine steals a little work on the way, but it can't stop the spreading, so it always has to dump some heat into <mark style="background:var(--highlight-soft);color:var(--fg-1);padding:0 2px;border-radius:2px">the cold side</mark>. That's why <mark style="background:var(--incorrect-bg);color:var(--fg-1);padding:0 2px;border-radius:2px;box-shadow:inset 0 -2px 0 var(--incorrect)">isentropic</mark> engines still lose energy.</div>
+          <div style="display:flex;gap:var(--s-2);flex-wrap:wrap">
+            <span style="display:inline-flex;align-items:center;gap:var(--s-2);font-size:var(--fs-small);padding:var(--s-1) var(--s-3);border-radius:var(--r-full);background:var(--incorrect-bg);border:1px solid var(--incorrect);color:var(--fg-1)"><span style="width:6px;height:6px;border-radius:var(--r-full);background:var(--incorrect)"></span>Jargon: “isentropic”</span>
+            <span style="display:inline-flex;align-items:center;gap:var(--s-2);font-size:var(--fs-small);padding:var(--s-1) var(--s-3);border-radius:var(--r-full);background:var(--surface);border:1px solid var(--line-2);color:var(--fg-2)"><span style="width:6px;height:6px;border-radius:var(--r-full);background:var(--warning)"></span>Unexplained: why never reverse?</span>
+            <span style="display:inline-flex;align-items:center;gap:var(--s-2);font-size:var(--fs-small);padding:var(--s-1) var(--s-3);border-radius:var(--r-full);background:var(--correct-bg);border:1px solid var(--correct);color:var(--fg-1)"><span style="width:6px;height:6px;border-radius:var(--r-full);background:var(--correct)"></span>Closed: analogy is concrete</span>
+          </div>
+        </div>
+        <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s-3)">
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">ExplainEditor</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Full-width serif writing surface on --sunken, 68ch measure, no toolbar; states empty · writing · analysed; autosave debounced 800ms.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">GapChip</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Pill naming one gap: jargon (danger) · unexplained (warning) · closed (success); click scrolls to and highlights the span.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">JargonMark</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Inline <span style="font-family:var(--font-mono)">&lt;mark&gt;</span> with 2px underline in the state color — underline, not fill, so reading rhythm survives.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">PlainnessMeter</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Quiet meta row: words · reading grade · jargon count. Numbers only, no gauge, no score out of 100.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">DraftHistory</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Left list of drafts 1..n with dates; selecting one shows it read-only with a “restore” secondary.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">IterateBar</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Sticky footer: “Check for gaps” primary + “Start draft 3” secondary; disabled under 30 words.</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 4 dashboard -->
+    <article style="margin-bottom:var(--s-8)">
+      <div style="display:flex;align-items:baseline;gap:var(--s-3);margin-bottom:var(--s-4);flex-wrap:wrap">
+        <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--accent)">App 04 · progress</span>
+        <span style="font-size:var(--fs-small);color:var(--fg-3)">Milestones, streaks, coverage</span>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--s-5);align-items:start">
+        <div style="display:flex;flex-direction:column;gap:var(--s-4)">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--s-4)">
+            <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--card-p);display:flex;align-items:center;gap:var(--s-4)">
+              <svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="var(--sunken)" stroke-width="6"></circle><circle cx="36" cy="36" r="30" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="66" transform="rotate(-90 36 36)"></circle></svg>
+              <div style="display:flex;flex-direction:column;gap:var(--s-1)"><span style="font-family:var(--font-sans);font-size:var(--fs-h3);font-weight:700;color:var(--fg-1)">65%</span><span style="font-size:var(--fs-small);color:var(--fg-3)">Curriculum coverage</span></div>
+            </div>
+            <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--card-p);display:flex;flex-direction:column;gap:var(--s-3)">
+              <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3)">Streak</span>
+              <div style="display:flex;align-items:baseline;gap:var(--s-2)"><span style="font-family:var(--font-sans);font-size:var(--fs-h2);font-weight:800;color:var(--fg-1);line-height:1">12</span><span style="font-size:var(--fs-small);color:var(--fg-3)">days</span></div>
+              <div style="display:flex;gap:3px">
+                <span style="width:12px;height:12px;border-radius:2px;background:var(--accent)"></span><span style="width:12px;height:12px;border-radius:2px;background:var(--accent)"></span><span style="width:12px;height:12px;border-radius:2px;background:var(--accent-muted)"></span><span style="width:12px;height:12px;border-radius:2px;background:var(--accent)"></span><span style="width:12px;height:12px;border-radius:2px;background:var(--accent)"></span><span style="width:12px;height:12px;border-radius:2px;background:var(--accent)"></span><span style="width:12px;height:12px;border-radius:2px;background:var(--sunken)"></span>
+              </div>
+            </div>
+          </div>
+          <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--card-p);display:flex;flex-direction:column;gap:var(--s-4)">
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3)">Reviews · 14 days</span><span style="font-size:var(--fs-small);color:var(--fg-3)">avg 32 / day</span></div>
+            <svg viewBox="0 0 320 72" width="100%" height="72" preserveAspectRatio="none" aria-hidden="true">
+              <polyline points="0,58 24,50 48,54 72,38 96,42 120,26 144,30 168,20 192,34 216,22 240,14 264,24 288,12 312,18" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>
+              <polyline points="0,58 24,50 48,54 72,38 96,42 120,26 144,30 168,20 192,34 216,22 240,14 264,24 288,12 312,18 312,72 0,72" fill="var(--accent-muted)" stroke="none"></polyline>
+            </svg>
+            <p style="margin:0;font-size:var(--fs-small);color:var(--fg-3)">Recharts <span style="font-family:var(--font-mono)">AreaChart</span>: stroke <span style="font-family:var(--font-mono)">--accent</span>, fill <span style="font-family:var(--font-mono)">--accent-muted</span>, axis <span style="font-family:var(--font-mono)">--fg-3</span> at 13px, grid <span style="font-family:var(--font-mono)">--line-1</span>, no legend, tooltip on <span style="font-family:var(--font-mono)">--elevated</span>.</p>
+          </div>
+          <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);padding:var(--card-p);display:flex;flex-direction:column;gap:var(--row-y)">
+            <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3)">Milestones</span>
+            <div style="display:flex;align-items:center;gap:var(--s-3);padding-bottom:var(--row-y);border-bottom:1px solid var(--line-1)"><span style="width:10px;height:10px;border-radius:var(--r-full);background:var(--mastery-mastered)"></span><span style="flex:1;font-size:var(--fs-body);color:var(--fg-2)">Week 1 — first &amp; second law, stated from memory</span><span style="font-size:var(--fs-small);color:var(--fg-3)">done</span></div>
+            <div style="display:flex;align-items:center;gap:var(--s-3);padding-bottom:var(--row-y);border-bottom:1px solid var(--line-1)"><span style="width:10px;height:10px;border-radius:var(--r-full);background:var(--mastery-review)"></span><span style="flex:1;font-size:var(--fs-body);color:var(--fg-1)">Week 2 — derive the Carnot bound unaided</span><span style="font-size:var(--fs-small);color:var(--accent)">in progress</span></div>
+            <div style="display:flex;align-items:center;gap:var(--s-3)"><span style="width:10px;height:10px;border-radius:var(--r-full);border:1.5px solid var(--mastery-new)"></span><span style="flex:1;font-size:var(--fs-body);color:var(--fg-3)">Week 3 — model a real engine cycle</span><span style="font-size:var(--fs-small);color:var(--fg-3)">queued</span></div>
+          </div>
+        </div>
+        <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s-3)">
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">ProgressRing</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">72px SVG, 6px stroke, --sunken track + --accent arc, round cap; animates dashoffset once on mount (skipped under reduced-motion); centre label is a number, not a badge.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">StreakBadge</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Count + 7-day squares (accent / accent-muted / sunken for done / partial / missed); no flames, no “don't break it!” copy.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">ReviewChart</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Recharts AreaChart of reviews/day; states loading (skeleton rail) · empty (“no reviews yet”) · loaded; tooltip only, no legend.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">MilestoneList</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Rows of mastery dot + verifiable outcome + status; done rows drop to --fg-2, queued to --fg-3; reads straight from progress.md.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">CoverageGrid</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">One 12px cell per curriculum topic, filled by mastery color; hover names the topic and its due count.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">StatCard</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Eyebrow + one big DM Sans number + one meta line. Never more than four on a screen.</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 5 cornell -->
+    <article>
+      <div style="display:flex;align-items:baseline;gap:var(--s-3);margin-bottom:var(--s-4);flex-wrap:wrap">
+        <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--accent)">App 05 · cornell notes</span>
+        <span style="font-size:var(--fs-small);color:var(--fg-3)">Cue · recall · summary</span>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--s-5);align-items:start">
+        <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);overflow:hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:var(--s-4) var(--s-5);border-bottom:1px solid var(--line-1);font-size:var(--fs-small);color:var(--fg-3)"><span>Carnot cycle · session 4</span><span style="display:flex;gap:var(--s-3);align-items:center"><span style="color:var(--fg-3)">Saved 19:42</span><span style="font-family:var(--font-mono);font-size:var(--fs-micro);padding:2px 6px;border:1px solid var(--line-2);border-radius:var(--r-xs);color:var(--fg-2)">⌘⇧C cue</span></span></div>
+          <div style="display:grid;grid-template-columns:minmax(140px,0.42fr) minmax(0,1fr)">
+            <div style="border-right:1px solid var(--line-2);padding:var(--s-5);display:flex;flex-direction:column;gap:var(--row-y);background:var(--sunken)">
+              <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3)">Cue</span>
+              <span style="font-family:var(--font-sans);font-size:var(--fs-body);font-weight:600;color:var(--fg-1)">Why reversible?</span>
+              <span style="font-family:var(--font-sans);font-size:var(--fs-body);font-weight:600;color:var(--fg-1)">Efficiency bound?</span>
+              <span style="font-family:var(--font-sans);font-size:var(--fs-body);font-weight:600;color:var(--fg-3)">+ add cue</span>
+            </div>
+            <div style="padding:var(--s-5);display:flex;flex-direction:column;gap:var(--row-y)">
+              <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3)">Notes</span>
+              <p style="margin:0;font-family:var(--font-serif);font-size:var(--read-fs);line-height:var(--lh-reading);color:var(--fg-1);text-wrap:pretty">A reversible cycle leaves no net entropy behind, which is the only way to hit the theoretical maximum. Real cycles generate entropy at every irreversible step, so they always fall short.</p>
+              <p style="margin:0;font-family:var(--font-serif);font-size:var(--read-fs);line-height:var(--lh-reading);color:var(--fg-2);text-wrap:pretty">η = 1 − T<sub>c</sub>/T<sub>h</sub> — depends only on the two reservoir temperatures, not the working fluid.</p>
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--line-2);background:var(--elevated);padding:var(--s-5);display:flex;flex-direction:column;gap:var(--s-2)">
+            <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--accent)">Summary — in your own words</span>
+            <p style="margin:0;font-family:var(--font-serif);font-size:var(--read-fs);line-height:var(--lh-reading);color:var(--fg-1);max-width:var(--max-read);text-wrap:pretty">Efficiency is set by the temperature gap, and only a cycle that creates no entropy can reach it.</p>
+          </div>
+        </div>
+        <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s-3)">
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">NotesLayout</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">CSS grid 0.42fr / 1fr with a --line-2 rule between; stacks to cue-above-notes under 720px; summary strip always last.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">CueColumn</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">--sunken well of sans-600 cues, each anchored to a note block; states empty · aligned · orphaned (dashed --line-2); ⌘⇧C adds one from selection.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">NoteBlock</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Serif reading block, contenteditable; states idle · editing · linked-to-cue (cue highlights on hover).</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">SummaryStrip</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Full-width --elevated band with accent eyebrow; states unwritten (prompt copy) · written; 280-char soft cap shown as a count only.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1);padding-bottom:var(--s-3);border-bottom:1px solid var(--line-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">RecallMode</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">Masks the notes column so only cues show; toggle in the toolbar; reveals per block on click — the bridge into the quiz app.</span></li>
+          <li style="display:flex;flex-direction:column;gap:var(--s-1)"><strong style="font-size:var(--fs-body);color:var(--fg-1);font-family:var(--font-mono)">ExportBar</strong><span style="font-size:var(--fs-small);line-height:var(--lh-body);color:var(--fg-2)">“Send cues to flashcards” + “Copy as markdown”; secondary buttons, bottom-right, no icons-only.</span></li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <!-- ================= 05 CHROME ================= -->
+  <section id="chrome" style="max-width:var(--max-app);margin:0 auto var(--s-9)">
+    <div style="display:flex;align-items:baseline;gap:var(--s-4);margin-bottom:var(--s-6)">
+      <span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--accent)">05</span>
+      <h2 style="margin:0;font-family:var(--font-serif);font-size:var(--fs-h2);font-weight:600;line-height:var(--lh-snug);color:var(--fg-1)">Shared app chrome</h2>
+    </div>
+    <div style="border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--surface);overflow:hidden;margin-bottom:var(--s-5)">
+      <div style="height:var(--header-h);display:flex;align-items:center;justify-content:space-between;gap:var(--s-5);padding:0 var(--s-5);border-bottom:1px solid var(--line-1);background:var(--surface)">
+        <div style="display:flex;align-items:center;gap:var(--s-4)">
+          <span style="font-family:var(--font-sans);font-size:var(--fs-body);font-weight:800;letter-spacing:var(--ls-caps);color:var(--fg-1)">ALTER</span>
+          <span style="width:1px;height:20px;background:var(--line-2)"></span>
+          <span style="font-size:var(--fs-body);color:var(--fg-2)">Thermodynamics</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:var(--s-4)">
+          <span style="font-size:var(--fs-small);color:var(--fg-3)">14 due · week 2 of 6</span>
+          <span style="width:120px;height:2px;background:var(--sunken);border-radius:var(--r-full);overflow:hidden"><span style="display:block;height:100%;width:38%;background:var(--accent)"></span></span>
+          <span style="font-size:var(--fs-small);padding:var(--s-1) var(--s-3);border:1px solid var(--line-2);border-radius:var(--r-full);color:var(--fg-2)">Dark</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr);min-height:220px">
+        <div style="border-right:1px solid var(--line-1);padding:var(--s-5) var(--s-4);display:flex;flex-direction:column;gap:var(--s-1)">
+          <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3);padding:0 var(--s-3) var(--s-2)">Study</span>
+          <span style="display:flex;justify-content:space-between;padding:var(--s-3);border-radius:var(--r-md);background:var(--elevated);color:var(--fg-1);font-size:var(--fs-body);font-weight:600">Flashcards <span style="color:var(--accent);font-weight:400">14</span></span>
+          <span style="display:flex;justify-content:space-between;padding:var(--s-3);border-radius:var(--r-md);color:var(--fg-2);font-size:var(--fs-body)">Quiz <span style="color:var(--fg-3)">8</span></span>
+          <span style="display:flex;justify-content:space-between;padding:var(--s-3);border-radius:var(--r-md);color:var(--fg-2);font-size:var(--fs-body)">Feynman <span style="color:var(--fg-3)">2</span></span>
+          <span style="display:flex;justify-content:space-between;padding:var(--s-3);border-radius:var(--r-md);color:var(--fg-2);font-size:var(--fs-body)">Notes</span>
+          <span style="display:flex;justify-content:space-between;padding:var(--s-3);border-radius:var(--r-md);color:var(--fg-2);font-size:var(--fs-body)">Progress</span>
+        </div>
+        <div style="padding:var(--s-6);display:flex;flex-direction:column;gap:var(--s-3);align-items:flex-start">
+          <span style="font-size:var(--fs-micro);font-weight:600;letter-spacing:var(--ls-eyebrow);text-transform:uppercase;color:var(--fg-3)">Focus mode</span>
+          <p style="margin:0;max-width:52ch;font-family:var(--font-serif);font-size:var(--read-fs);line-height:var(--lh-reading);color:var(--fg-2);text-wrap:pretty">Pressing <span style="font-family:var(--font-mono);font-size:var(--fs-small);padding:2px 6px;border:1px solid var(--line-2);border-radius:var(--r-xs);color:var(--fg-2)">F</span> hides the rail and the top bar, leaving only the card, the prompt and the grade bar centred on <span style="font-family:var(--font-mono);font-size:var(--fs-small)">--base</span>. Progress moves to a 2px hairline at the very top of the viewport. Escape restores the chrome. This is the mode the product is designed around — everything else is scaffolding to get here.</p>
+          <div style="display:flex;gap:var(--s-2);flex-wrap:wrap">
+            <span style="font-family:var(--font-mono);font-size:var(--fs-micro);padding:3px 7px;border:1px solid var(--line-2);border-radius:var(--r-xs);color:var(--fg-2)">Space reveal</span>
+            <span style="font-family:var(--font-mono);font-size:var(--fs-micro);padding:3px 7px;border:1px solid var(--line-2);border-radius:var(--r-xs);color:var(--fg-2)">1–4 grade</span>
+            <span style="font-family:var(--font-mono);font-size:var(--fs-micro);padding:3px 7px;border:1px solid var(--line-2);border-radius:var(--r-xs);color:var(--fg-2)">F focus</span>
+            <span style="font-family:var(--font-mono);font-size:var(--fs-micro);padding:3px 7px;border:1px solid var(--line-2);border-radius:var(--r-xs);color:var(--fg-2)">⌘K switch app</span>
+            <span style="font-family:var(--font-mono);font-size:var(--fs-micro);padding:3px 7px;border:1px solid var(--line-2);border-radius:var(--r-xs);color:var(--fg-2)">⌘⇧L mode</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p style="margin:0;max-width:var(--max-read);font-size:var(--fs-body);line-height:var(--lh-body);color:var(--fg-2)">Chrome rules: the top bar never holds more than course name, progress and the mode toggle; the rail shows due counts in <span style="font-family:var(--font-mono);font-size:var(--fs-small)">--accent</span> and nothing else; no notifications, no badges, no upsells. All five apps mount inside the same <span style="font-family:var(--font-mono);font-size:var(--fs-small)">AppShell</span> from <span style="font-family:var(--font-mono);font-size:var(--fs-small)">shared/</span>.</p>
+  </section>
+
+  <!-- ================= 06 FILE ================= -->
+  <section id="file" style="max-width:var(--max-app);margin:0 auto">
+    <div style="display:flex;align-items:baseline;gap:var(--s-4);margin-bottom:var(--s-6)">
+      <span style="font-family:var(--font-mono);font-size:var(--fs-small);color:var(--accent)">06</span>
+      <h2 style="margin:0;font-family:var(--font-serif);font-size:var(--fs-h2);font-weight:600;line-height:var(--lh-snug);color:var(--fg-1)">The token file</h2>
+    </div>
+    <p style="margin:0 0 var(--s-5);max-width:var(--max-read);font-family:var(--font-serif);font-size:var(--read-fs);line-height:var(--lh-reading);color:var(--fg-2);text-wrap:pretty">This page is styled entirely by <span style="font-family:var(--font-mono);font-size:var(--fs-small)">alter-tokens.css</span> — the same file the apps import. Drop it at <span style="font-family:var(--font-mono);font-size:var(--fs-small)">shared/src/styles/tokens.css</span>, import it once at app root, and set <span style="font-family:var(--font-mono);font-size:var(--fs-small)">data-mode</span> / <span style="font-family:var(--font-mono);font-size:var(--fs-small)">data-density</span> on <span style="font-family:var(--font-mono);font-size:var(--fs-small)">&lt;html&gt;</span>. It carries the reset, the focus treatment and the reduced-motion block, so no app needs its own global CSS.</p>
+    <pre style="margin:0;padding:var(--s-5);border:1px solid var(--line-1);border-radius:var(--r-lg);background:var(--sunken);overflow:auto;font-family:var(--font-mono);font-size:var(--fs-small);line-height:1.7;color:var(--fg-2)">:root, [data-mode="dark"] {
+  --base: #15130F;   --surface: #1E1B16;  --elevated: #272319;  --sunken: #100E0B;
+  --fg-1: #F4F0E6;   --fg-2: rgba(244,240,230,.74);
+  --fg-3: rgba(244,240,230,.52);  --fg-4: rgba(244,240,230,.30);
+  --accent: #E6B422; --accent-hover: #F2C744; --accent-muted: rgba(230,180,34,.14);
+  --grade-again: #E05563;  --grade-hard: #E08A3C;
+  --grade-good:  #4FB37A;  --grade-easy: #5FB6C4;
+}
+[data-mode="light"] {
+  --base: #F4F0E6;   --surface: #FFFFFF;  --elevated: #FFFCF4;  --sunken: #EAE4D4;
+  --fg-1: #15130F;   --fg-2: #4A443A;     --accent: #B8870B;
+  --grade-again: #B3202F;  --grade-hard: #A2670A;
+  --grade-good:  #1F7A4C;  --grade-easy: #276E7A;
+}</pre>
+    <p style="margin:var(--s-4) 0 0;font-size:var(--fs-small);color:var(--fg-3)">Excerpt. The complete file — type scale, spacing, radii, elevation, motion, density, mastery, reset, a11y — is <span style="font-family:var(--font-mono)">alter-tokens.css</span> in this project.</p>
+  </section>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;mode&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;dark&quot;, &quot;light&quot;], &quot;default&quot;: &quot;dark&quot;, &quot;tsType&quot;: &quot;'dark' | 'light'&quot; },
+  &quot;density&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;compact&quot;, &quot;balanced&quot;, &quot;generous&quot;], &quot;default&quot;: &quot;balanced&quot;, &quot;tsType&quot;: &quot;'compact' | 'balanced' | 'generous'&quot; }
+}">
+class Component extends DCLogic {
+  state = { grade: null, flipped: false, revealed: false, mode: null, density: null };
+
+  componentDidMount() {
+    this.apply();
+    this._keys = (e) => {
+      if (e.target && /input|textarea/i.test(e.target.tagName)) return;
+      if (e.key === ' ') { e.preventDefault(); this.setState(s => ({ flipped: !s.flipped })); }
+      const n = ['1','2','3','4'].indexOf(e.key);
+      if (n > -1) this.setState({ grade: ['again','hard','good','easy'][n] });
+    };
+    window.addEventListener('keydown', this._keys);
+  }
+  componentWillUnmount() { window.removeEventListener('keydown', this._keys); }
+  componentDidUpdate() { this.apply(); }
+
+  mode() { return this.state.mode ?? this.props.mode ?? 'dark'; }
+  density() { return this.state.density ?? this.props.density ?? 'balanced'; }
+
+  apply() {
+    const r = document.documentElement;
+    r.dataset.mode = this.mode();
+    r.dataset.density = this.density();
+  }
+
+  setProp(k, v) { return () => this.setState({ [k]: v }); }
+
+  pill(active) {
+    return 'font-family:var(--font-sans);font-size:var(--fs-small);font-weight:600;padding:6px 14px;border-radius:var(--r-full);cursor:pointer;transition:all var(--dur-fast) var(--ease);border:1px solid ' +
+      (active ? 'var(--line-accent);background:var(--accent-muted);color:var(--fg-1)' : 'transparent;background:transparent;color:var(--fg-3)');
+  }
+
+  grade(name, small) {
+    const on = this.state.grade === name;
+    const c = 'var(--grade-' + name + ')';
+    const bg = 'var(--grade-' + name + '-bg)';
+    return 'font-family:var(--font-sans);text-align:center;cursor:pointer;transition:background var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease);' +
+      'padding:' + (small ? 'var(--s-3) var(--s-2)' : 'var(--s-3) var(--s-2) var(--s-2)') + ';' +
+      'border-radius:var(--r-md);min-height:44px;' +
+      'font-size:var(--fs-body);font-weight:600;' +
+      'border:1px solid ' + (on ? c : 'var(--line-2)') + ';' +
+      'background:' + (on ? bg : 'transparent') + ';' +
+      'color:' + (on ? c : 'var(--fg-2)') + ';';
+  }
+
+  renderVals() {
+    const mode = this.mode();
+    const density = this.density();
+    return {
+      setDark: this.setProp('mode', 'dark'),
+      setLight: this.setProp('mode', 'light'),
+      setCompact: this.setProp('density', 'compact'),
+      setBalanced: this.setProp('density', 'balanced'),
+      setGenerous: this.setProp('density', 'generous'),
+      darkBtn: this.pill(mode === 'dark'),
+      lightBtn: this.pill(mode === 'light'),
+      compactBtn: this.pill(density === 'compact'),
+      balancedBtn: this.pill(density === 'balanced'),
+      generousBtn: this.pill(density === 'generous'),
+
+      gradeAgain: () => this.setState({ grade: 'again' }),
+      gradeHard: () => this.setState({ grade: 'hard' }),
+      gradeGood: () => this.setState({ grade: 'good' }),
+      gradeEasy: () => this.setState({ grade: 'easy' }),
+      gAgain: this.grade('again'), gHard: this.grade('hard'), gGood: this.grade('good'), gEasy: this.grade('easy'),
+      gAgainSm: this.grade('again', true), gHardSm: this.grade('hard', true), gGoodSm: this.grade('good', true), gEasySm: this.grade('easy', true),
+
+      toggleFlip: () => this.setState(s => ({ flipped: !s.flipped })),
+      flipInner: 'position:absolute;inset:0;transform-style:preserve-3d;transition:transform var(--dur-slow) var(--ease);transform:rotateY(' + (this.state.flipped ? 180 : 0) + 'deg)',
+
+      toggleReveal: () => this.setState(s => ({ revealed: !s.revealed })),
+      revealLabel: this.state.revealed ? 'Hide answer' : 'Reveal answer',
+      revealPanel: this.state.revealed
+        ? 'opacity:1;max-height:600px;overflow:hidden;transition:opacity var(--dur-base) var(--ease),max-height var(--dur-base) var(--ease)'
+        : 'opacity:0;max-height:0;overflow:hidden;transition:opacity var(--dur-fast) var(--ease),max-height var(--dur-base) var(--ease)'
+    };
+  }
+}
+
+</script>
+</body>
+</html>

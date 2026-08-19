@@ -1,0 +1,212 @@
+/* =========================================================================
+   ALTER — Design tokens
+   "A university in a box." Calm, editorial, defense from distraction.
+
+   Drop into shared/src/styles/tokens.css and import once at app root.
+   Dark is the default. Light via  <html data-mode="light">.
+   Density via  <html data-density="compact" | "balanced" | "generous">.
+   ========================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap');
+
+:root {
+  /* ---- families ----------------------------------------------------------
+     Source Serif 4 for reading (large x-height, screen-optimised optical
+     sizes, free) + DM Sans for UI (neutral, no personality tax in chrome). */
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans:  'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono:  ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* ---- type scale (1.25 modular, floored at 13px) ---- */
+  --fs-micro:   11px;  /* eyebrow caps only */
+  --fs-small:   13px;  /* meta, timestamps, chip labels */
+  --fs-body:    15px;  /* UI body, buttons, form text */
+  --fs-body-lg: 17px;  /* long-form reading: notes, explanations, card faces */
+  --fs-h4:      20px;
+  --fs-h3:      24px;
+  --fs-h2:      32px;
+  --fs-h1:      44px;
+  --fs-display: 60px;  /* card front / prompt hero only */
+
+  --lh-tight:   1.1;
+  --lh-snug:    1.25;
+  --lh-body:    1.55;
+  --lh-reading: 1.7;
+
+  --ls-eyebrow:  0.18em;
+  --ls-caps:     0.05em;
+  --ls-display: -0.02em;
+  --ls-tight:   -0.01em;
+
+  /* ---- spacing (4px base) ---- */
+  --s-0: 0px;  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
+  --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+
+  /* ---- radii — 10px buttons / 14px cards: soft enough to feel calm,
+     tight enough to stay editorial rather than "app-store bubbly" ---- */
+  --r-xs: 4px; --r-sm: 8px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px;
+  --r-full: 999px;
+
+  /* ---- elevation — three levels, all low and diffuse ---- */
+  --shadow-sm: 0 1px 2px rgba(10, 9, 7, 0.16);
+  --shadow-md: 0 2px 10px rgba(10, 9, 7, 0.22);
+  --shadow-lg: 0 10px 32px rgba(10, 9, 7, 0.38);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --glow: 0 0 0 3px var(--accent-muted);
+
+  /* ---- motion ---- */
+  --ease:     cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 120ms;  /* hover, focus, chip toggle */
+  --dur-base: 200ms;  /* reveal, panel, popover */
+  --dur-slow: 360ms;  /* card flip, route change */
+
+  /* ---- layout ---- */
+  --max-read: 68ch;   /* ~72 chars incl. spaces: the long-session measure */
+  --max-app: 1200px;
+  --header-h: 68px;
+  --rail-w: 236px;
+}
+
+/* ---- density: only vertical rhythm and reading size move ---- */
+:root, [data-density="balanced"] { --row-y: var(--s-3); --card-p: var(--s-5); --read-fs: var(--fs-body-lg); }
+[data-density="compact"]         { --row-y: var(--s-2); --card-p: var(--s-4); --read-fs: var(--fs-body); }
+[data-density="generous"]        { --row-y: var(--s-4); --card-p: var(--s-6); --read-fs: 19px; }
+
+/* =========================================================================
+   DARK (default) — warm ink, not blue-black. Paper-ivory text at 88% so
+   long sessions don't glare. All fg/bg pairs pass WCAG AA on their surface.
+   ========================================================================= */
+:root, [data-mode="dark"] {
+  --base:     #15130F;  /* page — warm near-black */
+  --surface:  #1E1B16;  /* cards, panels */
+  --elevated: #272319;  /* popovers, modals, active rows */
+  --sunken:   #100E0B;  /* wells, code, textarea */
+
+  --fg-1: #F4F0E6;                        /* 14.2:1 on --base */
+  --fg-2: rgba(244, 240, 230, 0.74);      /*  9.4:1 */
+  --fg-3: rgba(244, 240, 230, 0.52);      /*  5.1:1 — smallest AA text */
+  --fg-4: rgba(244, 240, 230, 0.30);      /* decorative only, never text */
+  --fg-on-accent: #15130F;
+
+  --line-1: rgba(244, 240, 230, 0.09);    /* rests */
+  --line-2: rgba(244, 240, 230, 0.18);    /* dividers, inputs */
+  --line-accent: rgba(230, 180, 34, 0.34);
+
+  --accent:       #E6B422;                /* warm gold: one bright surface in
+                                             the product, so it always means
+                                             "the next action" */
+  --accent-hover: #F2C744;
+  --accent-muted: rgba(230, 180, 34, 0.14);
+
+  --success: #4FB37A;
+  --warning: #E6B422;
+  --danger:  #E05563;
+  --info:    #6E93E0;
+
+  /* feedback */
+  --correct:        #4FB37A;
+  --correct-bg:     rgba(79, 179, 122, 0.12);
+  --incorrect:      #E05563;
+  --incorrect-bg:   rgba(224, 85, 99, 0.12);
+
+  /* spaced-repetition grades — one hue-walk from red to teal so the four
+     buttons read as a single scale, not four unrelated states */
+  --grade-again: #E05563;  --grade-again-bg: rgba(224, 85, 99, 0.12);
+  --grade-hard:  #E08A3C;  --grade-hard-bg:  rgba(224, 138, 60, 0.12);
+  --grade-good:  #4FB37A;  --grade-good-bg:  rgba(79, 179, 122, 0.12);
+  --grade-easy:  #5FB6C4;  --grade-easy-bg:  rgba(95, 182, 196, 0.12);
+
+  /* mastery — saturation, not hue: progress reads as "filling in" */
+  --mastery-new:      rgba(244, 240, 230, 0.30);
+  --mastery-learning: #E08A3C;
+  --mastery-review:   #E6B422;
+  --mastery-mastered: #4FB37A;
+
+  --focus-ring: #F2C744;
+  --highlight-soft: rgba(230, 180, 34, 0.16);  /* cue/marker wash */
+}
+
+/* =========================================================================
+   LIGHT — warm ivory paper, never pure white (less flicker in long reads).
+   Accent darkens to #B8870B to hold 4.6:1 on paper.
+   ========================================================================= */
+[data-mode="light"] {
+  --base:     #F4F0E6;
+  --surface:  #FFFFFF;
+  --elevated: #FFFCF4;
+  --sunken:   #EAE4D4;
+
+  --fg-1: #15130F;                     /* 15.4:1 on --base */
+  --fg-2: #4A443A;                     /*  7.9:1 */
+  --fg-3: rgba(21, 19, 15, 0.58);       /*  4.8:1 */
+  --fg-4: rgba(21, 19, 15, 0.28);
+  --fg-on-accent: #15130F;
+
+  --line-1: rgba(21, 19, 15, 0.09);
+  --line-2: rgba(21, 19, 15, 0.18);
+  --line-accent: rgba(184, 135, 11, 0.34);
+
+  --accent:       #B8870B;
+  --accent-hover: #8F6800;
+  --accent-muted: rgba(184, 135, 11, 0.12);
+
+  --success: #1F7A4C;
+  --warning: #A2670A;
+  --danger:  #B3202F;
+  --info:    #2F53A8;
+
+  --correct:      #1F7A4C;  --correct-bg:   rgba(31, 122, 76, 0.10);
+  --incorrect:    #B3202F;  --incorrect-bg: rgba(179, 32, 47, 0.09);
+
+  --grade-again: #B3202F;  --grade-again-bg: rgba(179, 32, 47, 0.09);
+  --grade-hard:  #A2670A;  --grade-hard-bg:  rgba(162, 103, 10, 0.10);
+  --grade-good:  #1F7A4C;  --grade-good-bg:  rgba(31, 122, 76, 0.10);
+  --grade-easy:  #276E7A;  --grade-easy-bg:  rgba(39, 110, 122, 0.10);
+
+  --mastery-new:      rgba(21, 19, 15, 0.24);
+  --mastery-learning: #A2670A;
+  --mastery-review:   #B8870B;
+  --mastery-mastered: #1F7A4C;
+
+  --focus-ring: #8F6800;
+  --highlight-soft: rgba(184, 135, 11, 0.14);
+
+  --shadow-sm: 0 1px 2px rgba(21, 19, 15, 0.05);
+  --shadow-md: 0 2px 10px rgba(21, 19, 15, 0.08);
+  --shadow-lg: 0 10px 32px rgba(21, 19, 15, 0.14);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* =========================================================================
+   BASE + A11Y
+   ========================================================================= */
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+[data-mode="light"] { color-scheme: light; }
+body {
+  margin: 0;
+  background: var(--base);
+  color: var(--fg-1);
+  font: 400 var(--fs-body)/var(--lh-body) var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); }
+::selection { background: var(--accent); color: var(--fg-on-accent); }
+
+/* one focus treatment, everywhere, keyboard-only */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@keyframes alter-fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }

@@ -1,0 +1,27 @@
+{
+  "session": "ses_sample_tutor_loop",
+  "sha256": "31414601c2c29ca2dbd3e1ece38a3929fa18ed20ecfcf4d278bf8cef16b81871",
+  "at": "2026-12-03",
+  "nodes": [
+    { "id": "solids-pack-tighter", "kind": "proposition", "statement": "Most substances are denser as solids than as liquids, because cooling packs their molecules closer together.", "messages": ["msg_01", "msg_03", "msg_05"] },
+    { "id": "ice-open-lattice", "kind": "proposition", "statement": "Ice is less dense than liquid water, because freezing locks water molecules into an open lattice that holds them farther apart.", "messages": ["msg_07", "msg_09", "msg_11", "msg_13", "msg_15", "msg_17", "msg_19", "msg_21"] },
+    { "id": "lakes-freeze-top-down", "kind": "proposition", "statement": "A lake freezes from the top down, because ice forms at the cold surface and floats there.", "messages": ["msg_23", "msg_25", "msg_27"] },
+    { "id": "floats-if-less-dense", "kind": "proposition", "statement": "A solid floats in a liquid when it is less dense than the liquid, and sinks when it is denser.", "messages": ["msg_27"] }
+  ],
+  "links": [
+    { "from": ["ice-open-lattice", "floats-if-less-dense"], "to": "lakes-freeze-top-down", "messages": ["msg_25"] }
+  ],
+  "evidence": [
+    { "message": "msg_02", "node": "solids-pack-tighter", "outcome": "success", "date": "2026-12-03", "cue": "familiar", "combined": 1, "constraint": null, "confidence": 70, "hints": 0 },
+    { "message": "msg_06", "node": "solids-pack-tighter", "outcome": "success", "date": "2026-12-03", "cue": "familiar", "combined": 1, "constraint": null, "confidence": 85, "hints": 0 },
+    { "message": "msg_08", "node": "ice-open-lattice", "outcome": "success", "date": "2026-12-03", "cue": "familiar", "combined": 1, "constraint": null, "confidence": 90, "hints": 0 },
+    { "message": "msg_12", "node": "ice-open-lattice", "outcome": "fail", "date": "2026-12-03", "cue": "new", "combined": 1, "constraint": null, "confidence": 60, "hints": 0 },
+    { "message": "msg_14", "node": "ice-open-lattice", "outcome": "fail", "date": "2026-12-03", "cue": "new", "combined": 1, "constraint": null, "confidence": 30, "hints": 1 },
+    { "message": "msg_16", "node": "ice-open-lattice", "outcome": "partial", "date": "2026-12-03", "cue": "new", "combined": 1, "constraint": null, "confidence": 40, "hints": 2 },
+    { "message": "msg_18", "node": "ice-open-lattice", "outcome": "fail", "date": "2026-12-03", "cue": "new", "combined": 1, "constraint": null, "confidence": 20, "hints": 3 },
+    { "message": "msg_22", "node": "ice-open-lattice", "outcome": "success", "date": "2026-12-03", "cue": "new", "combined": 1, "constraint": null, "confidence": 75, "hints": 0 },
+    { "message": "msg_24", "node": "lakes-freeze-top-down", "outcome": "success", "date": "2026-12-03", "cue": "familiar", "combined": 1, "constraint": null, "confidence": 80, "hints": 0 },
+    { "message": "msg_28", "node": "lakes-freeze-top-down", "outcome": "success", "date": "2026-12-03", "cue": "new", "combined": 2, "constraint": null, "confidence": 65, "hints": 0 },
+    { "message": "msg_28", "node": "floats-if-less-dense", "outcome": "success", "date": "2026-12-03", "cue": "new", "combined": 2, "constraint": null, "confidence": 65, "hints": 0 }
+  ]
+}

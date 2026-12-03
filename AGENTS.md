@@ -8,7 +8,7 @@ Every learning goal lives in `courses/<topic-slug>/`. The roles read and write t
 
 - `curriculum.md` — Advisor (destination, baseline, sequence, cut list, milestones)
 - `library.md` — Librarian (curated ground-truth sources)
-- `notes/` — Tutor (Socratic session logs)
+- `notes/` — Tutor (open confusions and the next step, one file per session)
 - `outputs/` — Editor (learner drafts)
 - `insights.md` — Roommate (cross-domain connections)
 - `progress.md` — Orchestrator (milestone tracking)

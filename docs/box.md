@@ -6,7 +6,7 @@ Each learning goal lives in its own folder under `courses/<topic-slug>/`, where 
 courses/<topic-slug>/
   curriculum.md   # Advisor → Librarian, Tutor
   library.md      # Librarian → Tutor
-  notes/          # Tutor → session log (one file per session)
+  notes/          # Tutor → open confusions and next step (one file per session)
   outputs/        # learner → Editor (drafts)
   insights.md     # Roommate → record
   progress.md     # Orchestrator ↔ all
@@ -82,7 +82,26 @@ Validate with `node scripts/check-library.mjs courses/<topic-slug>/library.md`.
 
 ## notes/ (Tutor)
 
-One file per session. Frontmatter with `date` and `topic`, then a `## Confusions` section and an `## Active-recall prompts` section.
+One file per session, `notes/<YYYY-MM-DD>.md`, with `-2`, `-3` and so on added for a second session on the same day. The verbatim log in `sessions/` and the Registrar's graph and evidence record what was taught and how the learner did. The notes keep only what those can't hold: what is still confusing and where the next session starts.
+
+```markdown
+---
+date: <YYYY-MM-DD>
+topic: <slug>
+---
+
+## Open confusions
+
+- <node id or new:<slug>>: <what the learner still gets wrong>
+
+## Next step
+
+<the one step the next session starts with, and its node id if it has one>
+```
+
+- `## Open confusions` says `None.` when nothing is open.
+- The Tutor reads the newest notes file before its first turn and starts from an open confusion if there is one.
+- Notes written before this shape have `## Confusions` and `## Active-recall prompts` sections. They have no checker and can stay as they are.
 
 ## insights.md (Roommate)
 

@@ -184,7 +184,20 @@ Validate with `node scripts/check-evidence.mjs courses/<topic-slug>/evidence.jso
 
 ## sessions/ (session capture)
 
-One verbatim session log per file, `sessions/<session-id>.json`, normalized from `opencode export <id>` or a Claude Code transcript (issue 02, not built yet). The Registrar writes its proposal for a session next to it as `sessions/<session-id>.proposal.json`. The session checker skips proposals.
+One verbatim session log per file, `sessions/<session-id>.json`. The Registrar writes its proposal for a session next to it as `sessions/<session-id>.proposal.json`. The session checker skips proposals.
+
+Capture a finished session with `scripts/capture-session.mjs`:
+
+```bash
+node scripts/capture-session.mjs --opencode <sessionID> --course courses/<topic-slug>
+node scripts/capture-session.mjs --claude-code ~/.claude/projects/<project-dir>/<session-id>.jsonl --course courses/<topic-slug>
+```
+
+- With `--opencode`, the script runs `opencode export <sessionID>`. With `--claude-code`, it reads the transcript file.
+- Only user and assistant text is kept, verbatim. Tool calls, tool results, reasoning and steps are dropped, and so are messages left with no text. From opencode, synthetic and ignored text parts are dropped. From Claude Code, meta, sidechain (subagent), compaction-summary and API-error entries are dropped, and so is user text that is harness output (`<task-notification>`, `<bash-stdout>`, `<local-command-stdout>` and the like).
+- A message's text parts are joined with a blank line.
+- Message ids come from the source: the opencode message id, the Claude Code API `message.id` for an assistant turn (one turn spans several transcript lines), and the entry `uuid` for a user turn.
+- The file has a fixed key order and a trailing newline, so capturing the same session again writes the same bytes. The script checks the result with the session parser before it writes.
 
 ```json
 {

@@ -26,6 +26,7 @@ An npm-workspaces monorepo of React + Vite study apps sharing one design system 
 | `graph.ts` | `parseGraph`, `validateGraph` |
 | `evidence.ts` | `parseEvidenceLine`, `parseEvidenceFile` |
 | `session.ts` | `parseSession` |
+| `capture.ts` | `fromOpencode`, `fromClaudeCode`, `serializeSession`: raw session logs to a `Session` and its file text |
 | `status.ts` | `status`, `HINT_LADDER` |
 | `shape.ts` | the shape checks the parsers share |
 

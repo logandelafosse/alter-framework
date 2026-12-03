@@ -11,12 +11,18 @@ You never edit `graph.json` or `evidence.jsonl`. You write a proposal file, and 
 
 A course folder, such as `courses/<topic-slug>`, and a session id. The session must already be captured as `<course>/sessions/<session-id>.json`. If it is not, say so and stop. Run every script from the repository root.
 
+## What counts
+
+- A node is an idea from the course's subject that the session taught, or that the learner used while working on the subject. Facts about the learner (goals, background, schedule) and about ALTER, its roles or its tools are not nodes, even when the session discusses them at length.
+- Evidence is the learner's answer to a question that tests an idea. Answers to interview, planning or setup questions are not evidence.
+- A session that taught nothing gets a proposal with no nodes, links or evidence. Merging it still records that the session was read.
+
 ## Steps
 
 1. Run `node scripts/draft-proposal.mjs <course> <session-id>`.
    - If it prints `UP-TO-DATE`, the graph already holds this exact log. Say so and stop.
    - Otherwise it writes `<course>/sessions/<session-id>.proposal.draft.json` and prints what is left to fill.
-2. Read the log, `<course>/sessions/<session-id>.json`, and the current `<course>/graph.json` if there is one.
+2. Read the log, `<course>/sessions/<session-id>.json`, the current `<course>/graph.json` if there is one, and the `## Sequence` of `<course>/curriculum.md`, which names the course's subject.
 3. Fill in the nodes. The draft lists one node per id the session's tags name, with the turns that name it in `messages`.
    - If the graph already has the id, its `kind` and `statement` are filled in. Keep them.
    - A `new:<slug>` id is an idea the Tutor thought was new. If the session restates an idea already in the graph, use that node's id instead. Otherwise drop the `new:` prefix and keep the slug.
@@ -27,6 +33,7 @@ A course folder, such as `courses/<topic-slug>`, and a session id. The session m
    - A link is `{ "from": [<premise ids>], "to": <conclusion id>, "messages": [<the turns that make the step>] }`.
    - Every id is a node in the proposal or the graph, or `<course-slug>:<node-id>` for a node in another course.
    - Do not link ideas that only appear near each other. If you cannot point to the turn where the premises lead to the conclusion, leave the link out.
+   - A general rule is a premise, not a conclusion. Do not link a specific case to the rule it illustrates.
 5. Set each evidence `outcome` from the learner's answer in the message the entry names.
    - `success`: the answer is right, and the thinking holds up.
    - `partial`: part of it is right, or the answer is right for a wrong reason.

@@ -1,0 +1,1082 @@
+[
+  {
+    "id": "1.1-1",
+    "topic": "1.1",
+    "front": "In a duplex mismatch, which side logs late collisions?",
+    "back": "The half-duplex side"
+  },
+  {
+    "id": "1.1-2",
+    "topic": "1.1",
+    "front": "In a duplex mismatch, which errors climb on the full-duplex side?",
+    "back": "CRC/FCS errors and runts"
+  },
+  {
+    "id": "1.1-3",
+    "topic": "1.1",
+    "front": "Maximum copper Ethernet channel length on Cat5e, Cat6 and Cat6a?",
+    "back": "100 m (Cat6 carries 10GBASE-T only up to about 55 m)"
+  },
+  {
+    "id": "1.1-4",
+    "topic": "1.1",
+    "front": "Which switch port feature removes the need for crossover cables between like devices?",
+    "back": "Auto-MDIX"
+  },
+  {
+    "id": "1.1-5",
+    "topic": "1.1",
+    "front": "Which fiber type do 10GBASE-SR optics use?",
+    "back": "Multimode fiber (850 nm)"
+  },
+  {
+    "id": "1.1-6",
+    "topic": "1.1",
+    "front": "Which IOS command shows an optic's Tx and Rx power in dBm?",
+    "back": "`show interfaces transceiver` (add `detail` for alarm thresholds)"
+  },
+  {
+    "id": "1.1-7",
+    "topic": "1.1",
+    "front": "`show interfaces status` lists a port as err-disabled. How do you bring it back by hand?",
+    "back": "Fix the cause, then `shutdown` and `no shutdown` on the interface"
+  },
+  {
+    "id": "1.2-1",
+    "topic": "1.2",
+    "front": "Which hypervisor type runs directly on the hardware?",
+    "back": "Type 1 (bare-metal), e.g. ESXi. Type 2 runs on top of a host OS"
+  },
+  {
+    "id": "1.2-2",
+    "topic": "1.2",
+    "front": "What do containers share with the host that VMs do not?",
+    "back": "The host OS kernel"
+  },
+  {
+    "id": "1.2-3",
+    "topic": "1.2",
+    "front": "What connects a VM's virtual NIC to the physical network inside the hypervisor?",
+    "back": "A virtual switch (vSwitch)"
+  },
+  {
+    "id": "1.2-4",
+    "topic": "1.2",
+    "front": "How do VMs in several VLANs reach the network over one physical host uplink?",
+    "back": "The switch port is an 802.1Q trunk; the vSwitch tags and untags per VM port group"
+  },
+  {
+    "id": "1.3-1",
+    "topic": "1.3",
+    "front": "The three RFC 1918 private IPv4 ranges?",
+    "back": "10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16"
+  },
+  {
+    "id": "1.3-2",
+    "topic": "1.3",
+    "front": "A host has a 169.254.x.x address. What failed?",
+    "back": "DHCP: the host self-assigned an APIPA (link-local) address"
+  },
+  {
+    "id": "1.3-3",
+    "topic": "1.3",
+    "front": "Usable host addresses in a /27?",
+    "back": "30"
+  },
+  {
+    "id": "1.3-4",
+    "topic": "1.3",
+    "front": "Broadcast address of 192.168.10.64/26?",
+    "back": "192.168.10.127"
+  },
+  {
+    "id": "1.3-5",
+    "topic": "1.3",
+    "front": "Which prefix length lets a point-to-point link use exactly two addresses with no network or broadcast address?",
+    "back": "/31 (RFC 3021)"
+  },
+  {
+    "id": "1.3-6",
+    "topic": "1.3",
+    "front": "Smallest single summary for 172.16.0.0/24 through 172.16.3.0/24?",
+    "back": "172.16.0.0/22"
+  },
+  {
+    "id": "1.3-7",
+    "topic": "1.3",
+    "front": "Host 10.1.1.10/24 has default gateway 10.1.2.1. What symptom follows?",
+    "back": "It reaches its own subnet but nothing off-subnet: the gateway is outside its subnet"
+  },
+  {
+    "id": "1.4-1",
+    "topic": "1.4",
+    "front": "Prefix of IPv6 link-local addresses?",
+    "back": "FE80::/10"
+  },
+  {
+    "id": "1.4-2",
+    "topic": "1.4",
+    "front": "Prefix of IPv6 unique local addresses?",
+    "back": "FC00::/7 (FD00::/8 in practice)"
+  },
+  {
+    "id": "1.4-3",
+    "topic": "1.4",
+    "front": "Modified EUI-64 interface ID for MAC 00:1A:2B:3C:4D:5E?",
+    "back": "021A:2BFF:FE3C:4D5E"
+  },
+  {
+    "id": "1.4-4",
+    "topic": "1.4",
+    "front": "Compress 2001:0DB8:0000:0000:0000:FF00:0042:8329.",
+    "back": "2001:DB8::FF00:42:8329"
+  },
+  {
+    "id": "1.4-5",
+    "topic": "1.4",
+    "front": "Why does SLAAC fail when the LAN prefix is a /56 or a /80?",
+    "back": "SLAAC needs a 64-bit interface ID, so the prefix must be a /64"
+  },
+  {
+    "id": "1.4-6",
+    "topic": "1.4",
+    "front": "Which RA flag tells hosts to get their addresses from a stateful DHCPv6 server?",
+    "back": "M (managed address configuration)"
+  },
+  {
+    "id": "1.4-7",
+    "topic": "1.4",
+    "front": "Solicited-node multicast address for 2001:DB8::AB:CDEF?",
+    "back": "FF02::1:FFAB:CDEF"
+  },
+  {
+    "id": "1.4-8",
+    "topic": "1.4",
+    "front": "A router has IPv6 addresses on its interfaces but sends no RAs and doesn't route IPv6. Which global command is missing?",
+    "back": "`ipv6 unicast-routing`"
+  },
+  {
+    "id": "1.5-1",
+    "topic": "1.5",
+    "front": "Non-overlapping 2.4 GHz channels in North America?",
+    "back": "1, 6 and 11"
+  },
+  {
+    "id": "1.5-2",
+    "topic": "1.5",
+    "front": "A 3 dB gain does what to power in mW?",
+    "back": "Doubles it"
+  },
+  {
+    "id": "1.5-3",
+    "topic": "1.5",
+    "front": "A 10 dB gain multiplies power in mW by what?",
+    "back": "10"
+  },
+  {
+    "id": "1.5-4",
+    "topic": "1.5",
+    "front": "SNR when RSSI is -65 dBm and the noise floor is -90 dBm?",
+    "back": "25 dB"
+  },
+  {
+    "id": "1.5-5",
+    "topic": "1.5",
+    "front": "WPA3-Personal replaces the WPA2 PSK handshake with what?",
+    "back": "SAE (Simultaneous Authentication of Equals)"
+  },
+  {
+    "id": "1.5-6",
+    "topic": "1.5",
+    "front": "WPA2/WPA3-Enterprise authenticates users with which framework, against which server?",
+    "back": "802.1X/EAP, against a RADIUS server"
+  },
+  {
+    "id": "1.5-7",
+    "topic": "1.5",
+    "front": "A neighbor's AP on the same channel causes what kind of interference?",
+    "back": "Co-channel interference"
+  },
+  {
+    "id": "1.6-1",
+    "topic": "1.6",
+    "front": "Windows: command that shows IP, gateway, DNS servers and DHCP lease details?",
+    "back": "`ipconfig /all`"
+  },
+  {
+    "id": "1.6-2",
+    "topic": "1.6",
+    "front": "Linux: command that shows the default gateway?",
+    "back": "`ip route` (the `default via` line)"
+  },
+  {
+    "id": "1.6-3",
+    "topic": "1.6",
+    "front": "macOS: command that prints only en0's IPv4 address?",
+    "back": "`ipconfig getifaddr en0`"
+  },
+  {
+    "id": "1.6-4",
+    "topic": "1.6",
+    "front": "Windows: command that shows the connected SSID, authentication type and signal?",
+    "back": "`netsh wlan show interfaces`"
+  },
+  {
+    "id": "1.6-5",
+    "topic": "1.6",
+    "front": "A client pings its gateway and 8.8.8.8 but can't open www.example.com. What do you check next?",
+    "back": "Name resolution: test DNS with `nslookup` or `dig`"
+  },
+  {
+    "id": "1.7-1",
+    "topic": "1.7",
+    "front": "The four DHCPv4 messages in order?",
+    "back": "Discover, Offer, Request, Acknowledge (DORA)"
+  },
+  {
+    "id": "1.7-2",
+    "topic": "1.7",
+    "front": "Interface command that relays DHCP to a server on another subnet?",
+    "back": "`ip helper-address <server-ip>` on the client-facing interface"
+  },
+  {
+    "id": "1.7-3",
+    "topic": "1.7",
+    "front": "Which field does a DHCP relay fill in so the server picks the right pool?",
+    "back": "giaddr: the relay interface's IP address"
+  },
+  {
+    "id": "1.7-4",
+    "topic": "1.7",
+    "front": "IOS command that stops the DHCP server leasing 10.1.1.1 to 10.1.1.10?",
+    "back": "`ip dhcp excluded-address 10.1.1.1 10.1.1.10`"
+  },
+  {
+    "id": "1.7-5",
+    "topic": "1.7",
+    "front": "IOS command that lists the addresses the DHCP server has leased?",
+    "back": "`show ip dhcp binding`"
+  },
+  {
+    "id": "1.7-6",
+    "topic": "1.7",
+    "front": "Clients in a remote VLAN get APIPA addresses; the server's own VLAN works. Most likely cause?",
+    "back": "No `ip helper-address` on the remote VLAN's gateway interface"
+  },
+  {
+    "id": "2.1-1",
+    "topic": "2.1",
+    "front": "Command that turns a multilayer switch port into a routed port?",
+    "back": "`no switchport`"
+  },
+  {
+    "id": "2.1-2",
+    "topic": "2.1",
+    "front": "Interface command that stops DTP negotiation on a trunk?",
+    "back": "`switchport nonegotiate`"
+  },
+  {
+    "id": "2.1-3",
+    "topic": "2.1",
+    "front": "Both ends of a link are set to LACP passive. Result?",
+    "back": "No EtherChannel forms: passive only answers, it never initiates"
+  },
+  {
+    "id": "2.1-4",
+    "topic": "2.1",
+    "front": "A member shows flag (s) in `show etherchannel summary`. Meaning?",
+    "back": "Suspended: its settings (speed, duplex, VLANs, trunk mode) don't match the bundle"
+  },
+  {
+    "id": "2.1-5",
+    "topic": "2.1",
+    "front": "The SVI for VLAN 30 is up/down, and VLAN 30 exists. What else is missing?",
+    "back": "An up port forwarding in VLAN 30 (an access port in it or a trunk allowing it)"
+  },
+  {
+    "id": "2.1-6",
+    "topic": "2.1",
+    "front": "Which protocol logs a native VLAN mismatch on a trunk?",
+    "back": "CDP"
+  },
+  {
+    "id": "2.1-7",
+    "topic": "2.1",
+    "front": "Command that shows trunk ports with their native and allowed VLANs?",
+    "back": "`show interfaces trunk`"
+  },
+  {
+    "id": "2.2-1",
+    "topic": "2.2",
+    "front": "Command that puts IP phone traffic in VLAN 110 while the PC stays untagged in the access VLAN?",
+    "back": "`switchport voice vlan 110`"
+  },
+  {
+    "id": "2.2-2",
+    "topic": "2.2",
+    "front": "How does a Cisco IP phone learn its voice VLAN from the switch?",
+    "back": "CDP (or LLDP-MED)"
+  },
+  {
+    "id": "2.2-3",
+    "topic": "2.2",
+    "front": "Typical port mode for a controller-based local-mode AP?",
+    "back": "Access port: client traffic is tunneled to the WLC in CAPWAP"
+  },
+  {
+    "id": "2.2-4",
+    "topic": "2.2",
+    "front": "Typical port mode for a FlexConnect or standalone AP serving SSIDs in several VLANs?",
+    "back": "802.1Q trunk"
+  },
+  {
+    "id": "2.2-5",
+    "topic": "2.2",
+    "front": "Command that shows PoE draw per port and the remaining power budget?",
+    "back": "`show power inline`"
+  },
+  {
+    "id": "2.2-6",
+    "topic": "2.2",
+    "front": "A hypervisor host has VMs in VLANs 10, 20 and 30. How is its switch port configured?",
+    "back": "As an 802.1Q trunk allowing those VLANs (often bundled with LACP)"
+  },
+  {
+    "id": "2.3-1",
+    "topic": "2.3",
+    "front": "Global command that enables LLDP on Cisco IOS?",
+    "back": "`lldp run`"
+  },
+  {
+    "id": "2.3-2",
+    "topic": "2.3",
+    "front": "Which discovery protocol is on by default on Cisco IOS devices?",
+    "back": "CDP"
+  },
+  {
+    "id": "2.3-3",
+    "topic": "2.3",
+    "front": "Command that shows a neighbor's management IP and software version?",
+    "back": "`show cdp neighbors detail`"
+  },
+  {
+    "id": "2.3-4",
+    "topic": "2.3",
+    "front": "In `show cdp neighbors`, which column is the neighbor's own port?",
+    "back": "Port ID (Local Intrfce is yours)"
+  },
+  {
+    "id": "2.3-5",
+    "topic": "2.3",
+    "front": "Interface command that stops CDP on one edge port only?",
+    "back": "`no cdp enable`"
+  },
+  {
+    "id": "2.4-1",
+    "topic": "2.4",
+    "front": "In ping output, what does `U` mean?",
+    "back": "An ICMP destination unreachable came back"
+  },
+  {
+    "id": "2.4-2",
+    "topic": "2.4",
+    "front": "In ping output, what does `.` mean?",
+    "back": "Timeout: no reply arrived in time"
+  },
+  {
+    "id": "2.4-3",
+    "topic": "2.4",
+    "front": "In ping output, what does `M` mean?",
+    "back": "Could not fragment: DF is set and the packet exceeds a link MTU"
+  },
+  {
+    "id": "2.4-4",
+    "topic": "2.4",
+    "front": "Which extended ping options find the path MTU?",
+    "back": "Set the DF bit and sweep the datagram size"
+  },
+  {
+    "id": "2.4-5",
+    "topic": "2.4",
+    "front": "Traceroute shows the same two hops repeating until it times out. Cause?",
+    "back": "A routing loop between those two routers"
+  },
+  {
+    "id": "2.4-6",
+    "topic": "2.4",
+    "front": "IOS XE: after defining capture CAP's interface and match, which command starts it?",
+    "back": "`monitor capture CAP start`"
+  },
+  {
+    "id": "2.4-7",
+    "topic": "2.4",
+    "front": "Command that shows the device's buffered log messages?",
+    "back": "`show logging`"
+  },
+  {
+    "id": "2.5-1",
+    "topic": "2.5",
+    "front": "Default bridge priority on a Cisco switch?",
+    "back": "32768, plus the VLAN ID as the extended system ID"
+  },
+  {
+    "id": "2.5-2",
+    "topic": "2.5",
+    "front": "Bridge priority must be a multiple of what?",
+    "back": "4096"
+  },
+  {
+    "id": "2.5-3",
+    "topic": "2.5",
+    "front": "Two switches have equal bridge priority. What decides the root?",
+    "back": "The lowest MAC address"
+  },
+  {
+    "id": "2.5-4",
+    "topic": "2.5",
+    "front": "Which RSTP port role is a ready backup path to the root bridge?",
+    "back": "Alternate"
+  },
+  {
+    "id": "2.5-5",
+    "topic": "2.5",
+    "front": "A PortFast port with BPDU guard receives a BPDU. What happens?",
+    "back": "The port goes err-disabled"
+  },
+  {
+    "id": "2.5-6",
+    "topic": "2.5",
+    "front": "A port with root guard receives a superior BPDU. What happens?",
+    "back": "It goes root-inconsistent (blocking) and recovers once superior BPDUs stop"
+  },
+  {
+    "id": "2.5-7",
+    "topic": "2.5",
+    "front": "Loop guard: what state does a non-designated port enter when its BPDUs stop arriving?",
+    "back": "Loop-inconsistent (blocking)"
+  },
+  {
+    "id": "2.5-8",
+    "topic": "2.5",
+    "front": "Which IOS command makes a switch the root for VLAN 10 with priority below the current root?",
+    "back": "`spanning-tree vlan 10 root primary`"
+  },
+  {
+    "id": "3.1-1",
+    "topic": "3.1",
+    "front": "Default administrative distance of OSPF?",
+    "back": "110"
+  },
+  {
+    "id": "3.1-2",
+    "topic": "3.1",
+    "front": "Default administrative distance of a static route?",
+    "back": "1"
+  },
+  {
+    "id": "3.1-3",
+    "topic": "3.1",
+    "front": "Default administrative distance of internal EIGRP?",
+    "back": "90"
+  },
+  {
+    "id": "3.1-4",
+    "topic": "3.1",
+    "front": "Default administrative distances of eBGP and iBGP?",
+    "back": "20 and 200"
+  },
+  {
+    "id": "3.1-5",
+    "topic": "3.1",
+    "front": "10.1.1.0/24 is learned via OSPF and 10.1.0.0/16 is static. Which route carries traffic to 10.1.1.5?",
+    "back": "The OSPF /24: longest prefix match wins before AD is compared"
+  },
+  {
+    "id": "3.1-6",
+    "topic": "3.1",
+    "front": "Route code `O IA` means?",
+    "back": "OSPF inter-area route"
+  },
+  {
+    "id": "3.1-7",
+    "topic": "3.1",
+    "front": "What does `S*` mean in `show ip route`?",
+    "back": "A static route that is the candidate default"
+  },
+  {
+    "id": "3.2-1",
+    "topic": "3.2",
+    "front": "IPv4 default static route to next hop 203.0.113.1?",
+    "back": "`ip route 0.0.0.0 0.0.0.0 203.0.113.1`"
+  },
+  {
+    "id": "3.2-2",
+    "topic": "3.2",
+    "front": "Why must an IPv6 static route with a link-local next hop name the exit interface?",
+    "back": "Link-local addresses are only unique per link, so the router can't tell which interface to use"
+  },
+  {
+    "id": "3.2-3",
+    "topic": "3.2",
+    "front": "A floating static route backs up an OSPF route. What AD must it have?",
+    "back": "Higher than 110, e.g. `ip route ... 115`"
+  },
+  {
+    "id": "3.2-4",
+    "topic": "3.2",
+    "front": "Prefix length of an IPv4 host route? Of an IPv6 host route?",
+    "back": "/32 and /128"
+  },
+  {
+    "id": "3.2-5",
+    "topic": "3.2",
+    "front": "A static route via 10.9.9.1 is configured but missing from the routing table. First check?",
+    "back": "Whether 10.9.9.1 itself is reachable (the recursive lookup)"
+  },
+  {
+    "id": "3.3-1",
+    "topic": "3.3",
+    "front": "OSPF neighbors stuck in ExStart usually point to what mismatch?",
+    "back": "MTU"
+  },
+  {
+    "id": "3.3-2",
+    "topic": "3.3",
+    "front": "Default OSPF hello and dead timers on broadcast and point-to-point links?",
+    "back": "10 s hello, 40 s dead"
+  },
+  {
+    "id": "3.3-3",
+    "topic": "3.3",
+    "front": "OSPF router ID selection order?",
+    "back": "Manual `router-id`, then highest loopback IP, then highest active interface IP"
+  },
+  {
+    "id": "3.3-4",
+    "topic": "3.3",
+    "front": "What OSPF interface priority makes a router ineligible to be DR?",
+    "back": "0"
+  },
+  {
+    "id": "3.3-5",
+    "topic": "3.3",
+    "front": "A router with a higher priority joins a segment that already has a DR. When does it become DR?",
+    "back": "Only after the current DR and BDR fail or the process is reset: the election isn't preemptive"
+  },
+  {
+    "id": "3.3-6",
+    "topic": "3.3",
+    "front": "Interface command that makes OSPF run an Ethernet link as point-to-point (no DR/BDR)?",
+    "back": "`ip ospf network point-to-point`"
+  },
+  {
+    "id": "3.3-7",
+    "topic": "3.3",
+    "front": "With the default reference bandwidth, what is the OSPF cost of a 1 Gbps link?",
+    "back": "1 (reference is 100 Mbps, so FastEthernet is also 1)"
+  },
+  {
+    "id": "3.3-8",
+    "topic": "3.3",
+    "front": "Which address does OSPFv3 use as the source of hellos and as next hop?",
+    "back": "The interface's IPv6 link-local address"
+  },
+  {
+    "id": "3.4-1",
+    "topic": "3.4",
+    "front": "Default HSRP priority?",
+    "back": "100"
+  },
+  {
+    "id": "3.4-2",
+    "topic": "3.4",
+    "front": "Default preemption: HSRP and VRRP?",
+    "back": "HSRP off, VRRP on"
+  },
+  {
+    "id": "3.4-3",
+    "topic": "3.4",
+    "front": "HSRPv1 virtual MAC for group 10?",
+    "back": "0000.0c07.ac0a"
+  },
+  {
+    "id": "3.4-4",
+    "topic": "3.4",
+    "front": "HSRPv2 virtual MAC format?",
+    "back": "0000.0c9f.fXXX (XXX = group number in hex)"
+  },
+  {
+    "id": "3.4-5",
+    "topic": "3.4",
+    "front": "VRRP virtual MAC for group 5?",
+    "back": "0000.5e00.0105"
+  },
+  {
+    "id": "3.4-6",
+    "topic": "3.4",
+    "front": "`show standby brief`: R1 Active at priority 90, R2 Standby at 110, no preempt. Which router forwards?",
+    "back": "R1, until it fails: without preempt, R2's higher priority doesn't take over"
+  },
+  {
+    "id": "3.4-7",
+    "topic": "3.4",
+    "front": "Which mechanism lowers HSRP priority when an uplink goes down?",
+    "back": "Object tracking (`standby <grp> track <object> decrement <n>`)"
+  },
+  {
+    "id": "4.1-1",
+    "topic": "4.1",
+    "front": "TACACS+ transport and port?",
+    "back": "TCP 49"
+  },
+  {
+    "id": "4.1-2",
+    "topic": "4.1",
+    "front": "Standard UDP ports for RADIUS authentication and accounting?",
+    "back": "1812 and 1813 (older Cisco defaults are 1645 and 1646)"
+  },
+  {
+    "id": "4.1-3",
+    "topic": "4.1",
+    "front": "Which encrypts the whole packet body: TACACS+ or RADIUS?",
+    "back": "TACACS+ (RADIUS encrypts only the password)"
+  },
+  {
+    "id": "4.1-4",
+    "topic": "4.1",
+    "front": "Global command that turns on AAA on IOS?",
+    "back": "`aaa new-model`"
+  },
+  {
+    "id": "4.1-5",
+    "topic": "4.1",
+    "front": "Login method list that tries TACACS+ and falls back to local users?",
+    "back": "`aaa authentication login default group tacacs+ local`"
+  },
+  {
+    "id": "4.1-6",
+    "topic": "4.1",
+    "front": "When does `local` in a method list get used?",
+    "back": "Only when the servers don't answer: a server's reject does not fall through"
+  },
+  {
+    "id": "4.1-7",
+    "topic": "4.1",
+    "front": "Command that generates the keys SSH needs, and what must be set first?",
+    "back": "`crypto key generate rsa`; a hostname and `ip domain name` first"
+  },
+  {
+    "id": "4.1-8",
+    "topic": "4.1",
+    "front": "VTY line command that allows SSH only?",
+    "back": "`transport input ssh`"
+  },
+  {
+    "id": "4.2-1",
+    "topic": "4.2",
+    "front": "Command that enables the SCP server on IOS?",
+    "back": "`ip scp server enable`"
+  },
+  {
+    "id": "4.2-2",
+    "topic": "4.2",
+    "front": "Besides SSH, what does the IOS SCP server need from AAA?",
+    "back": "Exec authorization (`aaa authorization exec`) so the user lands at the right privilege"
+  },
+  {
+    "id": "4.2-3",
+    "topic": "4.2",
+    "front": "Command that copies the running config to SCP server 10.0.0.5 as user admin?",
+    "back": "`copy running-config scp://admin@10.0.0.5/<path>`"
+  },
+  {
+    "id": "4.2-4",
+    "topic": "4.2",
+    "front": "Command that checks an image file's MD5 hash on flash?",
+    "back": "`verify /md5 flash:<file>`"
+  },
+  {
+    "id": "4.2-5",
+    "topic": "4.2",
+    "front": "Command that sets which image loads on the next reload?",
+    "back": "`boot system flash:<file>`"
+  },
+  {
+    "id": "4.2-6",
+    "topic": "4.2",
+    "front": "Command that shows the files and free space on flash?",
+    "back": "`dir flash:`"
+  },
+  {
+    "id": "4.3-1",
+    "topic": "4.3",
+    "front": "NAT: what is the inside local address?",
+    "back": "The inside host's real address, as seen on the inside"
+  },
+  {
+    "id": "4.3-2",
+    "topic": "4.3",
+    "front": "NAT: what is the inside global address?",
+    "back": "The inside host's translated address, as seen from outside"
+  },
+  {
+    "id": "4.3-3",
+    "topic": "4.3",
+    "front": "PAT command that translates ACL 1's sources to G0/1's address?",
+    "back": "`ip nat inside source list 1 interface g0/1 overload`"
+  },
+  {
+    "id": "4.3-4",
+    "topic": "4.3",
+    "front": "Static NAT for server 10.0.0.10 as 203.0.113.10?",
+    "back": "`ip nat inside source static 10.0.0.10 203.0.113.10`"
+  },
+  {
+    "id": "4.3-5",
+    "topic": "4.3",
+    "front": "No translations appear, and the NAT ACL matches the traffic. Next check?",
+    "back": "`ip nat inside` and `ip nat outside` are on the right interfaces"
+  },
+  {
+    "id": "4.3-6",
+    "topic": "4.3",
+    "front": "Command that clears all dynamic NAT translations?",
+    "back": "`clear ip nat translation *`"
+  },
+  {
+    "id": "4.4-1",
+    "topic": "4.4",
+    "front": "Which DNS record maps a name to an IPv6 address?",
+    "back": "AAAA"
+  },
+  {
+    "id": "4.4-2",
+    "topic": "4.4",
+    "front": "Which DNS record answers a reverse lookup?",
+    "back": "PTR (in in-addr.arpa or ip6.arpa)"
+  },
+  {
+    "id": "4.4-3",
+    "topic": "4.4",
+    "front": "Web works for example.com but mail to it bounces. Which record is at fault?",
+    "back": "MX"
+  },
+  {
+    "id": "4.4-4",
+    "topic": "4.4",
+    "front": "Two MX records have preferences 10 and 20. Which is tried first?",
+    "back": "10: the lowest value"
+  },
+  {
+    "id": "4.4-5",
+    "topic": "4.4",
+    "front": "Why can't a name that has a CNAME also have an MX record?",
+    "back": "A CNAME can't coexist with any other record at the same name"
+  },
+  {
+    "id": "4.4-6",
+    "topic": "4.4",
+    "front": "IOS command that points the device at DNS server 10.0.0.53?",
+    "back": "`ip name-server 10.0.0.53`"
+  },
+  {
+    "id": "4.5-1",
+    "topic": "4.5",
+    "front": "Which IPsec protocol provides encryption?",
+    "back": "ESP (AH gives integrity and authentication only)"
+  },
+  {
+    "id": "4.5-2",
+    "topic": "4.5",
+    "front": "Which IPsec mode adds a new outer IP header?",
+    "back": "Tunnel mode"
+  },
+  {
+    "id": "4.5-3",
+    "topic": "4.5",
+    "front": "Which IPsec mode do site-to-site VPNs between gateways normally use?",
+    "back": "Tunnel mode"
+  },
+  {
+    "id": "4.5-4",
+    "topic": "4.5",
+    "front": "IKE runs on which UDP port, and which port with NAT traversal?",
+    "back": "UDP 500; UDP 4500 with NAT-T"
+  },
+  {
+    "id": "4.5-5",
+    "topic": "4.5",
+    "front": "What does Diffie-Hellman provide in IKE?",
+    "back": "A shared secret agreed over an untrusted network without sending it"
+  },
+  {
+    "id": "4.5-6",
+    "topic": "4.5",
+    "front": "Which IPsec service stops an attacker resending captured packets?",
+    "back": "Anti-replay (sequence numbers)"
+  },
+  {
+    "id": "4.6-1",
+    "topic": "4.6",
+    "front": "Number ranges for standard IPv4 ACLs?",
+    "back": "1-99 and 1300-1999"
+  },
+  {
+    "id": "4.6-2",
+    "topic": "4.6",
+    "front": "Number ranges for extended IPv4 ACLs?",
+    "back": "100-199 and 2000-2699"
+  },
+  {
+    "id": "4.6-3",
+    "topic": "4.6",
+    "front": "Wildcard mask for 192.168.4.0/22?",
+    "back": "0.0.3.255"
+  },
+  {
+    "id": "4.6-4",
+    "topic": "4.6",
+    "front": "Where should a standard ACL be placed?",
+    "back": "Close to the destination"
+  },
+  {
+    "id": "4.6-5",
+    "topic": "4.6",
+    "front": "Command that applies ACL MGMT to the VTY lines?",
+    "back": "`access-class MGMT in`"
+  },
+  {
+    "id": "4.6-6",
+    "topic": "4.6",
+    "front": "What happens to a packet that matches no entry in an ACL?",
+    "back": "It's dropped by the implicit deny at the end"
+  },
+  {
+    "id": "4.6-7",
+    "topic": "4.6",
+    "front": "Extended ACL entry that permits HTTPS from anywhere to 10.1.1.10?",
+    "back": "`permit tcp any host 10.1.1.10 eq 443`"
+  },
+  {
+    "id": "4.7-1",
+    "topic": "4.7",
+    "front": "DHCP snooping: which ports should be trusted?",
+    "back": "Uplinks toward the real DHCP server; host-facing ports stay untrusted"
+  },
+  {
+    "id": "4.7-2",
+    "topic": "4.7",
+    "front": "What does dynamic ARP inspection check ARP packets against?",
+    "back": "The DHCP snooping binding table (or ARP ACLs for static hosts)"
+  },
+  {
+    "id": "4.7-3",
+    "topic": "4.7",
+    "front": "Default port security violation mode?",
+    "back": "shutdown: the port goes err-disabled"
+  },
+  {
+    "id": "4.7-4",
+    "topic": "4.7",
+    "front": "Port security mode that drops offending frames and counts and logs them but keeps the port up?",
+    "back": "restrict (protect drops silently)"
+  },
+  {
+    "id": "4.7-5",
+    "topic": "4.7",
+    "front": "Default maximum number of MAC addresses with port security?",
+    "back": "1"
+  },
+  {
+    "id": "4.7-6",
+    "topic": "4.7",
+    "front": "Command that makes port security learn the current MAC and save it to the running config?",
+    "back": "`switchport port-security mac-address sticky`"
+  },
+  {
+    "id": "4.7-7",
+    "topic": "4.7",
+    "front": "Which feature blocks rogue IPv6 router advertisements on host ports?",
+    "back": "RA guard"
+  },
+  {
+    "id": "4.7-8",
+    "topic": "4.7",
+    "front": "Command that err-disables a port when broadcasts exceed the storm-control level?",
+    "back": "`storm-control action shutdown`"
+  },
+  {
+    "id": "5.1-1",
+    "topic": "5.1",
+    "front": "What turns a language model into an agent?",
+    "back": "Tools and a loop: it plans, calls tools, reads the results and repeats toward a goal"
+  },
+  {
+    "id": "5.1-2",
+    "topic": "5.1",
+    "front": "Which step of a network change workflow should keep a human approval gate?",
+    "back": "Pushing changes to production devices"
+  },
+  {
+    "id": "5.1-3",
+    "topic": "5.1",
+    "front": "Why give a troubleshooting agent read-only device credentials?",
+    "back": "Least privilege: it can gather evidence but can't push a bad change"
+  },
+  {
+    "id": "5.1-4",
+    "topic": "5.1",
+    "front": "Which model failure means an agent's claims must be checked against real device output?",
+    "back": "Hallucination"
+  },
+  {
+    "id": "5.2-1",
+    "topic": "5.2",
+    "front": "A prompt pastes a full running config, enable secret included, into a public chatbot. Which dimension fails?",
+    "back": "Data classification: secrets sent to an unapproved tool"
+  },
+  {
+    "id": "5.2-2",
+    "topic": "5.2",
+    "front": "A prompt's output must feed a script. What should the prompt specify?",
+    "back": "The output format, e.g. JSON with named fields"
+  },
+  {
+    "id": "5.2-3",
+    "topic": "5.2",
+    "front": "\"You are a senior network engineer reviewing a change\" is which prompt element?",
+    "back": "Persona"
+  },
+  {
+    "id": "5.2-4",
+    "topic": "5.2",
+    "front": "What must you do to device configs before sending them to an approved AI tool?",
+    "back": "Redact secrets: passwords, keys, SNMP communities"
+  },
+  {
+    "id": "5.3-1",
+    "topic": "5.3",
+    "front": "Managing devices from a vendor-hosted dashboard, as with Meraki, is which approach?",
+    "back": "Cloud-based management"
+  },
+  {
+    "id": "5.3-2",
+    "topic": "5.3",
+    "front": "Interface between a controller and the devices it manages?",
+    "back": "Southbound interface"
+  },
+  {
+    "id": "5.3-3",
+    "topic": "5.3",
+    "front": "Interface between a controller and the applications that use it?",
+    "back": "Northbound interface"
+  },
+  {
+    "id": "5.3-4",
+    "topic": "5.3",
+    "front": "Which IaC property means applying the same config twice changes nothing the second time?",
+    "back": "Idempotency"
+  },
+  {
+    "id": "5.4-1",
+    "topic": "5.4",
+    "front": "SNMP ports for polling and for traps?",
+    "back": "UDP 161 on the agent for polling; UDP 162 on the manager for traps and informs"
+  },
+  {
+    "id": "5.4-2",
+    "topic": "5.4",
+    "front": "Trap or inform: which one is acknowledged?",
+    "back": "Inform"
+  },
+  {
+    "id": "5.4-3",
+    "topic": "5.4",
+    "front": "SNMPv3 security level with both authentication and encryption?",
+    "back": "authPriv"
+  },
+  {
+    "id": "5.4-4",
+    "topic": "5.4",
+    "front": "What identifies a single managed object in a MIB?",
+    "back": "An OID (object identifier)"
+  },
+  {
+    "id": "5.4-5",
+    "topic": "5.4",
+    "front": "Which SNMP operation fetches many OIDs in one request?",
+    "back": "GetBulk"
+  },
+  {
+    "id": "5.5-1",
+    "topic": "5.5",
+    "front": "What does Ansible need installed on a managed IOS device?",
+    "back": "Nothing: it's agentless and connects over SSH"
+  },
+  {
+    "id": "5.5-2",
+    "topic": "5.5",
+    "front": "`ansible_connection` value for CLI-managed IOS devices?",
+    "back": "`ansible.netcommon.network_cli`"
+  },
+  {
+    "id": "5.5-3",
+    "topic": "5.5",
+    "front": "`ansible_network_os` value for IOS and IOS XE?",
+    "back": "`cisco.ios.ios`"
+  },
+  {
+    "id": "5.5-4",
+    "topic": "5.5",
+    "front": "Module that runs show commands on IOS devices?",
+    "back": "`cisco.ios.ios_command`"
+  },
+  {
+    "id": "5.5-5",
+    "topic": "5.5",
+    "front": "`ansible-playbook` flag that reports what would change without changing it?",
+    "back": "`--check`"
+  },
+  {
+    "id": "5.5-6",
+    "topic": "5.5",
+    "front": "Which task status means the device's configuration was modified?",
+    "back": "changed"
+  },
+  {
+    "id": "5.6-1",
+    "topic": "5.6",
+    "front": "Syslog severity 3 is named what?",
+    "back": "Error"
+  },
+  {
+    "id": "5.6-2",
+    "topic": "5.6",
+    "front": "Syslog severity number for Notification?",
+    "back": "5"
+  },
+  {
+    "id": "5.6-3",
+    "topic": "5.6",
+    "front": "Syslog severity 7 is named what?",
+    "back": "Debugging"
+  },
+  {
+    "id": "5.6-4",
+    "topic": "5.6",
+    "front": "Decode `%LINEPROTO-5-UPDOWN`.",
+    "back": "Facility LINEPROTO, severity 5 (Notification), mnemonic UPDOWN"
+  },
+  {
+    "id": "5.6-5",
+    "topic": "5.6",
+    "front": "`logging trap warnings` sends which severities to the syslog server?",
+    "back": "0-4: Warning and everything more severe"
+  },
+  {
+    "id": "5.6-6",
+    "topic": "5.6",
+    "front": "Command that adds millisecond timestamps to log messages?",
+    "back": "`service timestamps log datetime msec`"
+  }
+]

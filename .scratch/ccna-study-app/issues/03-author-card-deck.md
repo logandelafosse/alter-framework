@@ -1,6 +1,6 @@
 # Author the CCNA flashcard deck
 
-Status: ready-for-agent
+Status: ready-for-human
 Type: task
 
 ## What to build
@@ -20,9 +20,15 @@ Add `cards.test.ts`: every topic ID from the parsed course has at least 3 cards,
 
 ## Acceptance criteria
 
-- [ ] Tests pass.
+- [x] Tests pass.
 - [ ] A human (Logan) spot-checks at least 10 random cards before this issue is resolved. Record the check under `## Comments`.
 
 ## Blocked by
 
 - 02-curriculum-parser
+
+## Comments
+
+- 2026-12-03 (agent): Deck authored and waiting on Logan's spot-check, so the status is `ready-for-human`, not resolved. `cards.test.ts` was written first (it failed because `cards.json` was missing). 180 cards: 3-8 per topic, with more on `learn`-tier topics (about 7.3 on average vs 6.2 for refresh and 4.7 for leverage). The test also checks that IDs follow `<topic>-<n>` and that backticks are balanced. `npm test` (49 passing) and `npm run build` pass from `templates/`.
+- Platform caveats are written on the cards: RADIUS 1812/1813 vs the older Cisco defaults 1645/1646 (4.1-2), and Cat6 at 10GBASE-T to about 55 m (1.1-3). VRRP configuration syntax is left out because it varies on IOS XE; the 3.4 cards cover reading status output and virtual MACs. ADs for EIGRP and BGP (3.1) are cards about reading the routing table, as the curriculum's 3.1 concepts list them, not protocol configuration. Nothing else draws on the cut list.
+- To resolve: spot-check at least 10 random cards, record the check here, then set `Status: resolved`.

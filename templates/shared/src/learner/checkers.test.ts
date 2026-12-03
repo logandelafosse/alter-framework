@@ -112,7 +112,7 @@ describe('committed courses', () => {
 describe('personal data stays out of git', () => {
   const ignored = (path: string) => run('git', ['check-ignore', '--quiet', '--no-index', path]).code === 0;
 
-  it.each(['courses/any-course/sessions/ses_1.json', 'courses/any-course/sessions/ses_1.proposal.json', 'courses/any-course/evidence.jsonl'])(
+  it.each(['courses/any-course/sessions/ses_1.json', 'courses/any-course/sessions/ses_1.proposal.json', 'courses/any-course/sessions/ses_1.proposal.draft.json', 'courses/any-course/evidence.jsonl'])(
     'ignores %s',
     (path) => {
       expect(ignored(path)).toBe(true);

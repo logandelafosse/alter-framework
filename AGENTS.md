@@ -12,6 +12,9 @@ Every learning goal lives in `courses/<topic-slug>/`. The roles read and write t
 - `outputs/` — Editor (learner drafts)
 - `insights.md` — Roommate (cross-domain connections)
 - `progress.md` — Orchestrator (milestone tracking)
+- `graph.json` — Registrar (taught ideas and the reasoning steps between them)
+- `evidence.jsonl` — Registrar (how the learner answered; gitignored)
+- `sessions/` — session capture (verbatim logs; gitignored)
 
 See `docs/box.md` for the exact file schemas.
 
@@ -29,6 +32,7 @@ All agent, command and skill definitions live in `.agents/`. Edit them there; no
 | Tutor | [`tutor.md`](.agents/agents/tutor.md) | primary | Socratic sessions → `notes/` |
 | Editor | [`editor.md`](.agents/agents/editor.md) | primary | Refines drafts in `outputs/` |
 | Roommate | [`roommate.md`](.agents/agents/roommate.md) | primary | Writes `insights.md` |
+| Registrar | [`registrar.md`](.agents/agents/registrar.md) | all | Records a captured session in `graph.json` and `evidence.jsonl` through `scripts/merge-session.mjs` |
 | Learning-app builder | [`learning-app-builder.md`](.agents/agents/learning-app-builder.md) | subagent | Builds React + Vite apps from `templates/` |
 
 ### Commands — `.agents/commands/`

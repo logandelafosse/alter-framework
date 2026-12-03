@@ -12,7 +12,7 @@ courses/<topic-slug>/
   progress.md     # Orchestrator ↔ all
   graph.json      # Registrar → all (what was taught, how ideas connect)
   evidence.jsonl  # Registrar, outside tools → all (what the learner showed); gitignored
-  sessions/       # session capture → Registrar (verbatim logs); gitignored
+  sessions/       # session capture → Registrar (verbatim logs, Registrar proposals); gitignored
 ```
 
 `sessions/` and `evidence.jsonl` hold raw conversations and personal performance data. The repo is public, so `.gitignore` keeps both out of git. `graph.json` is committed.
@@ -133,7 +133,7 @@ The orchestrator checks off milestones as the learner completes them and updates
 
 ## graph.json (Registrar)
 
-The ideas taught in this course and the reasoning steps between them. The Registrar proposes changes from a session log, and `scripts/merge-session.mjs` writes them (issue 03, not built yet). No role edits the file by hand.
+The ideas taught in this course and the reasoning steps between them. The Registrar proposes changes from a session log, and `scripts/merge-session.mjs` writes them (see [Recording a session](#recording-a-session-registrar)). No role edits the file by hand.
 
 ```json
 {
@@ -203,7 +203,7 @@ Validate with `node scripts/check-evidence.mjs courses/<topic-slug>/evidence.jso
 
 ## sessions/ (session capture)
 
-One verbatim session log per file, `sessions/<session-id>.json`. The Registrar writes its proposal for a session next to it as `sessions/<session-id>.proposal.json`. The session checker skips proposals.
+One verbatim session log per file, `sessions/<session-id>.json`. The Registrar's draft and proposal for a session sit next to it as `sessions/<session-id>.proposal.draft.json` and `sessions/<session-id>.proposal.json`. `check-box` skips both.
 
 Capture a finished session with `scripts/capture-session.mjs`:
 
@@ -235,3 +235,24 @@ node scripts/capture-session.mjs --claude-code ~/.claude/projects/<project-dir>/
 - Message ids are unique in the file, because graph and evidence sources point at them.
 
 Validate with `node scripts/check-session.mjs courses/<topic-slug>/sessions/<session-id>.json`.
+
+## Recording a session (Registrar)
+
+After a captured Tutor, practice or Editor session, the Registrar records it in `graph.json` and `evidence.jsonl`. It never edits either file. Two scripts do the writing:
+
+```bash
+node scripts/draft-proposal.mjs courses/<topic-slug> <session-id>
+node scripts/merge-session.mjs courses/<topic-slug> <session-id>
+```
+
+| File | Written by | What it holds |
+|---|---|---|
+| `sessions/<id>.proposal.draft.json` | `draft-proposal.mjs` | One node per id the session's tags name, and one evidence entry per answer and node. Everything the tags and answer lines state is filled in. The Registrar's blanks are `null`, and ideas not in the graph keep their `new:<slug>` id. |
+| `sessions/<id>.proposal.json` | Registrar | The draft with the blanks filled: node kinds and statements, links, and each answer's `outcome`. |
+| `graph.json`, `evidence.jsonl` | `merge-session.mjs` | The course graph and evidence with this session's proposal applied. |
+
+- `draft-proposal.mjs` prints `UP-TO-DATE` and writes nothing when `graph.json`'s `extracted` already holds the log's SHA-256.
+- An answer after `[hint n/4]` gets `hints: n` and the cue, combined count and constraint of the check or practice prompt the ladder follows. An answer to a predict or probe gets `cue: "familiar"`, `combined: 1` and no constraint, since nothing has been taught yet.
+- `merge-session.mjs` checks the proposal against the log and the graph: every message id exists, evidence cites learner messages, pre-filled fields are unchanged, and every link endpoint is a node or `<course>:<id>`. Evidence from a log without tags must read `cue: "familiar"`, `combined: 1`, `constraint: null`, `confidence: null` and `hints: 0`.
+- The merge removes everything the session contributed before (its sources on nodes and links, nodes and links left with none, and evidence whose ref starts with `<session-id>#`), then adds the proposal. Running it twice changes nothing. Output is sorted, so the same inputs give the same bytes.
+- It writes nothing unless the merged graph and evidence pass the checkers' parsers, then runs `check-box` on the course.

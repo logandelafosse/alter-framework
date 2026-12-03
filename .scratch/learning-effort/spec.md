@@ -84,6 +84,8 @@ The teaching loop changes to make the learner do the work:
 - **Status is derived, never stored.** One pure function, tested, is the only definition of "learned".
 - **Extraction is an agent; validation and merging are scripts.** The LLM proposes nodes, links and evidence; `scripts/check-graph.mjs` and `scripts/check-evidence.mjs` validate them, as the existing curriculum and library checkers do.
 - **What is committed (the repo is public):** `graph.json` is committed. `evidence.jsonl` and `sessions/` are gitignored, because they hold personal performance data and raw conversations. Decided 2026-12-03.
+- **Practice spacing starts as a simple interval per status** (see `architecture.md`), not FSRS, until there is enough evidence for FSRS to mean anything.
+- **Code layout, data types and the session protocol** are fixed in `architecture.md`.
 - **Verbatim logs, not Tutor-written summaries**, are the extraction input, because the learner's raw thinking is the data.
 
 ## Validation
@@ -95,9 +97,6 @@ Agents can't be unit-tested, so every rule that can be code is code, and the age
 3. **Transcript lint and agent evals (`scripts/eval/`, run on demand, not in CI).** Committed synthetic session fixtures go through the real Registrar with `opencode run`; the result must pass the checkers, cite only messages that exist, and come out the same on a second run. A scripted learner with a planted misconception runs the Tutor; a deterministic lint checks the transcript for predict → explain → check on every step, a thinking and confidence request on every answer, the hint ladder before any answer, and a turn-length cap.
 4. **CI (GitHub Actions).** Layers 1 and 2 plus `npm run build` on every push and pull request. Layer 3 needs model keys and costs money, so it runs by hand before merging a change to an agent prompt.
 
-## Open questions
-
-- Spacing: schedule practice from the evidence with FSRS (the `spaced-repetition` template already has a scheduler), or a simple rule first?
 
 ## Out of scope
 

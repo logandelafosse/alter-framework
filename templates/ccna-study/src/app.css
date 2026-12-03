@@ -1,0 +1,27 @@
+/* ccna-study styles. Tokens only (var(--*)); no raw colour values. */
+.ccna-tabs {
+  display: flex;
+  gap: var(--s-1);
+  margin-bottom: var(--s-5);
+  border-bottom: 1px solid var(--line-1);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.ccna-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--fg-3);
+  font: 500 var(--fs-body)/var(--lh-body) var(--font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.ccna-tab:hover { color: var(--fg-1); }
+.ccna-tab--on { color: var(--fg-1); border-bottom-color: var(--accent); }
+.ccna-tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

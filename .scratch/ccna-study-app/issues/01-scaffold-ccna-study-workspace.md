@@ -1,6 +1,6 @@
 # Scaffold the ccna-study workspace
 
-Status: ready-for-agent
+Status: resolved
 Type: task
 
 ## What to build
@@ -13,11 +13,15 @@ A shell `App` with four routes or tabs (Dashboard, Topic, Flashcards, Mastery ch
 
 ## Acceptance criteria
 
-- [ ] `npm install` then `npm run build --workspace ccna-study` succeed from `templates/`.
-- [ ] `npm run dev --workspace ccna-study` shows the shell with the four tabs, styled from shared tokens.
-- [ ] `npm run dev` and `npm run preview` both serve on port 5173 and fail loudly if it's taken.
-- [ ] A raw import of `../../../courses/ccna-200-301-v2/curriculum.md?raw` works in dev and in the built output.
+- [x] `npm install` then `npm run build --workspace ccna-study` succeed from `templates/`.
+- [x] `npm run dev --workspace ccna-study` shows the shell with the four tabs, styled from shared tokens.
+- [x] `npm run dev` and `npm run preview` both serve on port 5173 and fail loudly if it's taken.
+- [x] A raw import of `../../../courses/ccna-200-301-v2/curriculum.md?raw` works in dev and in the built output.
 
 ## Blocked by
 
 None.
+
+## Comments
+
+- 2026-12-03 (agent): Resolved. Verified from `templates/`: `npm install`, `npm test` (26 passing), `npm run build` (all workspaces) and `npx tsc --noEmit` in `ccna-study/` pass. Dev and preview both serve on 5173; a second `npm run dev` exits with "Port 5173 is already in use". The raw import of `curriculum.md` renders in dev and in the built preview (shell shows "curriculum.md · 388 lines"), and the curriculum text is present in the built JS. `lucide-react` added (no template had icons). The raw imports live in `src/box.ts` so later issues have one place to read the box from.

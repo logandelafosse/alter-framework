@@ -12,7 +12,7 @@ An **Orchestrator** sequences the five roles and holds state in a shared "box" (
 
 ## Layout
 
-- `.opencode/agent/` — the agent definitions (to be added)
+- `.agents/` — agent, command and skill definitions (see `AGENTS.md`); `.opencode/` holds symlinks so opencode loads them
 - `templates/` — the reusable learning apps (to be added)
 - `courses/` — one folder per learning goal ("the box" state)
 - `.scratch/alter/` — spec + implementation issues

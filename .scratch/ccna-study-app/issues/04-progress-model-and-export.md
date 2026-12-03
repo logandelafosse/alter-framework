@@ -1,6 +1,6 @@
 # Progress model, persistence and progress.md export
 
-Status: ready-for-agent
+Status: resolved
 Type: task
 
 ## What to build
@@ -28,8 +28,12 @@ A pure module `templates/ccna-study/src/progress.ts`, test-first:
 
 ## Acceptance criteria
 
-- [ ] Unit tests cover: week boundaries (2026-12-06 → 0, 2026-12-07 → 0, 2026-12-14 → 1, after 2027-06-06 → 25), streak with a gap, card-merge keeps scheduling, and an export round-trip.
-- [ ] Storage goes only through `createStore('alter:ccna', localStorageBackend())`.
+- [x] Unit tests cover: week boundaries (2026-12-06 → 0, 2026-12-07 → 0, 2026-12-14 → 1, after 2027-06-06 → 25), streak with a gap, card-merge keeps scheduling, and an export round-trip.
+- [x] Storage goes only through `createStore('alter:ccna', localStorageBackend())`.
+
+## Comments
+
+- 2026-12-03: `progress.ts` and `progress.test.ts` landed. Week math clamps to 0–25 around 2026-12-07. Export keeps the existing `progress.md` milestone wording and only changes checkboxes, streak, and coverage, so a save-over still round-trips through `parseCompletedWeeks`. Persistence is `createStore('alter:ccna', localStorageBackend())` via `createCcnaStore`. `npm test` from `templates/` is 62 passing.
 
 ## Blocked by
 

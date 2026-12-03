@@ -189,8 +189,14 @@ export function readSession(session: Session): SessionReading {
   session.messages.forEach((turn, i) => {
     if (turn.role !== 'assistant') return;
     const tag = parseTutorTag(turn.text);
-    if (!tag.ok) return report(turn.id, tag.errors);
-    if (tag.value === null) return void reading.untagged.push(turn.id);
+    if (!tag.ok) {
+      report(turn.id, tag.errors);
+      return;
+    }
+    if (tag.value === null) {
+      reading.untagged.push(turn.id);
+      return;
+    }
 
     const next = session.messages[i + 1];
     const reply = next?.role === 'user' ? next : null;

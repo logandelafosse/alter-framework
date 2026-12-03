@@ -1,0 +1,181 @@
+{
+  "id": "ses_sample_tutor_loop",
+  "source": "opencode",
+  "started": "2026-12-03T18:00:00.000Z",
+  "messages": [
+    {
+      "id": "msg_01",
+      "role": "assistant",
+      "text": "[predict nodes=new:solids-pack-tighter]\nMost liquids shrink as they cool. Predict: when melted wax starts to freeze, does a lump of solid wax sink or float in the liquid wax around it?\nAnswer on three lines: `answer:` your answer, `thinking:` how you got there, `confidence:` a whole number from 0 to 100.",
+      "at": "2026-12-03T18:00:40.000Z"
+    },
+    {
+      "id": "msg_02",
+      "role": "user",
+      "text": "answer: it sinks\nthinking: cooling makes things shrink, so the solid is packed tighter, and denser things sink\nconfidence: 70",
+      "at": "2026-12-03T18:01:20.000Z"
+    },
+    {
+      "id": "msg_03",
+      "role": "assistant",
+      "text": "[explain nodes=new:solids-pack-tighter]\nRight. As wax cools, its molecules slow down and pack closer, so the same mass fits in less room. Solid wax is denser than liquid wax, and it sinks.\nSay \"go\" when this makes sense, or ask about it.",
+      "at": "2026-12-03T18:02:00.000Z"
+    },
+    {
+      "id": "msg_04",
+      "role": "user",
+      "text": "go",
+      "at": "2026-12-03T18:02:40.000Z"
+    },
+    {
+      "id": "msg_05",
+      "role": "assistant",
+      "text": "[check nodes=new:solids-pack-tighter cue=familiar combined=1]\nA cold block of butter is dropped into a pan of melted butter. Does it sink or float, and why?",
+      "at": "2026-12-03T18:03:20.000Z"
+    },
+    {
+      "id": "msg_06",
+      "role": "user",
+      "text": "answer: it sinks\nthinking: the solid butter is packed tighter than the melted butter, so it is denser\nconfidence: 85",
+      "at": "2026-12-03T18:04:00.000Z"
+    },
+    {
+      "id": "msg_07",
+      "role": "assistant",
+      "text": "[predict nodes=new:ice-open-lattice]\nGood. Now water. Predict: does an ice cube sink or float in a glass of water, and what does that say about how dense ice is?",
+      "at": "2026-12-03T18:04:40.000Z"
+    },
+    {
+      "id": "msg_08",
+      "role": "user",
+      "text": "answer: it floats, so ice must be less dense than water\nthinking: I have seen ice float in drinks, which breaks the wax rule\nconfidence: 90",
+      "at": "2026-12-03T18:05:20.000Z"
+    },
+    {
+      "id": "msg_09",
+      "role": "assistant",
+      "text": "[explain nodes=new:ice-open-lattice]\nYes, water breaks the rule. When water freezes, its molecules lock into an open lattice held by hydrogen bonds, and that lattice keeps them farther apart than in the liquid. Same mass, more room: ice is less dense than water.\nSay \"go\" when this makes sense, or ask about it.",
+      "at": "2026-12-03T18:06:00.000Z"
+    },
+    {
+      "id": "msg_10",
+      "role": "user",
+      "text": "go",
+      "at": "2026-12-03T18:06:40.000Z"
+    },
+    {
+      "id": "msg_11",
+      "role": "assistant",
+      "text": "[check nodes=new:ice-open-lattice cue=new combined=1]\nA sealed glass bottle full of water is left in a freezer overnight. In the morning it has cracked. Why?",
+      "at": "2026-12-03T18:07:20.000Z"
+    },
+    {
+      "id": "msg_12",
+      "role": "user",
+      "text": "answer: the cold made the glass brittle\nthinking: cold things break more easily\nconfidence: 60",
+      "at": "2026-12-03T18:08:00.000Z"
+    },
+    {
+      "id": "msg_13",
+      "role": "assistant",
+      "text": "[hint 1/4 nodes=new:ice-open-lattice]\nNot yet. Look at what happened to the water, not the glass. Try again, same three lines.",
+      "at": "2026-12-03T18:08:40.000Z"
+    },
+    {
+      "id": "msg_14",
+      "role": "user",
+      "text": "answer: the water got heavier when it froze\nthinking: the bottle could not hold the extra weight\nconfidence: 30",
+      "at": "2026-12-03T18:09:20.000Z"
+    },
+    {
+      "id": "msg_15",
+      "role": "assistant",
+      "text": "[hint 2/4 nodes=new:ice-open-lattice]\nNot yet: freezing does not change the mass. Go back to the last step. How much room does ice take compared with the water it came from?",
+      "at": "2026-12-03T18:10:00.000Z"
+    },
+    {
+      "id": "msg_16",
+      "role": "user",
+      "text": "answer: more room, but I still do not see why the glass breaks\nthinking: the lattice spreads the molecules out\nconfidence: 40",
+      "at": "2026-12-03T18:10:40.000Z"
+    },
+    {
+      "id": "msg_17",
+      "role": "assistant",
+      "text": "[hint 3/4 nodes=new:ice-open-lattice]\nClose. The ice needs more room than the water had, and a sealed bottle cannot get bigger. What does the growing ice do to the walls?",
+      "at": "2026-12-03T18:11:20.000Z"
+    },
+    {
+      "id": "msg_18",
+      "role": "user",
+      "text": "answer: it gets colder and shrinks the glass\nthinking: not sure, guessing\nconfidence: 20",
+      "at": "2026-12-03T18:12:00.000Z"
+    },
+    {
+      "id": "msg_19",
+      "role": "assistant",
+      "text": "[hint 4/4 nodes=new:ice-open-lattice]\nHere is the answer. Water takes about 9% more room as ice. The sealed bottle cannot grow, so the ice pushes outward on the walls until the glass cracks. We will try this idea on a new case next.",
+      "at": "2026-12-03T18:12:40.000Z"
+    },
+    {
+      "id": "msg_20",
+      "role": "user",
+      "text": "ok, the ice pushes the glass apart",
+      "at": "2026-12-03T18:13:20.000Z"
+    },
+    {
+      "id": "msg_21",
+      "role": "assistant",
+      "text": "[check nodes=new:ice-open-lattice cue=new combined=1]\nIn a hard freeze, water pipes in an unheated house split open. Why?",
+      "at": "2026-12-03T18:14:00.000Z"
+    },
+    {
+      "id": "msg_22",
+      "role": "user",
+      "text": "answer: the water in the pipe freezes, takes more room, and pushes on the pipe until it splits\nthinking: same as the bottle, the ice needs more space than the pipe has\nconfidence: 75",
+      "at": "2026-12-03T18:14:40.000Z"
+    },
+    {
+      "id": "msg_23",
+      "role": "assistant",
+      "text": "[predict nodes=new:lakes-freeze-top-down]\nRight. In winter, the surface of a lake gets coldest first. Predict: where does the first ice form, and where does it end up?",
+      "at": "2026-12-03T18:15:20.000Z"
+    },
+    {
+      "id": "msg_24",
+      "role": "user",
+      "text": "answer: at the surface, and it stays there\nthinking: the top is coldest, and the ice floats because it is less dense\nconfidence: 80",
+      "at": "2026-12-03T18:16:00.000Z"
+    },
+    {
+      "id": "msg_25",
+      "role": "assistant",
+      "text": "[explain nodes=new:lakes-freeze-top-down]\nCorrect. Ice forms at the cold surface and, being less dense, stays on top. Each new layer freezes onto the underside of the ice above it, so a lake freezes from the top down.\nSay \"go\" when this makes sense, or ask about it.",
+      "at": "2026-12-03T18:16:40.000Z"
+    },
+    {
+      "id": "msg_26",
+      "role": "user",
+      "text": "go",
+      "at": "2026-12-03T18:17:20.000Z"
+    },
+    {
+      "id": "msg_27",
+      "role": "assistant",
+      "text": "[check nodes=new:lakes-freeze-top-down,floats-if-less-dense cue=new combined=2]\nSuppose ice were denser than liquid water. Where would the ice end up, and how would a lake freeze?",
+      "at": "2026-12-03T18:18:00.000Z"
+    },
+    {
+      "id": "msg_28",
+      "role": "user",
+      "text": "answer: the ice would sink, so the lake would freeze from the bottom up\nthinking: denser things sink, so each new piece of ice would drop to the bottom\nconfidence: 65",
+      "at": "2026-12-03T18:18:40.000Z"
+    },
+    {
+      "id": "msg_29",
+      "role": "assistant",
+      "text": "That is today's session. Three steps: solids usually sink in their own liquid, ice is the exception because of its open lattice, and so lakes freeze from the top. Next time: why the ice on top slows the freezing below.",
+      "at": "2026-12-03T18:19:20.000Z"
+    }
+  ]
+}

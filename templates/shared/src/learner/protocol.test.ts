@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { asksForAnswer, parseLearnerAnswer, parseTutorTag, readSession } from './protocol.ts';
+import { parseSession } from './session.ts';
 import type { Session } from './types.ts';
 
 function tagOf(text: string) {
@@ -282,5 +284,45 @@ describe('readSession', () => {
       ['m3', 'm4', null],
       ['m5', null, null],
     ]);
+  });
+});
+
+describe('the committed sample Tutor session', () => {
+  const file = new URL('../../../../scripts/fixtures/session-valid-tutor-loop.json', import.meta.url);
+  const parsed = parseSession(JSON.parse(readFileSync(file, 'utf8')));
+  if (!parsed.ok) throw new Error(parsed.errors.join('; '));
+  const reading = readSession(parsed.value);
+
+  it('reads cleanly, with only the closing turn untagged', () => {
+    expect(reading.errors).toEqual([]);
+    expect(reading.untagged).toEqual([parsed.value.messages.at(-1)!.id]);
+  });
+
+  it('runs predict, then explain, then check on every step', () => {
+    const steps: string[][] = [];
+    for (const e of reading.exchanges) {
+      if (e.tag.kind === 'predict') steps.push([]);
+      steps.at(-1)?.push(e.tag.kind);
+    }
+    expect(steps.length).toBe(3);
+    expect(reading.exchanges[0].tag.kind).toBe('predict');
+    for (const kinds of steps) {
+      expect(kinds.indexOf('explain')).toBeGreaterThan(0);
+      expect(kinds.indexOf('check')).toBeGreaterThan(kinds.indexOf('explain'));
+    }
+  });
+
+  it('climbs the whole hint ladder once, in order', () => {
+    const hints = reading.exchanges.flatMap((e) => (e.tag.kind === 'hint' ? [e.tag.step] : []));
+    expect(hints).toEqual([1, 2, 3, 4]);
+  });
+
+  it('has an answer with thinking and confidence after every turn that asks for one', () => {
+    const asking = reading.exchanges.filter((e) => asksForAnswer(e.tag));
+    expect(asking.length).toBeGreaterThan(0);
+    for (const e of asking) {
+      expect(e.reply, `reply to ${e.turn.id}`).not.toBeNull();
+      expect(e.answer?.missing, `answer to ${e.turn.id}`).toEqual([]);
+    }
   });
 });

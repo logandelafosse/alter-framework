@@ -1,6 +1,6 @@
 # Parse curriculum.md and progress.md into a typed course model
 
-Status: ready-for-agent
+Status: resolved
 Type: task
 
 ## What to build
@@ -39,10 +39,15 @@ Domain titles and weights aren't in the file body as structured data; hard-code 
 
 ## Acceptance criteria
 
-- [ ] Tests run against the real `courses/ccna-200-301-v2/curriculum.md` and assert: 29 topics with IDs in blueprint order; 30 subtopics in total; 26 milestones (weeks 0-25); topic 3.3 has weeks [12, 13]; topic 1.6's commands include the three client-OS entries.
-- [ ] A malformed-input test: a missing `## Milestones` section throws an error that names the section.
-- [ ] No React or DOM imports in `course.ts`.
+- [x] Tests run against the real `courses/ccna-200-301-v2/curriculum.md` and assert: 29 topics with IDs in blueprint order; 30 subtopics in total; 26 milestones (weeks 0-25); topic 3.3 has weeks [12, 13]; topic 1.6's commands include the three client-OS entries.
+- [x] A malformed-input test: a missing `## Milestones` section throws an error that names the section.
+- [x] No React or DOM imports in `course.ts`.
 
 ## Blocked by
 
 - 01-scaffold-ccna-study-workspace
+
+## Comments
+
+- 2026-12-03 (agent): Resolved. `course.test.ts` written first (failed: module missing), then `course.ts`. 18 tests against the real box files: 29 topics in blueprint order, 30 subtopics, 26 milestones (weeks 0-25), 3.3 weeks [12, 13], 1.6's three client-OS command entries, plus malformed-input tests (missing `## Milestones`, missing `## Sequence`, missing frontmatter, a bad topic header naming its ID). `npm test` (44 passing) and `npm run build` pass from `templates/`.
+- Decisions: `parseCourse` returns topics in blueprint order (the curriculum lists them in study order; `weeks` keeps that order recoverable). Commands split on `;` outside backticks, so un-backticked entries such as 1.6's stay whole. `DOMAINS` is exported from `course.ts`. Test files are excluded from the app's `tsconfig.json` because they use `node:fs` and the app has no Node types. The shell's top bar now shows the parsed counts ("29 topics · 26 milestones"), confirmed in the dev server.

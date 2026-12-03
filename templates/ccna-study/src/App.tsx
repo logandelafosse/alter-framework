@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BookOpen, CircleCheck, Layers, LayoutDashboard, type LucideIcon } from 'lucide-react';
 import { Card } from '@alter/shared';
 import { curriculumMd } from './box';
+import { parseCourse } from './course';
 import './app.css';
 
 export type View = 'dashboard' | 'topic' | 'flashcards' | 'mastery';
@@ -13,8 +14,7 @@ const TABS: { id: View; label: string; icon: LucideIcon }[] = [
   { id: 'mastery', label: 'Mastery check', icon: CircleCheck },
 ];
 
-// Placeholder until the course parser lands (issue 02): proves the raw box import works.
-const curriculumLines = curriculumMd.split('\n').length;
+const course = parseCourse(curriculumMd);
 
 export function App() {
   const [view, setView] = useState<View>('dashboard');
@@ -25,7 +25,7 @@ export function App() {
       <div className="alter-topbar">
         <div className="alter-stack" style={{ gap: 'var(--s-1)' }}>
           <span className="alter-eyebrow">CCNA 200-301 v2.0</span>
-          <span className="alter-meta">curriculum.md · {curriculumLines} lines</span>
+          <span className="alter-meta">{course.topics.length} topics · {course.milestones.length} milestones</span>
         </div>
       </div>
 

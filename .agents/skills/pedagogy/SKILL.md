@@ -1,11 +1,19 @@
 ---
 name: pedagogy
-description: Evidence-based learning methods with citations — spaced repetition, retrieval practice, interleaving, elaborative interrogation, Feynman technique, desirable difficulties, dual coding, concrete examples, feedback timing. Use when building or evaluating learning content or apps to keep them method-faithful.
+description: Evidence-based learning methods with citations — spaced repetition, retrieval practice, interleaving, elaborative interrogation, Feynman technique, desirable difficulties, dual coding, concrete examples, feedback timing, generation and pretesting, productive failure, contingent help, calibration and illusions of knowing, varied practice and transfer, expertise reversal. Use when building or evaluating learning content or apps to keep them method-faithful.
 ---
 
 # Pedagogy
 
 The evidence base ALTER's roles and learning apps draw on. Each method below is a proven lever; use them deliberately, not decoratively.
+
+## The framework principle
+
+ALTER handles the work around learning (finding sources, planning, scheduling, bookkeeping) and never the learning itself.
+
+- **Explanations are easy.** One reasoning step at a time, each landing as obviously true.
+- **Retrieval and production are effortful.** The learner recalls, predicts and produces; recall should succeed, but only with effort.
+- **How much is left to the learner grows with expertise.** Novices get worked examples and small steps; experts get problems and less help (see expertise reversal below).
 
 ## The methods
 
@@ -18,11 +26,18 @@ The evidence base ALTER's roles and learning apps draw on. Each method below is 
 - **Dual coding** — pair words with images/diagrams. *Citation: Paivio (1986).*
 - **Concrete examples** — anchor abstract ideas in specific instances. *Citation: Renkl et al. (1998); Dunlosky et al. (2013).*
 - **Feedback timing** — immediate corrective feedback with the correct answer and why. *Citation: Hattie & Timperley (2007).*
+- **Generation and pretesting** — attempt an answer before being taught it. A failed attempt still makes the later lesson stick better than the same time spent studying. *Citation: Kornell, Hays & Bjork (2009); Richland, Kornell & Kao (2009).*
+- **Productive failure** — let the learner try to solve a problem before the canonical method is taught, then consolidate. *Citation: Kapur (2008).*
+- **Contingent help (least help first)** — give the smallest hint that might work; give more only after the learner fails, and less again after they succeed. *Citation: Wood, Bruner & Ross (1976); Wood & Middleton (1975).*
+- **Calibration and illusions of knowing** — learners judge their own knowledge badly, usually too high, and stop studying too early. Ask for a confidence rating, then compare it with the result. *Citation: Koriat & Bjork (2005); Dunlosky & Rawson (2012).*
+- **Varied practice and transfer** — practice the same idea across varied cases and contexts, and compare cases, so it carries over to new ones. *Citation: Kerr & Booth (1978); Gick & Holyoak (1983).*
+- **Expertise reversal** — methods that help novices, such as worked examples and full guidance, stop helping or hurt as expertise grows. Fade support as the learner improves. *Citation: Kalyuga, Ayres, Chandler & Sweller (2003).*
 
 ## Rules for building learning apps
 
 - The scheduler must be a pure, deterministic function (no UI, no clock injected implicitly) so it is unit-testable.
 - Active recall comes before reveal — never show the answer in the DOM before the learner commits.
+- Every recall prompt collects a line of the learner's thinking and a confidence rating before revealing the answer.
 - Feedback states a fact and a consequence, never a judgment ("Not yet — the answer is X because Y", not "Wrong!").
 - Color is never the only signal; pair it with a word and a shape change.
 - Respect reduced motion and keyboard-only use.

@@ -16,7 +16,7 @@ Rewrite `.agents/agents/tutor.md`:
 ## Acceptance criteria
 
 - [x] A sample session shows predict → explain → check on every step and the hint ladder at least once.
-- [ ] The Registrar extracts thinking, confidence and hint counts from that session without guessing.
+- [x] The Registrar extracts thinking, confidence and hint counts from that session without guessing.
 
 ## Blocked by
 
@@ -43,4 +43,6 @@ Where the work differs from the brief or from `architecture.md`:
 - **`scripts/status.mjs` prints `<node-id> <status>` per node in graph order.** With no `graph.json` it prints `NO GRAPH` and exits 0, since a new course has none. Invalid graph or evidence exits 1.
 - **Prompt choices issue 10 should match.** A turn is at most 80 words after the tag line. An explain turn ends by inviting "go" or a question, so the learner's reply to it is free text. Feedback on an answer opens the next turn instead of taking its own turn. A reply missing a line does not stop the session. The Tutor adds the one-line template to its next turn that asks for an answer.
 - **`AGENTS.md`'s notes line changed** to match the smaller notes file. The Orchestrator prompt is untouched (issue 07).
+
+Issue 03 closed the second criterion. `draftProposal` pre-fills each answer's confidence and hint count from the protocol parser, and `validateProposal` rejects any change to them, so the Registrar sets only the outcome. It reads the thinking line to judge that outcome, since evidence has no thinking field. The real Registrar (`opencode run --agent registrar`, `openai/gpt-5.6-luna`) ran on `scripts/fixtures/session-valid-tutor-loop.json` twice in fresh courses. Both runs merged on the first try. All 11 answers kept their pre-filled confidence and hints (1, 2 and 3 on the ladder), and the outcomes matched the hand-written proposal.
 

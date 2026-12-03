@@ -42,7 +42,7 @@
     {
       "id": "msg_07",
       "role": "assistant",
-      "text": "[predict nodes=new:ice-open-lattice]\nGood. Now water. Predict: does an ice cube sink or float in a glass of water, and what does that say about how dense ice is?",
+      "text": "[predict nodes=new:ice-open-lattice]\nButter follows the rule. Now water. Predict: does an ice cube sink or float in a glass of water, and what does that say about how dense ice is?",
       "at": "2026-12-03T18:04:40.000Z"
     },
     {
@@ -90,7 +90,7 @@
     {
       "id": "msg_15",
       "role": "assistant",
-      "text": "[hint 2/4 nodes=new:ice-open-lattice]\nNot yet: freezing does not change the mass. Go back to the last step. How much room does ice take compared with the water it came from?",
+      "text": "[hint 2/4 nodes=new:ice-open-lattice]\nNot yet. Freezing does not change the mass. Go back to the last step: how much room does ice take compared with the water it came from? Try again, same three lines.",
       "at": "2026-12-03T18:10:00.000Z"
     },
     {
@@ -102,7 +102,7 @@
     {
       "id": "msg_17",
       "role": "assistant",
-      "text": "[hint 3/4 nodes=new:ice-open-lattice]\nClose. The ice needs more room than the water had, and a sealed bottle cannot get bigger. What does the growing ice do to the walls?",
+      "text": "[hint 3/4 nodes=new:ice-open-lattice]\nClose. The ice needs more room than the water had, and a sealed bottle cannot get bigger. What does the growing ice do to the walls? Try again, same three lines.",
       "at": "2026-12-03T18:11:20.000Z"
     },
     {
@@ -174,7 +174,7 @@
     {
       "id": "msg_29",
       "role": "assistant",
-      "text": "That is today's session. Three steps: solids usually sink in their own liquid, ice is the exception because of its open lattice, and so lakes freeze from the top. Next time: why the ice on top slows the freezing below.",
+      "text": "Right. Denser ice would sink, and the lake would fill with ice from the bottom up. You can now explain why ice floats and use it to say how a lake freezes. Next time: why the ice on top slows the freezing below.",
       "at": "2026-12-03T18:19:20.000Z"
     }
   ]

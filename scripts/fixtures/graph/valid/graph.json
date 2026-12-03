@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "hash-ring",
+      "kind": "proposition",
+      "statement": "Keys and nodes sit on one hash ring.",
+      "sources": [
+        {
+          "session": "ses_fixture",
+          "message": "msg_1"
+        }
+      ]
+    },
+    {
+      "id": "node-owns-arc",
+      "kind": "proposition",
+      "statement": "Each node owns the arc before it on the ring.",
+      "sources": [
+        {
+          "session": "ses_fixture",
+          "message": "msg_1"
+        }
+      ]
+    },
+    {
+      "id": "consistent-hashing-key-movement",
+      "kind": "proposition",
+      "statement": "Consistent hashing limits how many keys move when a node joins.",
+      "sources": [
+        {
+          "session": "ses_fixture",
+          "message": "msg_1"
+        }
+      ]
+    },
+    {
+      "id": "place-a-key",
+      "kind": "skill",
+      "statement": "Can find which node owns a given key.",
+      "sources": [
+        {
+          "session": "ses_fixture",
+          "message": "msg_1"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "hash-ring",
+        "node-owns-arc"
+      ],
+      "to": "consistent-hashing-key-movement",
+      "sources": [
+        {
+          "session": "ses_fixture",
+          "message": "msg_2"
+        }
+      ]
+    },
+    {
+      "from": [
+        "valid-other:modulo-hashing"
+      ],
+      "to": "consistent-hashing-key-movement",
+      "sources": [
+        {
+          "session": "ses_fixture",
+          "message": "msg_2"
+        }
+      ]
+    },
+    {
+      "from": [
+        "node-owns-arc"
+      ],
+      "to": "place-a-key",
+      "sources": [
+        {
+          "session": "ses_fixture",
+          "message": "msg_2"
+        }
+      ]
+    }
+  ],
+  "extracted": {
+    "ses_fixture": {
+      "at": "2026-12-03",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  }
+}

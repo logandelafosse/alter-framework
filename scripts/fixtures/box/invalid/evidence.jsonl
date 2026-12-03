@@ -1,0 +1,2 @@
+{"node": "a", "date": "2026-12-03", "source": {"kind": "session", "ref": "ses_fixture#msg_3"}, "outcome": "success", "cue": "new", "combined": 2, "constraint": null, "confidence": 70, "hints": 1}
+{"node": "a", "date": "2026-12-03", "source": {"kind": "session", "ref": "ses_fixture#msg_3"}, "outcome": "pass", "cue": "new", "combined": 2, "constraint": null, "confidence": 70, "hints": 1}

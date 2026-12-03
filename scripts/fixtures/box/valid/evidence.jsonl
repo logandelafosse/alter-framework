@@ -1,0 +1,4 @@
+{"node": "consistent-hashing-key-movement", "date": "2026-12-03", "source": {"kind": "session", "ref": "ses_fixture#msg_3"}, "outcome": "success", "cue": "new", "combined": 2, "constraint": null, "confidence": 70, "hints": 1}
+{"node": "place-a-key", "date": "2026-12-03", "source": {"kind": "session", "ref": "ses_fixture#msg_3"}, "outcome": "partial", "cue": "familiar", "combined": 1, "constraint": null, "confidence": 40, "hints": 2}
+{"node": "hash-ring", "date": "2026-12-04", "source": {"kind": "external", "ref": "causer"}, "outcome": "success", "cue": "new", "combined": 2, "constraint": "timed", "confidence": null, "hints": 0}
+{"node": "node-owns-arc", "date": "2026-12-03", "source": {"kind": "output", "ref": "outputs/essay.md"}, "outcome": "fail", "cue": "new", "combined": 2, "constraint": null, "confidence": 70, "hints": 4}

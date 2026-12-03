@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "a",
+      "kind": "proposition",
+      "statement": "A holds.",
+      "sources": [
+        {
+          "session": "ses_fixture",
+          "message": "msg_1"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "kind": "proposition",
+      "statement": "B holds.",
+      "sources": [
+        {
+          "session": "ses_fixture",
+          "message": "msg_1"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "kind": "proposition",
+      "statement": "A holds.",
+      "sources": [
+        {
+          "session": "ses_fixture",
+          "message": "msg_1"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "a"
+      ],
+      "to": "b",
+      "sources": [
+        {
+          "session": "ses_fixture",
+          "message": "msg_2"
+        }
+      ]
+    }
+  ],
+  "extracted": {
+    "ses_fixture": {
+      "at": "2026-12-03",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "ses_fixture",
+  "source": "chatgpt",
+  "started": "2026-12-03T09:00:00.000Z",
+  "messages": [
+    {
+      "id": "msg_1",
+      "role": "assistant",
+      "text": "[predict nodes=new:hash-ring]\nWhen a node joins a ring, how many keys move?",
+      "at": "2026-12-03T09:00:01.000Z"
+    },
+    {
+      "id": "msg_1",
+      "role": "user",
+      "text": "answer: only the keys on its new arc\nthinking: the other arcs do not change\nconfidence: 70",
+      "at": "2026-12-03T09:01:10.000Z"
+    }
+  ]
+}

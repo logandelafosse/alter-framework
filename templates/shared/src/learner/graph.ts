@@ -5,7 +5,7 @@ import { SLUG, SLUG_PATTERN, at, checkKeys, isNonEmptyString, isOneOf, isRecord 
 const ENDPOINT = new RegExp(`^(?:${SLUG_PATTERN}:)?${SLUG_PATTERN}$`);
 const SHA256 = /^[0-9a-f]{64}$/;
 
-// Returns the node ids of another course's graph, or undefined when that course has none.
+// Returns the node ids of another course's graph, or undefined when it has no readable graph.
 export type CourseResolver = (course: string) => ReadonlySet<string> | undefined;
 
 function checkSources(x: unknown, path: string, errors: string[]): void {
@@ -81,7 +81,7 @@ function endpointProblem(end: string, ids: ReadonlySet<string>, resolve: CourseR
   if (colon === -1) return ids.has(end) ? null : `no node "${end}" in this graph`;
   const course = end.slice(0, colon);
   const other = resolve(course);
-  if (!other) return `unknown course "${course}" in "${end}"`;
+  if (!other) return `no readable graph for course "${course}" (in "${end}")`;
   return other.has(end.slice(colon + 1)) ? null : `no node "${end}" in course "${course}"`;
 }
 

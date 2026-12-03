@@ -30,6 +30,7 @@ All agent, command and skill definitions live in `.agents/`. Edit them there; no
 | Advisor | [`advisor.md`](.agents/agents/advisor.md) | all | Writes `curriculum.md` |
 | Librarian | [`librarian.md`](.agents/agents/librarian.md) | all | Writes `library.md` |
 | Tutor | [`tutor.md`](.agents/agents/tutor.md) | primary | Socratic sessions → `notes/` |
+| Practice | [`practice.md`](.agents/agents/practice.md) | primary | Reviews due nodes; a script chooses the next prompt |
 | Editor | [`editor.md`](.agents/agents/editor.md) | primary | Refines drafts in `outputs/` |
 | Roommate | [`roommate.md`](.agents/agents/roommate.md) | primary | Writes `insights.md` |
 | Registrar | [`registrar.md`](.agents/agents/registrar.md) | all | Records a captured session in `graph.json` and `evidence.jsonl` through `scripts/merge-session.mjs` |

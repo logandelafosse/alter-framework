@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import { parseTutorTag } from './protocol.ts';
+import {
+  controlsAfter,
+  dueNodes,
+  nextPrompt,
+  practiceTag,
+  type Controls,
+  type PromptSpec,
+} from './practice.ts';
+import type { Evidence, Graph, Outcome } from './types.ts';
+
+const graph: Graph = {
+  version: 1,
+  nodes: [
+    { id: 'hash-ring', kind: 'proposition', statement: 'A hash ring assigns each node an arc.', sources: [] },
+    { id: 'node-owns-arc', kind: 'proposition', statement: 'A node owns the arc before its point.', sources: [] },
+    { id: 'key-movement', kind: 'skill', statement: 'Can say which keys move when a node joins.', sources: [] },
+  ],
+  links: [],
+  extracted: {},
+};
+
+function evidence(partial: Partial<Evidence> & Pick<Evidence, 'node' | 'date' | 'outcome'>): Evidence {
+  return {
+    source: { kind: 'session', ref: 'ses_a#msg_1' },
+    cue: 'familiar',
+    combined: 1,
+    constraint: null,
+    confidence: 70,
+    hints: 0,
+    ...partial,
+  };
+}
+
+function spec(recent: Outcome[], today = '2026-12-10', extra: Partial<Parameters<typeof nextPrompt>[0]> = {}): PromptSpec {
+  const prompt = nextPrompt({ graph, evidence: [], today, recent, ...extra });
+  if (!prompt) throw new Error('expected a prompt');
+  return prompt;
+}
+
+function rank(c: Pick<Controls, 'combined' | 'cue' | 'constraint'>): number {
+  return c.combined * 4 + (c.cue === 'new' ? 2 : 0) + (c.constraint ? 1 : 0);
+}
+
+describe('dueNodes', () => {
+  it('treats a node with no evidence as due, ahead of a recently seen one', () => {
+    const rows = dueNodes(
+      graph,
+      [evidence({ node: 'hash-ring', date: '2026-12-10', outcome: 'success' })],
+      '2026-12-10',
+    );
+    expect(rows.map((r) => r.id)).toEqual(['key-movement', 'node-owns-arc']);
+  });
+
+  it('waits out the status interval', () => {
+    const rows = dueNodes(
+      graph,
+      [evidence({ node: 'hash-ring', date: '2026-12-09', outcome: 'success' })],
+      '2026-12-10',
+    );
+    expect(rows.map((r) => r.id)).not.toContain('hash-ring');
+    expect(
+      dueNodes(graph, [evidence({ node: 'hash-ring', date: '2026-12-07', outcome: 'success' })], '2026-12-10').map((r) => r.id),
+    ).toContain('hash-ring');
+  });
+});
+
+describe('controlsAfter', () => {
+  const constraints = ['timed'];
+
+  it('hardens one control after three successes in a row', () => {
+    const before = controlsAfter([], constraints, 3);
+    const after = controlsAfter(['success', 'success', 'success'], constraints, 3);
+    expect(rank(after)).toBeGreaterThan(rank(before));
+    expect(after.combined).toBe(2);
+    expect(after.cue).toBe('familiar');
+    expect(after.constraint).toBeNull();
+  });
+
+  it('eases one control after two failures', () => {
+    const before = controlsAfter(['success', 'success', 'success'], constraints, 3);
+    const after = controlsAfter(['success', 'success', 'success', 'fail', 'fail'], constraints, 3);
+    expect(rank(after)).toBeLessThan(rank(before));
+    expect(after).toEqual({ combined: 1, cue: 'familiar', constraint: null });
+  });
+
+  it('does not treat a partial as a success or a failure', () => {
+    expect(controlsAfter(['success', 'partial', 'success', 'success'], constraints, 3)).toEqual({
+      combined: 1,
+      cue: 'familiar',
+      constraint: null,
+    });
+  });
+});
+
+describe('nextPrompt', () => {
+  it('names node ids on every prompt, in a tag the protocol parser accepts', () => {
+    const prompt = spec([]);
+    expect(prompt.nodes.length).toBeGreaterThan(0);
+    expect(prompt.combined).toBe(prompt.nodes.length);
+    const tag = practiceTag(prompt);
+    expect(tag).toContain(`nodes=${prompt.nodes.join(',')}`);
+    const parsed = parseTutorTag(tag);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok && parsed.value && parsed.value.kind === 'practice') {
+      expect(parsed.value.nodes.map((n) => n.id)).toEqual(prompt.nodes);
+    }
+  });
+
+  it('picks the most overdue nodes and stops when nothing is due', () => {
+    const seen = graph.nodes.map((n) => evidence({ node: n.id, date: '2026-12-10', outcome: 'success' }));
+    expect(nextPrompt({ graph, evidence: seen, today: '2026-12-10', recent: [] })).toBeNull();
+  });
+
+  it('tags an external problem set with the same controls, without requiring those nodes to be due', () => {
+    const seen = graph.nodes.map((n) => evidence({ node: n.id, date: '2026-12-10', outcome: 'success' }));
+    const prompt = nextPrompt({
+      graph,
+      evidence: seen,
+      today: '2026-12-10',
+      recent: ['success', 'success', 'success'],
+      externalNodes: ['key-movement', 'hash-ring'],
+    });
+    expect(prompt?.nodes).toEqual(['key-movement', 'hash-ring']);
+    expect(prompt?.combined).toBe(2);
+  });
+});

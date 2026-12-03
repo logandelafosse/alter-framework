@@ -1,6 +1,6 @@
 # Practice mode
 
-Status: ready-for-agent
+Status: resolved
 
 ## What to build
 
@@ -10,9 +10,13 @@ The node picker and the difficulty controller are pure functions in `templates/s
 
 ## Acceptance criteria
 
-- [ ] Every prompt in a session log names its node ids.
-- [ ] After three successes in a row the next prompt is harder on at least one control; after two failures, easier.
-- [ ] Results reach `evidence.jsonl` through the Registrar.
+- [x] Every prompt in a session log names its node ids.
+- [x] After three successes in a row the next prompt is harder on at least one control; after two failures, easier.
+- [x] Results reach `evidence.jsonl` through the Registrar.
+
+## Comments
+
+- 2026-12-03: `learner/practice.ts` picks due nodes and replays outcomes into the next prompt spec. Three successes raise one control (combined, then cue, then constraint). Two failures lower one. `scripts/next-prompt.mjs` prints the tag, so the Practice agent does not choose difficulty. The tag is a protocol `[practice]` line, which `draft-proposal.mjs` already turns into evidence the Registrar merges. The agent never writes `evidence.jsonl`.
 
 ## Blocked by
 

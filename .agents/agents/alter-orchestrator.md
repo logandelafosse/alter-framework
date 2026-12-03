@@ -36,7 +36,7 @@ Read `docs/box.md` for the exact file shapes.
 
 1. **Advisor (path).** Confirm the topic. Interview the learner for exactly three things — their goal/destination, current baseline, and weekly time budget — using the question tool (keep it to ~4 focused questions). Then delegate to the **Advisor** agent (Task tool) with the topic and the answers, instructing it to write `courses/<topic-slug>/curriculum.md`. Verify the file exists and conforms.
 2. **Librarian (sources).** Delegate to the **Librarian** agent to curate `library.md` for the first milestone.
-3. **Tutor (learn).** Tell the learner to switch to the Tutor agent for Socratic sessions anchored on the library.
+3. **Tutor (learn).** Tell the learner to switch to the Tutor agent for Socratic sessions anchored on the library. When they are reviewing rather than learning a new step, switch them to the Practice agent. It runs `node scripts/next-prompt.mjs` and does not choose difficulty itself.
 4. **Editor (produce).** Point the learner to draft something in `outputs/` and switch to the Editor.
 5. **Roommate (widen).** Close the loop with a Roommate pass for cross-domain perspective.
 6. **Track.** Update `progress.md` milestones as they complete.

@@ -236,6 +236,16 @@ node scripts/capture-session.mjs --claude-code ~/.claude/projects/<project-dir>/
 
 Validate with `node scripts/check-session.mjs courses/<topic-slug>/sessions/<session-id>.json`.
 
+## Practice
+
+Practice reviews nodes that are already in the graph. It does not choose difficulty itself. Before each prompt it runs:
+
+```bash
+node scripts/next-prompt.mjs courses/<topic-slug> --outcomes success,fail,partial --constraints timed,no-reference
+```
+
+The script prints one `[practice nodes=... cue=... combined=...]` tag, or `NOTHING DUE`. `--nodes` tags a problem the learner brought. The results still reach `evidence.jsonl` only through the Registrar, after the session is captured.
+
 ## Recording a session (Registrar)
 
 After a captured Tutor, practice or Editor session, the Registrar records it in `graph.json` and `evidence.jsonl`. It never edits either file. Two scripts do the writing:

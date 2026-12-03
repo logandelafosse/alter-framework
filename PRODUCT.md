@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-React + Vite, organized as an npm-workspaces monorepo under `templates/` with a `shared/` package (design tokens, base UI components, a framework-free FSRS/SM-2 scheduler, and a localStorage adapter) consumed by five apps. Agent definitions (opencode) live under `.opencode/`. Persistence is localStorage (v1, no backend).
+React + Vite, organized as an npm-workspaces monorepo under `templates/` with a `shared/` package (design tokens, base UI components, a framework-free FSRS/SM-2 scheduler, and a localStorage adapter) consumed by five apps. Agent, command and skill definitions live under `.agents/` (indexed in `AGENTS.md`; opencode loads them through symlinks in `.opencode/`). Persistence is localStorage (v1, no backend).
 
 ## Users
 
@@ -30,7 +30,7 @@ The coordinated five-role loop is the mechanism a neighboring single-purpose cha
 
 ## Capabilities and Constraints
 
-- Five role agents + an Orchestrator + a learning-app builder, defined as opencode agents under `.opencode/agent/`.
+- Five role agents + an Orchestrator + a learning-app builder, defined as agents under `.agents/agents/` (run with opencode).
 - Shared "box" data model: `curriculum.md`, `library.md`, `notes/`, `outputs/`, `insights.md`, `progress.md` per course.
 - Five learning apps: spaced-repetition, socratic-quiz, feynman, progress-dashboard, cornell-notes.
 - A `pedagogy` skill documents evidence-based methods with citations; a `notebooklm-export` skill consolidates the library into a NotebookLM-ready note.

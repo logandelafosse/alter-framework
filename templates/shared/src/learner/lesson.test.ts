@@ -1,0 +1,157 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { parseEvidenceLine } from './evidence.ts';
+import { parseGraph } from './graph.ts';
+import { evidenceLine, parseLesson, renderLesson, type Lesson } from './lesson.ts';
+import type { Graph } from './types.ts';
+
+const repo = (p: string) => fileURLToPath(new URL(`../../../../${p}`, import.meta.url));
+const graphResult = parseGraph(JSON.parse(readFileSync(repo('scripts/fixtures/box/valid/graph.json'), 'utf8')));
+if (!graphResult.ok) throw new Error(graphResult.errors.join('\n'));
+const graph: Graph = graphResult.value;
+const fixture = () => JSON.parse(readFileSync(repo('scripts/fixtures/box/valid/lessons/week-00.json'), 'utf8'));
+const tokens = readFileSync(repo('templates/shared/src/styles/tokens.css'), 'utf8');
+const styles = { tokens, components: readFileSync(repo('templates/shared/src/components.css'), 'utf8') };
+
+function lesson(): Lesson {
+  const r = parseLesson(fixture(), graph);
+  if (!r.ok) throw new Error(r.errors.join('\n'));
+  return r.value;
+}
+function errorsOf(input: unknown): string {
+  const r = parseLesson(input, graph);
+  if (r.ok) throw new Error('expected the lesson to be rejected');
+  return r.errors.join('\n');
+}
+
+describe('parseLesson', () => {
+  it('accepts the fixture lesson against its graph', () => {
+    expect(lesson().quiz).toHaveLength(3);
+  });
+
+  it('rejects a node that is not in the graph yet', () => {
+    const x = fixture();
+    x.quiz[0].nodes = ['ghost'];
+    expect(errorsOf(x)).toContain('unknown node "ghost"');
+  });
+
+  it('rejects a step whose node no quiz item tests', () => {
+    const x = fixture();
+    x.quiz = x.quiz.map((q: { nodes: string[] }) => ({ ...q, nodes: ['hash-ring'] }));
+    expect(errorsOf(x)).toContain('no item tests step node "node-owns-arc"');
+  });
+
+  it('rejects fewer than three quiz items and duplicate ids', () => {
+    const x = fixture();
+    x.quiz = [x.quiz[0], { ...x.quiz[1], id: 'q1' }];
+    const errors = errorsOf(x);
+    expect(errors).toContain('at least 3 items');
+    expect(errors).toContain('duplicate id "q1"');
+  });
+
+  it('rejects a body longer than one step', () => {
+    const x = fixture();
+    x.steps[0].body = 'word '.repeat(81);
+    expect(errorsOf(x)).toContain('81 words');
+  });
+
+  it('rejects figures that can run code, load content or skip the tokens', () => {
+    const svg = (inner: string) => `<svg role="img" aria-label="x" viewBox="0 0 10 10">${inner}</svg>`;
+    const cases: [string, string][] = [
+      [svg('<script>alert(1)</script>'), '<script>'],
+      [svg('<rect onclick="x()"/>'), 'event handler'],
+      [svg('<image href="https://example.com/a.png"/>'), 'embed or load'],
+      [svg('<rect fill="#ff0000"/>'), 'raw hex color'],
+      [svg('<rect fill="rgb(1,2,3)"/>'), 'raw color function'],
+      ['<svg viewBox="0 0 10 10"></svg>', 'role="img" and an aria-label'],
+      ['<div></div>', 'one inline <svg>'],
+    ];
+    for (const [figure, message] of cases) {
+      const x = fixture();
+      x.steps[0].figure = figure;
+      expect(errorsOf(x), figure).toContain(message);
+    }
+  });
+});
+
+describe('renderLesson', () => {
+  const html = renderLesson(lesson(), styles);
+  const withoutAnswers = html.replace(/<script type="application\/json" id="answers">[\s\S]*?<\/script>/, '');
+
+  it('keeps answers and explanations out of the rendered markup until commit', () => {
+    for (const q of lesson().quiz) {
+      expect(withoutAnswers).not.toContain(q.answer);
+      expect(withoutAnswers).not.toContain(q.why);
+      expect(html).toContain(JSON.stringify(q.answer).slice(1, -1));
+    }
+  });
+
+  it('escapes learner-facing text and cannot close the answers block early', () => {
+    const x = lesson();
+    x.quiz[0].prompt = '<b>bold</b>';
+    x.quiz[0].answer = '</script><script>alert(1)</script>';
+    const out = renderLesson(x, styles);
+    expect(out).toContain('&lt;b&gt;bold&lt;/b&gt;');
+    expect(out).not.toContain('</script><script>alert(1)');
+  });
+
+  it('is self-contained: no network loads, fonts import dropped, CSP set', () => {
+    expect(tokens).toContain('@import url(');
+    expect(html).not.toMatch(/@import url\(/);
+    expect(html).not.toMatch(/(src|href)="https?:/);
+    expect(html).toContain('Content-Security-Policy');
+  });
+
+  it('asks for answer, thinking and confidence on every item, and names the import command', () => {
+    expect(html.match(/data-field="answer"/g)).toHaveLength(3);
+    expect(html.match(/data-field="thinking"/g)).toHaveLength(3);
+    expect(html.match(/data-field="confidence"/g)).toHaveLength(3);
+    expect(html).toContain('node scripts/append-evidence.mjs courses/valid week-00.evidence.jsonl');
+  });
+
+  it('uses the shared design-system components, not page-local look-alikes', () => {
+    expect(html).toContain('.alter-btn--primary');
+    expect(html).toContain('.alter-note--correct');
+    expect(html).toContain('class="alter-card lp-item"');
+    expect(html).toContain('class="alter-input alter-input--serif"');
+    const afterStyles = html.slice(html.indexOf('</style>'));
+    expect(afterStyles).not.toMatch(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b|rgba?\(/i);
+  });
+
+  it('starts with no gold action; the page script promotes the next one', () => {
+    const body = html.slice(html.indexOf('<body>'), html.indexOf('<script type="application/json"'));
+    expect(body).not.toContain('alter-btn--primary');
+  });
+
+  it('inlines the same evidenceLine the tests use', () => {
+    expect(html).toContain(evidenceLine.toString());
+  });
+});
+
+describe('evidenceLine', () => {
+  it('builds an external evidence line that the evidence parser accepts', () => {
+    const item = lesson().quiz[2];
+    const line = evidenceLine('hash-ring', item, { outcome: 'partial', confidence: 60 }, 0, '2026-12-10');
+    expect(line).toEqual({
+      node: 'hash-ring',
+      date: '2026-12-10',
+      source: { kind: 'external', ref: 'lesson:week-00#q3' },
+      outcome: 'partial',
+      cue: 'new',
+      combined: 2,
+      constraint: null,
+      confidence: 60,
+      hints: 0,
+    });
+    expect(parseEvidenceLine(line).ok).toBe(true);
+  });
+
+  it('works as a standalone function, as the page runs it', () => {
+    const inlined = new Function(`${evidenceLine.toString()}; return evidenceLine;`)();
+    const item = { id: 'q1', nodes: ['hash-ring'], cue: 'familiar' };
+    expect(inlined('hash-ring', item, { outcome: 'success', confidence: 80 }, 3, '2026-12-10')).toEqual(
+      evidenceLine('hash-ring', item, { outcome: 'success', confidence: 80 }, 3, '2026-12-10'),
+    );
+  });
+});

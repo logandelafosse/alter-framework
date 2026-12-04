@@ -21,3 +21,7 @@ __pycache__/
 # Learner data: raw conversations and personal performance (the repo is public)
 courses/*/sessions/
 courses/*/evidence.jsonl
+courses/*/*.evidence.jsonl
+
+# Rendered lessons: rebuild from lessons/week-NN.json with scripts/build-lesson.mjs
+**/lessons/week-*.html

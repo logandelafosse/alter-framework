@@ -29,6 +29,7 @@ An npm-workspaces monorepo of React + Vite study apps sharing one design system 
 | `session.ts` | `parseSession` |
 | `capture.ts` | `fromOpencode`, `fromClaudeCode`, `serializeSession`: raw session logs to a `Session` and its file text |
 | `status.ts` | `status`, `HINT_LADDER` |
+| `lesson.ts` | `parseLesson`, `renderLesson`, `evidenceLine`: a week's lesson spec to a self-contained HTML page |
 | `shape.ts` | the shape checks the parsers share |
 
 There is no barrel file. Import the module you need with its `.ts` extension:

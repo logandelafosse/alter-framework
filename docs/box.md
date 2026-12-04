@@ -9,6 +9,7 @@ courses/<topic-slug>/
   notes/          # Tutor → open confusions and next step (one file per session)
   outputs/        # learner → Editor (drafts)
   insights.md     # Roommate → record
+  lessons/        # Lesson → week-NN.json (committed), week-NN.html (rendered, gitignored)
   progress.md     # Orchestrator ↔ all
   graph.json      # Registrar → all (what was taught, how ideas connect)
   evidence.jsonl  # Registrar, outside tools → all (what the learner showed); gitignored
@@ -253,6 +254,34 @@ node scripts/capture-session.mjs --claude-code ~/.claude/projects/<project-dir>/
 - Message ids are unique in the file, because graph and evidence sources point at them.
 
 Validate with `node scripts/check-session.mjs courses/<topic-slug>/sessions/<session-id>.json`.
+
+## lessons/ (Lesson)
+
+One visual explainer and quiz per milestone week, built after that week's Tutor session has been captured and merged, so its nodes exist in `graph.json`.
+
+- `lessons/week-NN.json` is the spec the Lesson agent writes. It is committed.
+- `lessons/week-NN.html` is rendered from it by `node scripts/build-lesson.mjs courses/<topic-slug> <week>`. It is a single offline file styled by the design system (`tokens.css` and the shared `components.css` inlined, no network loads, fonts fall back to Georgia and system-ui) and is gitignored. Rebuild it rather than editing it.
+
+```json
+{
+  "version": 1, "course": "<slug>", "week": 0, "title": "...",
+  "steps": [{ "node": "<id>", "heading": "...", "predict": "...", "body": "<= 80 words", "figure": "<svg role=\"img\" aria-label=\"...\">...</svg>", "caption": "..." }],
+  "quiz": [{ "id": "q1", "nodes": ["<id>"], "cue": "familiar", "prompt": "...", "answer": "...", "why": "..." }]
+}
+```
+
+- Every `node` is a node in `graph.json`. Every step's node is tested by at least one quiz item. At least 3 items. Item ids are unique slugs.
+- A figure is one inline `<svg>` with `role="img"` and an `aria-label`, colored only with `var(--*)` tokens. Scripts, event attributes, URLs and embedding elements are rejected.
+- In the page, each step asks for a prediction before it is shown. Each quiz item asks for `answer`, `thinking` and `confidence` before the answer enters the DOM. The learner then grades it: got it, partly, missed it.
+- **Export evidence** downloads `week-NN.evidence.jsonl`: one line per graded item and node, `source: { "kind": "external", "ref": "lesson:week-NN#<item-id>" }`, `hints: 0`, `combined` = the item's node count. Record it with:
+
+```bash
+node scripts/append-evidence.mjs courses/<topic-slug> week-NN.evidence.jsonl
+```
+
+`append-evidence.mjs` accepts only `external` and `output` lines, checks them against the graph, and skips lines already present, so importing the same export twice changes nothing.
+
+Validate with `node scripts/check-lesson.mjs courses/<topic-slug>/lessons/week-NN.json courses/<topic-slug>/graph.json`. `check-box.mjs` runs it on every lesson.
 
 ## Practice
 

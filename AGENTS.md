@@ -11,6 +11,7 @@ Every learning goal lives in `courses/<topic-slug>/`. The roles read and write t
 - `notes/` — Tutor (open confusions and the next step, one file per session)
 - `outputs/` — Editor (learner drafts)
 - `insights.md` — Roommate (cross-domain connections)
+- `lessons/` — Lesson (weekly visual explainer and quiz; HTML is rendered and gitignored)
 - `progress.md` — Orchestrator (milestone tracking)
 - `graph.json` — Registrar (taught ideas and the reasoning steps between them)
 - `evidence.jsonl` — Registrar (how the learner answered; gitignored)
@@ -32,6 +33,7 @@ All agent, command and skill definitions live in `.agents/`. Edit them there; no
 | Tutor | [`tutor.md`](.agents/agents/tutor.md) | primary | Socratic sessions → `notes/` |
 | Practice | [`practice.md`](.agents/agents/practice.md) | primary | Reviews due nodes; a script chooses the next prompt |
 | Probe | [`probe.md`](.agents/agents/probe.md) | primary | Finds the edge of what the learner knows before the Advisor plans |
+| Lesson | [`lesson.md`](.agents/agents/lesson.md) | all | Writes a week's visual explainer and quiz; `scripts/build-lesson.mjs` renders it to HTML |
 | Editor | [`editor.md`](.agents/agents/editor.md) | primary | Refines drafts in `outputs/` |
 | Roommate | [`roommate.md`](.agents/agents/roommate.md) | primary | Writes `insights.md` |
 | Registrar | [`registrar.md`](.agents/agents/registrar.md) | all | Records a captured session in `graph.json` and `evidence.jsonl` through `scripts/merge-session.mjs` |

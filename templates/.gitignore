@@ -2,3 +2,6 @@ node_modules/
 dist/
 *.tsbuildinfo
 .vite/
+
+# symlink to a machine-local install; the directory rule does not catch it
+knowledge-graph/node_modules

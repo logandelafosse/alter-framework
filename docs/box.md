@@ -260,6 +260,7 @@ Validate with `node scripts/check-session.mjs courses/<topic-slug>/sessions/<ses
 One lesson page per milestone week: why it matters, objectives, steps with diagrams and worked examples, key points, a quiz, and a hands-on lab that is the week's milestone. Built after that week's Tutor session has been captured and merged, so its nodes exist in `graph.json`. Before that, `--preview` builds a page without export.
 
 - `lessons/week-NN.json` is the spec the Lesson agent writes, following the `build-lesson` skill (`.agents/skills/build-lesson/`). It is committed.
+- `node scripts/lesson-ground.mjs courses/<topic-slug> <week>` prints `READY` only when `curriculum.md` has the week's milestone and `library.md` serves that week; otherwise `BLOCKED` with the reason. `build-lesson.mjs` applies the same gate.
 - `node scripts/inspect-lesson.mjs <week-NN.html> <out-dir>` screenshots a built page and reports console errors, sideways scrolling, and figure text that collides or runs past its box.
 - `lessons/week-NN.html` is rendered from it by `node scripts/build-lesson.mjs courses/<topic-slug> <week> [--preview]`. It is a single offline file styled by the design system (`tokens.css` and the shared `components.css` inlined, no network loads, fonts fall back to Georgia and system-ui) and is gitignored. Rebuild it rather than editing it.
 

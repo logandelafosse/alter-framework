@@ -170,6 +170,48 @@ export function parseLesson(input: unknown, graph: Graph | null): Result<Lesson>
   return errors.length ? { ok: false, errors } : { ok: true, value: input as Lesson };
 }
 
+// ---- Grounding a week ----
+// A lesson is built only for a week the curriculum plans and the library serves. These read
+// the box files with plain line rules, so the gate is a script, not a judgment.
+
+const weekPattern = (week: number) => new RegExp(`\\bWeek\\s+${week}\\b`);
+
+/** The week's line in curriculum.md's ## Milestones, and its "Done when" text (or the whole line). */
+export function milestoneFor(curriculumMd: string, week: number): { line: string; doneWhen: string } | null {
+  const lines = curriculumMd.split(/\r?\n/);
+  const start = lines.findIndex((l) => l.trim() === '## Milestones');
+  if (start === -1) return null;
+  for (let i = start + 1; i < lines.length && !/^##\s/.test(lines[i]); i++) {
+    const line = lines[i].trim();
+    if (!weekPattern(week).test(line)) continue;
+    const done = /Done when:\s*(.+)$/.exec(line);
+    return { line, doneWhen: done ? done[1].trim() : line };
+  }
+  return null;
+}
+
+/** The week number library.md's frontmatter `milestone:` names, or null. */
+export function libraryWeek(libraryMd: string): number | null {
+  const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(libraryMd);
+  const m = fm && /^milestone:\s*.*?\bWeek\s+(\d+)\b/m.exec(fm[1]);
+  return m ? Number(m[1]) : null;
+}
+
+export function groundWeek(
+  curriculumMd: string,
+  libraryMd: string,
+  week: number,
+): { ok: true; doneWhen: string } | { ok: false; reason: string } {
+  const milestone = milestoneFor(curriculumMd, week);
+  if (!milestone) return { ok: false, reason: `curriculum.md has no week ${week} milestone` };
+  const served = libraryWeek(libraryMd);
+  if (served === null) return { ok: false, reason: 'library.md does not name a week in its milestone: line' };
+  if (served !== week) {
+    return { ok: false, reason: `library.md serves week ${served}, not week ${week}. The Librarian curates week ${week} first` };
+  }
+  return { ok: true, doneWhen: milestone.doneWhen };
+}
+
 // ---- Quiz results → evidence lines ----
 // This function is also inlined into the page with Function.prototype.toString,
 // so the browser and the tests share one definition. Keep it self-contained.

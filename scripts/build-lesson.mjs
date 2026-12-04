@@ -11,7 +11,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseGraph } from '../templates/shared/src/learner/graph.ts';
-import { parseLesson, renderLesson, weekFile } from '../templates/shared/src/learner/lesson.ts';
+import { groundWeek, parseLesson, renderLesson, weekFile } from '../templates/shared/src/learner/lesson.ts';
 import { parseJson, readOrExit, reportAndExit } from './lib/cli.mjs';
 
 const args = process.argv.slice(2);
@@ -27,6 +27,13 @@ if (!/^\d+$/.test(weekArg)) {
 }
 const week = Number(weekArg);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+// The same gate as scripts/lesson-ground.mjs: only a week the curriculum plans and the library serves.
+const ground = groundWeek(readOrExit(join(course, 'curriculum.md')), readOrExit(join(course, 'library.md')), week);
+if (!ground.ok) {
+  console.error(`BLOCKED: ${ground.reason}.`);
+  process.exit(1);
+}
 
 const graphFile = join(course, 'graph.json');
 let graph = null;

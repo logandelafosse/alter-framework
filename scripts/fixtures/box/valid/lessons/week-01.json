@@ -1,7 +1,7 @@
 {
   "version": 1,
   "course": "valid",
-  "week": 0,
+  "week": 1,
   "title": "Which keys move when a node joins",
   "why": "Sharding by hash moves keys when servers change. Consistent hashing is how a cache or a database cluster keeps that movement small.",
   "objectives": [

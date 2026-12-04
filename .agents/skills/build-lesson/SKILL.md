@@ -7,7 +7,7 @@ description: Build a lesson page for one week of an ALTER course. Use when the u
 
 A **lesson** teaches. The learner opens the page and learns the week from it: why it matters, the explanation in steps, a diagram and a worked example for each, the key points, then a quiz, then a lab that is the week's milestone done for real. Most of the page is explanation. A page that is mostly questions has failed, whatever the checker says.
 
-You write one file, `courses/<topic-slug>/lessons/week-NN.json` (`NN` is the two-digit week, `week-00`). Scripts write everything else: the HTML, the graph, the evidence, the progress. Its shape is in `docs/box.md` under `lessons/`; `scripts/build-lesson.mjs` is the final word on it. Run every command from the repository root.
+You write one file, `courses/<topic-slug>/lessons/week-NN.json` (`NN` is the two-digit week, `week-00`). Scripts write everything else: the HTML, the graph, the evidence, the progress. Its keys are exactly those in the `lessons/` example in `docs/box.md`; `scripts/build-lesson.mjs` rejects any other key and is the final word on the shape. Quiz items are open prompts the learner answers in their own words. Run every command from the repository root.
 
 The craft rules for each part are in [WRITING.md](WRITING.md). Each step below names the section to read before you write that part.
 
@@ -15,16 +15,17 @@ The craft rules for each part are in [WRITING.md](WRITING.md). Each step below n
 
 ### 1. Ground the week
 
-Run `node scripts/check-box.mjs courses/<topic-slug>`. Read the week's line in `curriculum.md` `## Milestones` and its step in `## Sequence`, then `library.md`, then `graph.json` if it exists, then `node scripts/status.mjs courses/<topic-slug>`.
+Run `node scripts/lesson-ground.mjs courses/<topic-slug> <week>`.
 
-Choose the mode:
+- `BLOCKED` ends the run here. Report its reason word for word; the fix belongs to another role (usually the Librarian).
+- `READY` gives the milestone's "Done when", the mode, and the one file you write. Every other week's lesson file stays exactly as it is.
+
+Then run `node scripts/check-box.mjs courses/<topic-slug>`, and read the week's step in `curriculum.md` `## Sequence`, `library.md`, `graph.json` if it exists, and `node scripts/status.mjs courses/<topic-slug>`. Settle the mode `READY` left open:
 
 - **full** when `graph.json` holds nodes for this week's ideas. Use their ids exactly.
-- **preview** when it does not and the learner wants the page now. Choose slugs for the ideas and keep them for the whole lesson. The page will work but cannot export evidence.
+- **preview** otherwise. Choose slugs for the ideas and keep them for the whole lesson. The page will work but cannot export evidence.
 
-If `library.md` serves a different milestone than this week, stop and say the Librarian has to curate this week first.
-
-**Done when** you can state the mode, the milestone's "Done when" text, and a list of node ids in reasoning order (premises before the conclusions they lead to), each paired with the `library.md` source it rests on. An idea with no source is left out and named in your report.
+**Done when** `lesson-ground.mjs` printed `READY`, and you can state the mode, the "Done when" text, and a list of node ids in reasoning order (premises before the conclusions they lead to), each paired with the `library.md` source it rests on. An idea with no source is left out and named in your report.
 
 ### 2. Frame the lesson
 

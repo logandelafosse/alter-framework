@@ -3,14 +3,14 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEvidenceLine } from './evidence.ts';
 import { parseGraph } from './graph.ts';
-import { evidenceLine, inline, parseLesson, renderLesson, type Lesson } from './lesson.ts';
+import { evidenceLine, groundWeek, inline, libraryWeek, milestoneFor, parseLesson, renderLesson, type Lesson } from './lesson.ts';
 import type { Graph } from './types.ts';
 
 const repo = (p: string) => fileURLToPath(new URL(`../../../../${p}`, import.meta.url));
 const graphResult = parseGraph(JSON.parse(readFileSync(repo('scripts/fixtures/box/valid/graph.json'), 'utf8')));
 if (!graphResult.ok) throw new Error(graphResult.errors.join('\n'));
 const graph: Graph = graphResult.value;
-const fixture = () => JSON.parse(readFileSync(repo('scripts/fixtures/box/valid/lessons/week-00.json'), 'utf8'));
+const fixture = () => JSON.parse(readFileSync(repo('scripts/fixtures/box/valid/lessons/week-01.json'), 'utf8'));
 const tokens = readFileSync(repo('templates/shared/src/styles/tokens.css'), 'utf8');
 const styles = { tokens, components: readFileSync(repo('templates/shared/src/components.css'), 'utf8') };
 
@@ -127,7 +127,7 @@ describe('renderLesson', () => {
     expect(html.match(/data-field="answer"/g)).toHaveLength(3);
     expect(html.match(/data-field="thinking"/g)).toHaveLength(3);
     expect(html.match(/data-field="confidence"/g)).toHaveLength(3);
-    expect(html).toContain('node scripts/append-evidence.mjs courses/valid week-00.evidence.jsonl');
+    expect(html).toContain('node scripts/append-evidence.mjs courses/valid week-01.evidence.jsonl');
   });
 
   it('reads as a lesson: why, objectives, every step text visible, key points and a lab', () => {
@@ -192,11 +192,11 @@ describe('preview builds', () => {
 describe('evidenceLine', () => {
   it('builds an external evidence line that the evidence parser accepts', () => {
     const item = lesson().quiz[2];
-    const line = evidenceLine('hash-ring', item, { outcome: 'partial', confidence: 60 }, 0, '2026-12-10');
+    const line = evidenceLine('hash-ring', item, { outcome: 'partial', confidence: 60 }, 1, '2026-12-10');
     expect(line).toEqual({
       node: 'hash-ring',
       date: '2026-12-10',
-      source: { kind: 'external', ref: 'lesson:week-00#q3' },
+      source: { kind: 'external', ref: 'lesson:week-01#q3' },
       outcome: 'partial',
       cue: 'new',
       combined: 2,
@@ -213,5 +213,37 @@ describe('evidenceLine', () => {
     expect(inlined('hash-ring', item, { outcome: 'success', confidence: 80 }, 3, '2026-12-10')).toEqual(
       evidenceLine('hash-ring', item, { outcome: 'success', confidence: 80 }, 3, '2026-12-10'),
     );
+  });
+});
+
+describe('grounding a week', () => {
+  const curriculum = (milestones: string) => `---\ntopic: x\n---\n\n## Sequence\n\n1. a\n\n## Cut list\n\n- b\n\n## Milestones\n\n${milestones}\n`;
+  const library = (milestone: string) => `---\ntopic: x\nmilestone: ${milestone}\n---\n\n## Sources\n`;
+
+  it('finds the week\'s milestone line and its done-when, and not week 10 for week 1', () => {
+    const md = curriculum('- Week 1 (2026-12-17) — Rows. Done when: You rewrite one read.\n- Week 10 (2027-02-18) — Later. Done when: Other.');
+    expect(milestoneFor(md, 1)).toEqual({ line: '- Week 1 (2026-12-17) — Rows. Done when: You rewrite one read.', doneWhen: 'You rewrite one read.' });
+    expect(milestoneFor(md, 2)).toBeNull();
+  });
+
+  it('accepts a numbered milestone list without a done-when, using the whole line', () => {
+    const m = milestoneFor(curriculum('1. Week 1: Summarize the vocabulary.'), 1);
+    expect(m?.doneWhen).toBe('1. Week 1: Summarize the vocabulary.');
+  });
+
+  it('reads which week library.md serves', () => {
+    expect(libraryWeek(library('Week 0 (2026-12-10) — The SQL the ORM sent'))).toBe(0);
+    expect(libraryWeek(library('Week 12 — plans'))).toBe(12);
+    expect(libraryWeek('no frontmatter')).toBeNull();
+  });
+
+  it('is ready only when the curriculum has the week and the library serves it', () => {
+    const cur = curriculum('- Week 0 (2026-12-10) — SQL. Done when: Labeled.\n- Week 1 (2026-12-17) — Rows. Done when: Rewritten.');
+    expect(groundWeek(cur, library('Week 0 — SQL'), 0)).toEqual({ ok: true, doneWhen: 'Labeled.' });
+    const blocked = groundWeek(cur, library('Week 0 — SQL'), 1);
+    expect(blocked.ok).toBe(false);
+    if (!blocked.ok) expect(blocked.reason).toContain('library.md serves week 0');
+    const missing = groundWeek(cur, library('Week 5 — x'), 5);
+    if (!missing.ok) expect(missing.reason).toContain('no week 5 milestone');
   });
 });

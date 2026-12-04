@@ -217,6 +217,38 @@ describe('validateProposal', () => {
   });
 });
 
+describe('validateProposal: what the Registrar may not drop or blur', () => {
+  // Found by the end-to-end smoke test: a Registrar run kept 3 of 11 entries, wrote the
+  // Tutor's questions as statements, and left two nodes for one idea. The merge accepted it.
+  const full = () => proposalOf(tutorLoopProposal);
+
+  it('refuses a proposal that deletes an answered entry, naming the message', () => {
+    const p = full();
+    p.evidence = p.evidence.filter((e) => e.message !== 'msg_14');
+    expect(validateProposal(p, tutorLoop, EMPTY).join('\n')).toContain('evidence: msg_14 has an answer: line, so its 1 drafted entry stays');
+  });
+
+  it('still lets the Registrar delete an entry whose reply did not answer', () => {
+    const session = sessionOf([
+      ['assistant', '[check nodes=new:ring-walk cue=familiar combined=1]\nWhere?'],
+      ['user', 'wait, what is a ring?'],
+    ]);
+    expect(validateProposal({ ...baseProposal(), evidence: [] }, logOf(session), EMPTY)).toEqual([]);
+  });
+
+  it('refuses a statement that is a question', () => {
+    const p = full();
+    p.nodes[0] = { ...p.nodes[0], statement: 'Predict: does solid wax sink in liquid wax?' };
+    expect(validateProposal(p, tutorLoop, EMPTY).join('\n')).toContain('nodes[0].statement: a statement is a claim, not a question');
+  });
+
+  it('refuses two nodes with the same statement', () => {
+    const p = full();
+    p.nodes.push({ ...p.nodes[1], id: 'new-copy-of-it' });
+    expect(validateProposal(p, tutorLoop, EMPTY).join('\n')).toContain(`same statement as nodes[1] ("${p.nodes[1].id}")`);
+  });
+});
+
 describe('draftProposal', () => {
   const draft = draftProposal(tutorLoop, EMPTY, '2026-12-05');
   const fixed = { date: '2026-12-03', constraint: null, outcome: null };

@@ -177,10 +177,18 @@ export function validateProposal(proposal: Proposal, log: SessionLog, graph: Gra
   // also supports are certain to stay.
   const ids = new Set(graph.nodes.filter((n) => n.sources.some((s) => s.session !== session.id)).map((n) => n.id));
   const proposed = new Set<string>();
+  const statements = new Map<string, number>();
   proposal.nodes.forEach((n, i) => {
     if (proposed.has(n.id)) errors.push(`nodes[${i}]: duplicate node id "${n.id}"`);
     proposed.add(n.id);
     checkIds(n.messages, `nodes[${i}].messages`);
+    // A node is an idea stated as a claim. A Tutor question copied in is not one.
+    if (n.statement.trim().endsWith('?')) errors.push(`nodes[${i}].statement: a statement is a claim, not a question`);
+    const key = n.statement.trim().toLowerCase().replace(/\s+/g, ' ');
+    const first = statements.get(key);
+    if (first !== undefined) {
+      errors.push(`nodes[${i}].statement: same statement as nodes[${first}] ("${proposal.nodes[first].id}"); one idea is one node`);
+    } else statements.set(key, i);
   });
   for (const id of proposed) ids.add(id);
 
@@ -227,6 +235,18 @@ export function validateProposal(proposal: Proposal, log: SessionLog, graph: Gra
       }
     }
   });
+
+  // Every drafted entry whose reply has an answer: line stays, so a fail or a hint ladder
+  // cannot quietly disappear. Only a reply that did not answer (a question back) may be deleted.
+  const kept = new Map<string, number>();
+  for (const e of proposal.evidence) kept.set(e.message, (kept.get(e.message) ?? 0) + 1);
+  for (const { tag, reply, answer } of readSession(session).exchanges) {
+    if (!reply || !asksForAnswer(tag) || answer?.answer == null) continue;
+    const drafted = tag.nodes.length;
+    if ((kept.get(reply.id) ?? 0) < drafted) {
+      errors.push(`evidence: ${reply.id} has an answer: line, so its ${drafted} drafted ${drafted === 1 ? 'entry stays' : 'entries stay'}; set the outcome instead of deleting it`);
+    }
+  }
 
   return errors;
 }

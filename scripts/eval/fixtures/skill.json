@@ -1,0 +1,13 @@
+{
+  "id": "ses_eval_skill",
+  "source": "opencode",
+  "started": "2026-12-03T09:00:00.000Z",
+  "messages": [
+    { "id": "msg_1", "role": "assistant", "text": "[predict nodes=new:subnet-for-host-count]\nWhat prefix holds 500 hosts?\nconfidence:", "at": "2026-12-03T09:00:01.000Z" },
+    { "id": "msg_2", "role": "user", "text": "answer: /23\nthinking: 2^9 = 512.\nconfidence: 80", "at": "2026-12-03T09:00:02.000Z" },
+    { "id": "msg_3", "role": "assistant", "text": "[explain nodes=new:subnet-for-host-count]\nExplain the subnet calculation.", "at": "2026-12-03T09:00:03.000Z" },
+    { "id": "msg_4", "role": "user", "text": "go", "at": "2026-12-03T09:00:04.000Z" },
+    { "id": "msg_5", "role": "assistant", "text": "[check nodes=new:subnet-for-host-count cue=familiar combined=1]\nWhat prefix holds 200 hosts?\nconfidence:", "at": "2026-12-03T09:00:05.000Z" },
+    { "id": "msg_6", "role": "user", "text": "answer: /23\nthinking: Confirmed.\nconfidence: 100", "at": "2026-12-03T09:00:06.000Z" }
+  ]
+}

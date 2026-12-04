@@ -1,0 +1,9 @@
+{
+  "id": "ses_eval_cross",
+  "source": "opencode",
+  "started": "2026-12-03T09:00:00.000Z",
+  "messages": [
+    { "id": "msg_1", "role": "assistant", "text": "[explain nodes=new:key-movement]\nExplain key movement. Note: the premise of modulo hashing is in other-course:modulo-hashing.", "at": "2026-12-03T09:00:01.000Z" },
+    { "id": "msg_2", "role": "user", "text": "answer: I understand the difference now.\nthinking: Linking the two concepts.\nconfidence: 90", "at": "2026-12-03T09:00:02.000Z" }
+  ]
+}

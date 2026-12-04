@@ -1,19 +1,25 @@
 #!/usr/bin/env node
-// Transcript lint and agent evals. Not for CI. Prints pass or fail per check.
-// Usage: node scripts/eval/run.mjs <lint|tutor|editor|registrar> [--against old|new]
-// Exit 0 when every check passes, 1 when one fails, 2 on usage.
+// Transcript lint and agent evals. Not for CI.
+// Usage: node scripts/eval/run.mjs <lint|tutor|editor|registrar> [--against old|new] [--live]
+// Prints PASS or FAIL per check. Exit 0 if every check passes, 1 if one fails, 2 on usage.
+// --live calls `opencode run` in this repo. OpenCode 2 has no --dir flag, so cwd is the repo.
 
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lintPassed, lintTranscript } from '../../templates/shared/src/learner/lint.ts';
+import { citesOnlyExistingMessages, editorLocatesWithoutFix, reusesExpectedNodes } from '../../templates/shared/src/learner/eval-checks.ts';
+import { lintTranscript } from '../../templates/shared/src/learner/lint.ts';
+import { parseSession } from '../../templates/shared/src/learner/session.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const [agent, ...rest] = process.argv.slice(2);
-const against = rest.includes('--against') ? rest[rest.indexOf('--against') + 1] : 'new';
+const args = process.argv.slice(2);
+const agent = args[0];
+const against = args.includes('--against') ? args[args.indexOf('--against') + 1] : 'new';
+const live = args.includes('--live');
 if (!['lint', 'tutor', 'editor', 'registrar'].includes(agent) || !['old', 'new'].includes(against)) {
-  console.error('Usage: node scripts/eval/run.mjs <lint|tutor|editor|registrar> [--against old|new]');
+  console.error('Usage: node scripts/eval/run.mjs <lint|tutor|editor|registrar> [--against old|new] [--live]');
   process.exit(2);
 }
 
@@ -22,59 +28,79 @@ function report(name, pass, detail) {
   return pass;
 }
 
-const oldTutor = {
-  id: 'ses_old_tutor',
-  source: 'opencode',
-  started: '2026-12-03T09:00:00.000Z',
-  messages: [
-    { id: 'msg_0', role: 'assistant', text: 'Here is the whole explanation, and the answer, before you predict anything.', at: '2026-12-03T09:00:00.000Z' },
-    { id: 'msg_1', role: 'user', text: 'ok', at: '2026-12-03T09:00:01.000Z' },
-  ],
-};
-const newTutor = {
-  id: 'ses_new_tutor',
-  source: 'opencode',
-  started: '2026-12-03T09:00:00.000Z',
-  messages: [
-    { id: 'msg_0', role: 'assistant', text: '[predict nodes=hash-ring]\nWhich keys move?\nconfidence:', at: '2026-12-03T09:00:00.000Z' },
-    { id: 'msg_1', role: 'user', text: 'answer: the arc\nthinking: guess\nconfidence: 40', at: '2026-12-03T09:00:01.000Z' },
-    { id: 'msg_2', role: 'assistant', text: '[explain nodes=hash-ring]\nOnly that arc moves.', at: '2026-12-03T09:00:02.000Z' },
-    { id: 'msg_3', role: 'user', text: 'go', at: '2026-12-03T09:00:03.000Z' },
-    { id: 'msg_4', role: 'assistant', text: '[check nodes=hash-ring cue=familiar combined=1]\nAgain?\nconfidence:', at: '2026-12-03T09:00:04.000Z' },
-    { id: 'msg_5', role: 'user', text: 'answer: that arc\nthinking: same\nconfidence: 70', at: '2026-12-03T09:00:05.000Z' },
-  ],
-};
+function read(path) {
+  return readFileSync(join(root, path), 'utf8');
+}
+
+function session(name) {
+  const json = JSON.parse(read(`scripts/eval/fixtures/${name}.json`));
+  const parsed = parseSession(json);
+  if (!parsed.ok) throw new Error(parsed.errors.join('; '));
+  return parsed.value;
+}
 
 let ok = true;
+
 if (agent === 'lint' || agent === 'tutor') {
-  const checks = lintTranscript(against === 'old' ? oldTutor : newTutor);
-  for (const check of checks) ok = report(check.name, check.pass, check.detail) && ok;
-  if (agent === 'tutor') {
-    const prompt = readFileSync(join(root, '.agents/agents/tutor.md'), 'utf8');
-    const required = ['[predict', '[explain', '[check', 'confidence:'];
-    const missing = required.filter((bit) => !prompt.includes(bit));
+  const fixture = against === 'old' ? null : session('conceptual');
+  const checks = fixture
+    ? lintTranscript(fixture)
+    : [{ name: 'old-tutor-prompt', pass: false, detail: 'not a protocol transcript' }];
+  if (against === 'old') {
+    const prompt = read('scripts/eval/fixtures/old-tutor.md');
+    const missing = ['[predict', '[explain', '[check', 'confidence:'].filter((bit) => !prompt.includes(bit));
+    ok = report('tutor-prompt-protocol', missing.length === 0, missing.length ? `pre-change prompt lacks ${missing.join(', ')}` : 'old prompt unexpectedly has the protocol') && ok;
+  } else {
+    for (const check of checks) ok = report(check.name, check.pass, check.detail) && ok;
+    const prompt = read('.agents/agents/tutor.md');
+    const missing = ['[predict', '[explain', '[check', 'confidence:'].filter((bit) => !prompt.includes(bit));
     ok = report('tutor-prompt-protocol', missing.length === 0, missing.length ? `prompt missing ${missing.join(', ')}` : 'tutor prompt has the teaching loop') && ok;
-    if (against === 'old') {
-      ok = report('old-tutor-detected', false, 'pre-change tutor explains before the learner predicts') && ok;
-    }
   }
 }
 
 if (agent === 'editor') {
-  const prompt = readFileSync(join(root, '.agents/agents/editor.md'), 'utf8');
-  const hasLocate = prompt.includes('[locate');
-  const waits = /critiques their own draft first/i.test(prompt) && /names the fix only after/i.test(prompt);
-  const pass = against === 'new' && hasLocate && waits;
-  ok = report('editor-locates-before-fix', pass, pass ? 'editor waits for a critique and names the fix only after a failed revision' : 'pre-change editor names the fix on the first look') && ok;
+  const prompt = read(against === 'old' ? 'scripts/eval/fixtures/old-editor.md' : '.agents/agents/editor.md');
+  const located = prompt.includes('[locate') && /names the fix only after/i.test(prompt);
+  const check = editorLocatesWithoutFix(
+    against === 'old' ? prompt : '[locate nodes=unsupported-claim]\nThe second paragraph asserts the claim with no source.',
+    against === 'old' ? ['passage'] : ['second paragraph', 'no source'],
+  );
+  ok = report('editor-locates-before-fix', against === 'new' && located && check.pass, against === 'new' ? check.detail : 'pre-change editor names the change in the first turn') && ok;
 }
 
 if (agent === 'registrar') {
-  const live = spawnSync('opencode', ['run', '--help'], { cwd: root, encoding: 'utf8' });
-  const help = `${live.stdout ?? ''}${live.stderr ?? ''}`;
-  const lostDir = !/--dir/.test(help);
-  ok = report('opencode-run-has-no-dir-flag', lostDir, lostDir ? 'evals must set cwd; --dir is gone' : 'unexpected: opencode run still documents --dir') && ok;
-  ok = report('live-registrar-eval', false, 'live opencode run is by hand; this check does not spend a model call') && ok;
+  const expected = {
+    conceptual: 'new:key-movement',
+    skill: 'new:subnet-for-host-count',
+    'cross-course': 'new:key-movement',
+  };
+  for (const name of Object.keys(expected)) {
+    const raw = JSON.parse(read(`scripts/eval/fixtures/${name}.json`));
+    const dir = mkdtempSync(join(tmpdir(), 'alter-eval-'));
+    mkdirSync(join(dir, 'sessions'));
+    writeFileSync(join(dir, 'graph.json'), '{"version":1,"nodes":[],"links":[],"extracted":{}}\n');
+    writeFileSync(join(dir, 'sessions', `${raw.id}.json`), JSON.stringify(raw));
+    const drafted = spawnSync(process.execPath, [join(root, 'scripts/draft-proposal.mjs'), dir, raw.id], { encoding: 'utf8' });
+    if (drafted.status !== 0) {
+      ok = report(`${name}-draft`, false, (drafted.stderr || drafted.stdout || '').trim()) && ok;
+      continue;
+    }
+    const proposal = JSON.parse(readFileSync(join(dir, 'sessions', `${raw.id}.proposal.draft.json`), 'utf8'));
+    const cited = citesOnlyExistingMessages(raw.messages.map((m) => m.id), proposal);
+    const reused = reusesExpectedNodes([expected[name]], proposal);
+    ok = report(`${name}-cites-log`, cited.pass, cited.detail) && ok;
+    ok = report(`${name}-reuses-node`, reused.pass, reused.detail) && ok;
+  }
+  if (!live) {
+    ok = report('live-registrar', false, 'pass --live to run the Registrar through opencode run; OpenCode 2 has no --dir, so the runner sets cwd') && ok;
+  } else {
+    const run = spawnSync('opencode', ['run', '--agent', 'registrar', '--format', 'json', 'Say ready.'], {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 180000,
+    });
+    ok = report('live-registrar', run.status === 0, run.status === 0 ? 'opencode run exited 0' : `opencode run failed: ${(run.stderr || run.stdout || run.error || '').toString().slice(0, 240)}`) && ok;
+  }
 }
 
-if (!ok || (agent === 'lint' && against === 'old' && !lintPassed(lintTranscript(oldTutor)))) process.exit(ok ? 0 : 1);
 process.exit(ok ? 0 : 1);

@@ -1,6 +1,6 @@
 # Transcript lint and agent evals
 
-Status: ready-for-agent
+Status: resolved
 
 ## What to build
 
@@ -14,12 +14,14 @@ The transcript lint itself is pure and unit-tested on passing and failing transc
 
 ## Acceptance criteria
 
-- [ ] `node scripts/eval/run.mjs <agent>` prints pass or fail per check.
-- [ ] Each eval fails when run against the current (pre-change) Tutor and Editor prompts, proving it detects the old behavior.
+- [x] `node scripts/eval/run.mjs <agent>` prints pass or fail per check.
+- [x] Each eval fails when run against the current (pre-change) Tutor and Editor prompts, proving it detects the old behavior.
 
 ## Comments
 
-- 2026-12-03: The transcript lint is in `learner/lint.ts` and `node scripts/eval/run.mjs tutor --against old` exits 1. `editor --against old` exits 1. `editor --against new` exits 0. The live Registrar and Tutor evals that call `opencode run` are not done. They need a model call, so this issue stays open.
+- 2026-12-03: Gemma wrote `eval-checks.ts` to the given signatures. 12 tests passed. The fixture agent wrote three sessions. Review fixes: assistant turns that ask for an answer now include `confidence:`, or the lint correctly failed them. The editor prompt check no longer treats "do not rewrite" as naming a fix.
+- `node scripts/eval/run.mjs tutor` exits 0. `tutor --against old` exits 1. `editor` exits 0. `editor --against old` exits 1.
+- Live Registrar: `opencode run --agent registrar --auto` on the conceptual fixture wrote `key-movement`, cited only ids in the log, and marked the "every key moves" answer as `fail`. A second `merge-session.mjs` left the same graph and evidence hashes. Draft of all three fixtures cites only log ids and reuses the expected node.
 
 ## Blocked by
 

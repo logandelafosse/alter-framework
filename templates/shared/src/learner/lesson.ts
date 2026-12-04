@@ -57,9 +57,10 @@ function checkText(x: unknown, path: string, errors: string[]): void {
   if (!isNonEmptyString(x)) errors.push(`${path}: expected a non-empty string`);
 }
 
-function checkNode(x: unknown, path: string, nodeIds: ReadonlySet<string>, errors: string[]): void {
+// nodeIds is null for a preview: ids must be slugs, but need not be in a graph yet.
+function checkNode(x: unknown, path: string, nodeIds: ReadonlySet<string> | null, errors: string[]): void {
   if (typeof x !== 'string' || !SLUG.test(x)) errors.push(`${path}: expected a node id, got ${JSON.stringify(x)}`);
-  else if (!nodeIds.has(x)) errors.push(`${path}: unknown node "${x}"; build the lesson after the Registrar has merged the week's session`);
+  else if (nodeIds && !nodeIds.has(x)) errors.push(`${path}: unknown node "${x}"; build the lesson after the Registrar has merged the week's session`);
 }
 
 function checkFigure(x: unknown, path: string, errors: string[]): void {
@@ -73,10 +74,11 @@ function checkFigure(x: unknown, path: string, errors: string[]): void {
   for (const [rule, why] of FIGURE_RULES) if (rule.test(x)) errors.push(`${path}: ${why}`);
 }
 
-export function parseLesson(input: unknown, graph: Graph): Result<Lesson> {
+// Pass graph null only for a preview build, which cannot export evidence.
+export function parseLesson(input: unknown, graph: Graph | null): Result<Lesson> {
   const errors: string[] = [];
   if (!checkKeys(input, ['version', 'course', 'week', 'title', 'steps', 'quiz'], '', errors)) return { ok: false, errors };
-  const nodeIds = new Set(graph.nodes.map((n) => n.id));
+  const nodeIds = graph ? new Set(graph.nodes.map((n) => n.id)) : null;
 
   if (input.version !== 1) errors.push(`version: expected 1, got ${JSON.stringify(input.version)}`);
   if (typeof input.course !== 'string' || !SLUG.test(input.course)) errors.push('course: expected the course slug');
@@ -263,7 +265,7 @@ function renderItem(item: QuizItem, i: number, total: number): string {
 }
 
 // Runs in the page. Answers live only in the JSON block and enter the DOM after commit.
-function pageScript(lesson: Lesson): string {
+function pageScript(lesson: Lesson, preview: boolean): string {
   return `(function () {
 ${evidenceLine.toString()}
 var key = ${scriptJson(lesson.quiz.map((q) => ({ id: q.id, nodes: q.nodes, cue: q.cue })))};
@@ -271,6 +273,7 @@ var grades = ${scriptJson(GRADES)};
 var week = ${lesson.week};
 var file = ${scriptJson(weekFile(lesson.week))};
 var results = {};
+var preview = ${preview};
 var root = document.documentElement;
 
 function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -358,9 +361,9 @@ document.querySelectorAll('[data-item]').forEach(function (art) {
         results[art.getAttribute('data-item')] = { outcome: g[0], confidence: confidenceOf(art) };
         bar.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
         b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
-        box.append(note('info', 'Recorded', 'Recorded as ' + g[0] + '. It is in the export below.'));
+        box.append(note('info', 'Recorded', 'Recorded as ' + g[0] + (preview ? '. This preview does not export it.' : '. It is in the export below.')));
         art.setAttribute('data-done', '');
-        exportBtn.disabled = false;
+        if (exportBtn) exportBtn.disabled = false;
         refresh();
       });
       bar.append(b);
@@ -375,7 +378,7 @@ document.querySelectorAll('[data-item]').forEach(function (art) {
   });
 });
 
-exportBtn.addEventListener('click', function () {
+if (exportBtn) exportBtn.addEventListener('click', function () {
   var date = today();
   var lines = [];
   key.forEach(function (item) { var r = results[item.id]; if (!r) return; item.nodes.forEach(function (node) { lines.push(JSON.stringify(evidenceLine(node, item, r, week, date))); }); });
@@ -390,10 +393,19 @@ refresh();
 })();`;
 }
 
+function previewSection(): string {
+  return `<section class="alter-card lp-item" aria-labelledby="export-h">
+  <span class="alter-eyebrow">Evidence</span>
+  <h3 class="lp-h3" id="export-h">This is a preview</h3>
+  <div class="alter-note alter-note--info"><span class="alter-note__label">Not recorded</span>Answers on this page are not exported. The course graph does not have this week's ideas yet. After the week's Tutor session is recorded, the page is rebuilt with export turned on.</div>
+</section>`;
+}
+
 // Applied before first paint so a light-mode reader never sees a dark flash.
 const MODE_SCRIPT = `(function(){var m=null;try{m=localStorage.getItem('alter:mode')}catch(e){}if(m!=='light'&&m!=='dark'){m=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.setAttribute('data-mode',m)})();`;
 
-export function renderLesson(lesson: Lesson, styles: PageStyles): string {
+export function renderLesson(lesson: Lesson, styles: PageStyles, options: { preview?: boolean } = {}): string {
+  const preview = options.preview === true;
   const answers = Object.fromEntries(lesson.quiz.map((q) => [q.id, { answer: q.answer, why: q.why }]));
   const file = weekFile(lesson.week);
   const units = lesson.steps.length + lesson.quiz.length;
@@ -420,7 +432,7 @@ ${PAGE_CSS}</style>
 </header>
 <main class="lp-main">
 <div class="lp-intro">
-  <span class="alter-eyebrow">Week ${lesson.week} · explainer</span>
+  <span class="alter-eyebrow">Week ${lesson.week} · ${preview ? 'preview' : 'explainer'}</span>
   <h1 class="alter-title">${escapeHtml(lesson.title)}</h1>
   <p class="alter-meta">Predict each step before you read it. Answer each question before you see the answer.</p>
 </div>
@@ -428,7 +440,7 @@ ${lesson.steps.map((s, i) => renderStep(s, i, lesson.steps.length)).join('\n')}
 <h2 class="lp-h2">Check yourself</h2>
 <p class="alter-meta lp-section-meta">Write your answer, how you got there, and how sure you are. The answer appears only after you commit.</p>
 ${lesson.quiz.map((q, i) => renderItem(q, i, lesson.quiz.length)).join('\n')}
-<section class="alter-card lp-item" aria-labelledby="export-h">
+${preview ? previewSection() : `<section class="alter-card lp-item" aria-labelledby="export-h">
   <span class="alter-eyebrow">Evidence</span>
   <h3 class="lp-h3" id="export-h">Record your answers</h3>
   <p class="alter-meta">Export your graded answers, then record them in the course.</p>
@@ -440,10 +452,10 @@ ${lesson.quiz.map((q, i) => renderItem(q, i, lesson.quiz.length)).join('\n')}
     <code class="lp-command">node scripts/append-evidence.mjs courses/${course} ${file}.evidence.jsonl</code>
   </div>
   <pre class="lp-export-text" id="export-text" hidden></pre>
-</section>
+</section>`}
 </main>
 <script type="application/json" id="answers">${scriptJson(answers)}</script>
-<script>${pageScript(lesson)}</script>
+<script>${pageScript(lesson, preview)}</script>
 </body>
 </html>
 `;

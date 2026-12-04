@@ -129,6 +129,31 @@ describe('renderLesson', () => {
   });
 });
 
+describe('preview builds', () => {
+  it('accepts node ids that are not in a graph yet when no graph is given', () => {
+    const x = fixture();
+    x.steps[0].node = 'not-in-any-graph';
+    x.quiz[0].nodes = ['not-in-any-graph'];
+    expect(parseLesson(x, null).ok).toBe(true);
+    expect(errorsOf(x)).toContain('unknown node "not-in-any-graph"');
+  });
+
+  it('still rejects ids that are not slugs', () => {
+    const x = fixture();
+    x.quiz[0].nodes = ['Not A Slug'];
+    const r = parseLesson(x, null);
+    expect(r.ok).toBe(false);
+  });
+
+  it('renders no export control, and says why', () => {
+    const out = renderLesson(lesson(), styles, { preview: true });
+    expect(out).not.toContain('id="export"');
+    expect(out).not.toContain('append-evidence.mjs');
+    expect(out).toContain('This is a preview');
+    expect(out).toContain('var preview = true;');
+  });
+});
+
 describe('evidenceLine', () => {
   it('builds an external evidence line that the evidence parser accepts', () => {
     const item = lesson().quiz[2];

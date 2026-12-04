@@ -173,6 +173,28 @@ describe('fromOpencode2', () => {
     expect(text).not.toContain('Called the Read tool');
   });
 
+  it('skips harness entries that carry no text, such as compaction and idle', () => {
+    const input = exported();
+    input.messages.splice(3, 0, {
+      id: 'msg_compact',
+      type: 'compaction',
+      time: { created: 1764752402600 },
+      status: 'completed',
+      reason: 'auto',
+      summary: '## Objective\n- harness summary, not conversation',
+    });
+    input.messages.push({ id: 'msg_idle2', type: 'idle', time: { created: 1764752470000 }, outcome: 'done' });
+    const s = valueOf(fromOpencode2(input));
+    expect(s.messages.map((m) => m.id)).toEqual(['msg_u1', 'msg_a2', 'msg_u2']);
+    expect(s.messages.map((m) => m.text).join('\n')).not.toContain('harness summary');
+  });
+
+  it('still rejects a conversation entry with neither text nor content', () => {
+    const input = exported();
+    input.messages.push({ id: 'msg_broken', type: 'assistant', time: { created: 1764752480000 } });
+    expect(errorsOf(fromOpencode2(input)).join()).toContain('messages[7]');
+  });
+
   it('rejects an export with no conversation text', () => {
     const input = exported();
     input.messages = [{ id: 'msg_idle', time: { created: 0 }, text: '', type: 'idle' }];

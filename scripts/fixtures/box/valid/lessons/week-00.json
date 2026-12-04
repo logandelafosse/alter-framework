@@ -3,28 +3,50 @@
   "course": "valid",
   "week": 0,
   "title": "Which keys move when a node joins",
+  "why": "Sharding by hash moves keys when servers change. Consistent hashing is how a cache or a database cluster keeps that movement small.",
+  "objectives": [
+    "Say where a key lands on a hash ring.",
+    "Name which node owns a key, and which keys move when a node joins."
+  ],
   "steps": [
     {
       "node": "hash-ring",
       "heading": "Keys and nodes share one ring",
       "predict": "If keys and servers are hashed onto the same circle, where does a key go?",
-      "body": "Hash every key and every node onto the same circle of numbers. A key's position on the circle depends only on the key, not on how many nodes exist.",
+      "paragraphs": [
+        "Hash every key and every node onto the same circle of numbers. A key's position on the circle depends only on the key, not on how many nodes exist."
+      ],
       "figure": "<svg role=\"img\" aria-label=\"A ring with three nodes and four keys placed on it\" viewBox=\"0 0 200 200\"><circle cx=\"100\" cy=\"100\" r=\"70\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"2\"/><rect x=\"92\" y=\"22\" width=\"16\" height=\"16\" fill=\"var(--accent)\"/><rect x=\"162\" y=\"122\" width=\"16\" height=\"16\" fill=\"var(--accent)\"/><rect x=\"22\" y=\"122\" width=\"16\" height=\"16\" fill=\"var(--accent)\"/><circle cx=\"150\" cy=\"50\" r=\"5\" fill=\"var(--fg-2)\"/><circle cx=\"100\" cy=\"170\" r=\"5\" fill=\"var(--fg-2)\"/></svg>",
-      "caption": "Squares are nodes. Dots are keys. Both sit on one ring."
+      "caption": "Squares are nodes. Dots are keys. Both sit on one ring.",
+      "example": null
     },
     {
       "node": "node-owns-arc",
       "heading": "Each node owns the arc before it",
       "predict": "Walking clockwise from a key, which node should own it?",
-      "body": "Walk clockwise from a key until you reach a node. That node owns the key. So each node owns the arc between the previous node and itself.",
+      "paragraphs": [
+        "Walk clockwise from a key until you reach a node. That node owns the key. So each node owns the arc between the previous node and itself."
+      ],
       "figure": "<svg role=\"img\" aria-label=\"One arc of the ring highlighted up to the node that owns it\" viewBox=\"0 0 200 200\"><circle cx=\"100\" cy=\"100\" r=\"70\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"2\"/><path d=\"M100 30 A70 70 0 0 1 170 100\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"6\"/></svg>",
-      "caption": "The highlighted arc belongs to the node at its clockwise end."
+      "caption": "The highlighted arc belongs to the node at its clockwise end.",
+      "example": {
+        "title": "Place one key",
+        "code": "ring: A at 10, B at 50, C at 90\nkey k hashes to 35",
+        "explain": "Walk clockwise from 35. The first node is B at 50, so B owns `k`."
+      }
     }
+  ],
+  "summary": [
+    "Keys and nodes share one ring.",
+    "A key's position depends only on its hash.",
+    "A node owns the arc that ends at it."
   ],
   "quiz": [
     {
       "id": "q1",
-      "nodes": ["hash-ring"],
+      "nodes": [
+        "hash-ring"
+      ],
       "cue": "familiar",
       "prompt": "Does adding a node change where a key lands on the ring?",
       "answer": "No. The key's position depends only on its own hash.",
@@ -32,7 +54,9 @@
     },
     {
       "id": "q2",
-      "nodes": ["node-owns-arc"],
+      "nodes": [
+        "node-owns-arc"
+      ],
       "cue": "familiar",
       "prompt": "A key sits just after node A, clockwise, and node B is next. Who owns it?",
       "answer": "Node B.",
@@ -40,11 +64,23 @@
     },
     {
       "id": "q3",
-      "nodes": ["hash-ring", "node-owns-arc"],
+      "nodes": [
+        "hash-ring",
+        "node-owns-arc"
+      ],
       "cue": "new",
       "prompt": "A new node lands between A and B. Which keys change owner?",
       "answer": "Only keys on the new node's arc, which used to belong to B.",
       "why": "Every other arc keeps its clockwise end, so its keys stay put."
     }
-  ]
+  ],
+  "lab": {
+    "title": "Place keys on a ring",
+    "steps": [
+      "Draw a ring with three nodes.",
+      "Place five keys and name each owner.",
+      "Add a fourth node and mark the keys that moved."
+    ],
+    "done": "You can point at every key that moved and say why the others did not."
+  }
 }

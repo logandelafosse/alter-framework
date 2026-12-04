@@ -1,18 +1,28 @@
 import type { Cue, Graph, Result } from './types.ts';
 import { SLUG, at, checkKeys, isNonEmptyString, isOneOf } from './shape.ts';
 
-// A lesson is a visual explainer plus a quiz for one milestone week, written as
-// lessons/week-NN.json by the Lesson agent and rendered to week-NN.html by
-// scripts/build-lesson.mjs. Every step and quiz item names graph nodes, so quiz
-// results can become evidence (source.kind "external").
+// A lesson is one milestone week taught as a page: why it matters, what you will be able
+// to do, steps you read (each with a diagram and an optional worked example), the key
+// points, a quiz, and a hands-on lab. The Lesson agent writes lessons/week-NN.json and
+// scripts/build-lesson.mjs renders week-NN.html. Every step and quiz item names graph
+// nodes, so quiz results can become evidence (source.kind "external").
+//
+// Text fields may use `backticks` for inline code. Nothing else is interpreted.
+
+export type WorkedExample = {
+  title: string;
+  code: string; // SQL or a psql session, shown verbatim
+  explain: string;
+};
 
 export type LessonStep = {
   node: string;
   heading: string;
-  predict: string; // asked before the step is shown
-  body: string; // one reasoning step, 80 words or fewer
+  predict: string; // a "think first" question shown above the step; it does not hide it
+  paragraphs: string[]; // the explanation, read in order
   figure: string; // inline <svg>, colors from var(--*) only
   caption: string;
+  example: WorkedExample | null;
 };
 
 export type QuizItem = {
@@ -24,19 +34,30 @@ export type QuizItem = {
   why: string;
 };
 
+export type Lab = {
+  title: string;
+  steps: string[]; // things to do, in order
+  done: string; // the milestone's "done when", in the learner's terms
+};
+
 export type Lesson = {
   version: 1;
   course: string;
   week: number;
   title: string;
+  why: string; // why this week matters for the learner's destination
+  objectives: string[]; // "by the end you can ..."
   steps: LessonStep[];
+  summary: string[]; // the key points
   quiz: QuizItem[];
+  lab: Lab;
 };
 
-export const BODY_WORD_CAP = 80;
+export const STEP_WORD_CAP = 220;
 export const MIN_QUIZ_ITEMS = 3;
 
-const STEP_KEYS = ['node', 'heading', 'predict', 'body', 'figure', 'caption'];
+const LESSON_KEYS = ['version', 'course', 'week', 'title', 'why', 'objectives', 'steps', 'summary', 'quiz', 'lab'];
+const STEP_KEYS = ['node', 'heading', 'predict', 'paragraphs', 'figure', 'caption', 'example'];
 const QUIZ_KEYS = ['id', 'nodes', 'cue', 'prompt', 'answer', 'why'];
 
 // The figure is pasted into the page as markup, so anything that can run code,
@@ -58,6 +79,14 @@ function checkText(x: unknown, path: string, errors: string[]): void {
 }
 
 // nodeIds is null for a preview: ids must be slugs, but need not be in a graph yet.
+function checkTextList(x: unknown, path: string, min: number, max: number, errors: string[]): void {
+  if (!Array.isArray(x) || x.length < min || x.length > max) {
+    errors.push(`${path}: expected ${min} to ${max} items`);
+    return;
+  }
+  x.forEach((s, i) => checkText(s, at(path, i), errors));
+}
+
 function checkNode(x: unknown, path: string, nodeIds: ReadonlySet<string> | null, errors: string[]): void {
   if (typeof x !== 'string' || !SLUG.test(x)) errors.push(`${path}: expected a node id, got ${JSON.stringify(x)}`);
   else if (nodeIds && !nodeIds.has(x)) errors.push(`${path}: unknown node "${x}"; build the lesson after the Registrar has merged the week's session`);
@@ -77,13 +106,16 @@ function checkFigure(x: unknown, path: string, errors: string[]): void {
 // Pass graph null only for a preview build, which cannot export evidence.
 export function parseLesson(input: unknown, graph: Graph | null): Result<Lesson> {
   const errors: string[] = [];
-  if (!checkKeys(input, ['version', 'course', 'week', 'title', 'steps', 'quiz'], '', errors)) return { ok: false, errors };
+  if (!checkKeys(input, LESSON_KEYS, '', errors)) return { ok: false, errors };
   const nodeIds = graph ? new Set(graph.nodes.map((n) => n.id)) : null;
 
   if (input.version !== 1) errors.push(`version: expected 1, got ${JSON.stringify(input.version)}`);
   if (typeof input.course !== 'string' || !SLUG.test(input.course)) errors.push('course: expected the course slug');
   if (!Number.isInteger(input.week) || (input.week as number) < 0) errors.push('week: expected an integer >= 0');
   checkText(input.title, 'title', errors);
+  checkText(input.why, 'why', errors);
+  checkTextList(input.objectives, 'objectives', 2, 5, errors);
+  checkTextList(input.summary, 'summary', 3, 7, errors);
 
   const stepNodes = new Set<string>();
   if (!Array.isArray(input.steps) || input.steps.length === 0) errors.push('steps: expected a non-empty array');
@@ -93,12 +125,23 @@ export function parseLesson(input: unknown, graph: Graph | null): Result<Lesson>
       if (!checkKeys(s, STEP_KEYS, p, errors)) return;
       checkNode(s.node, at(p, 'node'), nodeIds, errors);
       if (typeof s.node === 'string') stepNodes.add(s.node);
-      for (const k of ['heading', 'predict', 'body', 'caption']) checkText(s[k], at(p, k), errors);
-      if (typeof s.body === 'string' && words(s.body) > BODY_WORD_CAP) {
-        errors.push(`${at(p, 'body')}: ${words(s.body)} words; one step is ${BODY_WORD_CAP} words or fewer`);
+      for (const k of ['heading', 'predict', 'caption']) checkText(s[k], at(p, k), errors);
+      checkTextList(s.paragraphs, at(p, 'paragraphs'), 1, 4, errors);
+      if (Array.isArray(s.paragraphs)) {
+        const n = s.paragraphs.reduce((sum: number, x: unknown) => sum + (typeof x === 'string' ? words(x) : 0), 0);
+        if (n > STEP_WORD_CAP) errors.push(`${at(p, 'paragraphs')}: ${n} words; a step is ${STEP_WORD_CAP} words or fewer. Split it into two steps`);
       }
       checkFigure(s.figure, at(p, 'figure'), errors);
+      if (s.example !== null && checkKeys(s.example, ['title', 'code', 'explain'], at(p, 'example'), errors)) {
+        for (const k of ['title', 'code', 'explain']) checkText(s.example[k], at(at(p, 'example'), k), errors);
+      }
     });
+
+  if (checkKeys(input.lab, ['title', 'steps', 'done'], 'lab', errors)) {
+    checkText(input.lab.title, 'lab.title', errors);
+    checkTextList(input.lab.steps, 'lab.steps', 2, 8, errors);
+    checkText(input.lab.done, 'lab.done', errors);
+  }
 
   const quizNodes = new Set<string>();
   const ids = new Set<string>();
@@ -164,6 +207,11 @@ export function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+// Escapes text, then turns `backticks` into inline code. Nothing else is markup.
+export function inline(s: string): string {
+  return escapeHtml(s).replace(/`([^`]+)`/g, '<code class="lp-code">$1</code>');
+}
+
 // JSON inside <script type="application/json"> must not close the tag early.
 function scriptJson(x: unknown): string {
   return JSON.stringify(x).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
@@ -189,6 +237,16 @@ const PAGE_CSS = `
 .lp-h2 { font: 600 var(--fs-h2)/var(--lh-snug) var(--font-serif); margin: var(--s-9) 0 var(--s-2); }
 .lp-h3 { font: 600 var(--fs-h3)/var(--lh-snug) var(--font-serif); margin: var(--s-2) 0 var(--s-4); }
 .lp-section-meta { margin: 0 0 var(--s-6); }
+.lp-lead { color: var(--fg-2); margin: var(--s-4) 0 var(--s-3); }
+.lp-h4 { font: 700 var(--fs-h4)/var(--lh-snug) var(--font-sans); margin: var(--s-2) 0 var(--s-3); }
+.lp-think { margin: 0 0 var(--s-5); background: transparent; }
+.lp-para + .lp-para { margin-top: var(--s-4); }
+.lp-list { margin: var(--s-3) 0 0; padding-left: var(--s-5); font: 400 var(--read-fs)/var(--lh-reading) var(--font-serif); max-width: var(--max-read); }
+.lp-list li + li { margin-top: var(--s-2); }
+.lp-steps { margin-bottom: var(--s-5); }
+.lp-code { font: 400 0.88em/1 var(--font-mono); background: var(--sunken); border: 1px solid var(--line-1); border-radius: var(--r-xs); padding: 1px var(--s-1); }
+.lp-example { margin-top: var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--line-1); }
+.lp-codeblock { margin: 0 0 var(--s-4); font: 400 var(--fs-small)/1.6 var(--font-mono); color: var(--fg-1); background: var(--sunken); border: 1px solid var(--line-1); border-radius: var(--r-md); padding: var(--s-4); white-space: pre-wrap; overflow-wrap: anywhere; }
 .lp-item { margin-bottom: var(--s-5); }
 .lp-label { display: block; font: 500 var(--fs-small)/1.55 var(--font-sans); color: var(--fg-2); margin: var(--s-4) 0 var(--s-2); }
 .lp-prompt { margin-bottom: var(--s-3); }
@@ -198,8 +256,6 @@ const PAGE_CSS = `
 .lp-key { font: 400 var(--fs-micro)/1 var(--font-mono); color: var(--fg-3); border: 1px solid var(--line-2); border-radius: var(--r-xs); padding: 3px var(--s-1); }
 .lp-reveal { margin-top: var(--s-5); animation: alter-fade-up 400ms var(--ease); }
 .lp-reveal > * + * { margin-top: var(--s-4); }
-/* Focus moves to revealed text so keyboard users land on it. It is not a control, so no ring. */
-.lp-reveal [tabindex="-1"]:focus { outline: none; }
 .lp-figure { margin: var(--s-5) 0 0; padding: var(--s-4); background: var(--sunken); border: 1px solid var(--line-1); border-radius: var(--r-md); }
 .lp-figure svg { display: block; width: 100%; max-height: 320px; height: auto; }
 .lp-figure figcaption { margin-top: var(--s-3); }
@@ -225,22 +281,24 @@ const GRADES: [outcome: string, label: string, tone: string][] = [
   ['success', 'Got it', 'good'],
 ];
 
+function renderExample(ex: WorkedExample): string {
+  return `<div class="lp-example">
+    <span class="alter-eyebrow">Worked example</span>
+    <h4 class="lp-h4">${inline(ex.title)}</h4>
+    <pre class="lp-codeblock"><code>${escapeHtml(ex.code)}</code></pre>
+    <p class="alter-reading">${inline(ex.explain)}</p>
+  </div>`;
+}
+
 function renderStep(step: LessonStep, i: number, total: number): string {
   const id = `step-${i + 1}`;
-  return `<section class="alter-card lp-item" id="${id}" data-step aria-labelledby="${id}-h">
+  return `<section class="alter-card lp-item" id="${id}" aria-labelledby="${id}-h">
   <span class="alter-eyebrow">Step ${i + 1} of ${total}</span>
-  <h3 class="lp-h3" id="${id}-h">${escapeHtml(step.heading)}</h3>
-  <label class="lp-label" for="${id}-predict">Predict first</label>
-  <p class="alter-reading lp-prompt">${escapeHtml(step.predict)}</p>
-  <textarea class="alter-input alter-input--serif" id="${id}-predict" rows="2" placeholder="What do you expect, and why?" data-predict="${id}"></textarea>
-  <div class="lp-actions">
-    <button type="button" class="alter-btn alter-btn--secondary" data-show="${id}" data-action disabled>Show the step</button>
-    <kbd class="lp-key">Ctrl ↵</kbd>
-  </div>
-  <div class="lp-reveal" id="${id}-body" hidden>
-    <p class="alter-reading">${escapeHtml(step.body)}</p>
-    <figure class="lp-figure">${step.figure}<figcaption class="alter-meta">${escapeHtml(step.caption)}</figcaption></figure>
-  </div>
+  <h3 class="lp-h3" id="${id}-h">${inline(step.heading)}</h3>
+  <div class="alter-note alter-note--info lp-think"><span class="alter-note__label">Think first</span>${inline(step.predict)}</div>
+  ${step.paragraphs.map((p) => `<p class="alter-reading lp-para">${inline(p)}</p>`).join('\n  ')}
+  <figure class="lp-figure">${step.figure}<figcaption class="alter-meta">${inline(step.caption)}</figcaption></figure>
+  ${step.example ? renderExample(step.example) : ''}
 </section>`;
 }
 
@@ -248,7 +306,7 @@ function renderItem(item: QuizItem, i: number, total: number): string {
   const id = `q-${escapeHtml(item.id)}`;
   return `<article class="alter-card lp-item" id="${id}" data-item="${escapeHtml(item.id)}" aria-labelledby="${id}-h">
   <span class="alter-eyebrow">Question ${i + 1} of ${total}</span>
-  <h3 class="lp-h3" id="${id}-h">${escapeHtml(item.prompt)}</h3>
+  <h3 class="lp-h3" id="${id}-h">${inline(item.prompt)}</h3>
   <label class="lp-label" for="${id}-answer">Your answer</label>
   <textarea class="alter-input alter-input--serif" id="${id}-answer" rows="2" placeholder="Answer in your own words first" data-field="answer"></textarea>
   <label class="lp-label" for="${id}-thinking">How you got there</label>
@@ -292,8 +350,8 @@ modeBtn.addEventListener('click', function () {
 });
 showMode();
 
-// Progress and the next action: gold marks only the first unfinished step or question.
-var units = Array.prototype.slice.call(document.querySelectorAll('[data-step], [data-item]'));
+// Progress and the next action: gold marks only the first unanswered question.
+var units = Array.prototype.slice.call(document.querySelectorAll('[data-item]'));
 var exportBtn = document.getElementById('export');
 function done(u) { return u.hasAttribute('data-done'); }
 function refresh() {
@@ -310,23 +368,9 @@ function refresh() {
 // Ctrl or Cmd + Enter inside a field runs that unit's action.
 document.addEventListener('keydown', function (ev) {
   if (ev.key !== 'Enter' || !(ev.ctrlKey || ev.metaKey)) return;
-  var unit = ev.target.closest && ev.target.closest('[data-step], [data-item]');
+  var unit = ev.target.closest && ev.target.closest('[data-item]');
   var btn = unit && unit.querySelector('[data-action]:not([hidden])');
   if (btn && !btn.disabled) { ev.preventDefault(); btn.click(); }
-});
-
-document.querySelectorAll('[data-predict]').forEach(function (box) {
-  var id = box.getAttribute('data-predict');
-  var unit = document.getElementById(id);
-  var btn = unit.querySelector('[data-show]');
-  box.addEventListener('input', function () { btn.disabled = box.value.trim() === ''; });
-  btn.addEventListener('click', function () {
-    box.disabled = true; btn.hidden = true; btn.nextElementSibling.hidden = true;
-    var body = document.getElementById(id + '-body'); body.hidden = false;
-    unit.setAttribute('data-done', '');
-    refresh();
-    var text = body.querySelector('p'); text.setAttribute('tabindex', '-1'); text.focus({ preventScroll: true });
-  });
 });
 
 function confidenceOf(art) { var v = art.querySelector('[data-field=confidence]').value.trim(); return /^\\d+$/.test(v) && Number(v) <= 100 ? Number(v) : null; }
@@ -408,7 +452,7 @@ export function renderLesson(lesson: Lesson, styles: PageStyles, options: { prev
   const preview = options.preview === true;
   const answers = Object.fromEntries(lesson.quiz.map((q) => [q.id, { answer: q.answer, why: q.why }]));
   const file = weekFile(lesson.week);
-  const units = lesson.steps.length + lesson.quiz.length;
+  const units = lesson.quiz.length;
   const course = escapeHtml(lesson.course);
   return `<!doctype html>
 <html lang="en" data-mode="dark" data-density="balanced">
@@ -426,20 +470,37 @@ ${PAGE_CSS}</style>
 <header class="lp-topbar">
   <span class="lp-wordmark">ALTER</span>
   <span class="alter-meta lp-course">${course} · week ${lesson.week}</span>
-  <span class="lp-rail" id="rail" role="progressbar" aria-label="Steps and questions done" aria-valuemin="0" aria-valuemax="${units}" aria-valuenow="0"><span id="rail-fill"></span></span>
+  <span class="lp-rail" id="rail" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="${units}" aria-valuenow="0"><span id="rail-fill"></span></span>
   <span class="alter-meta lp-progress-text" id="progress-text">0 of ${units} done</span>
   <button type="button" class="alter-btn alter-btn--ghost" id="mode">Light mode</button>
 </header>
 <main class="lp-main">
 <div class="lp-intro">
-  <span class="alter-eyebrow">Week ${lesson.week} · ${preview ? 'preview' : 'explainer'}</span>
+  <span class="alter-eyebrow">Week ${lesson.week} · lesson${preview ? ' · preview' : ''}</span>
   <h1 class="alter-title">${escapeHtml(lesson.title)}</h1>
-  <p class="alter-meta">Predict each step before you read it. Answer each question before you see the answer.</p>
+  <p class="alter-reading lp-lead">${inline(lesson.why)}</p>
+  <p class="alter-meta">${lesson.steps.length} steps · ${lesson.quiz.length} questions · a hands-on lab</p>
 </div>
+<section class="alter-card lp-item" aria-labelledby="objectives-h">
+  <span class="alter-eyebrow" id="objectives-h">By the end of this lesson you can</span>
+  <ul class="lp-list">${lesson.objectives.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>
+</section>
 ${lesson.steps.map((s, i) => renderStep(s, i, lesson.steps.length)).join('\n')}
+<section class="alter-card lp-item" aria-labelledby="summary-h">
+  <span class="alter-eyebrow">Key points</span>
+  <h3 class="lp-h3" id="summary-h">What to keep</h3>
+  <ul class="lp-list">${lesson.summary.map((s) => `<li>${inline(s)}</li>`).join('')}</ul>
+</section>
 <h2 class="lp-h2">Check yourself</h2>
 <p class="alter-meta lp-section-meta">Write your answer, how you got there, and how sure you are. The answer appears only after you commit.</p>
 ${lesson.quiz.map((q, i) => renderItem(q, i, lesson.quiz.length)).join('\n')}
+<h2 class="lp-h2">Try it</h2>
+<section class="alter-card lp-item" aria-labelledby="lab-h">
+  <span class="alter-eyebrow">Lab</span>
+  <h3 class="lp-h3" id="lab-h">${inline(lesson.lab.title)}</h3>
+  <ol class="lp-list lp-steps">${lesson.lab.steps.map((s) => `<li>${inline(s)}</li>`).join('')}</ol>
+  <div class="alter-note alter-note--info"><span class="alter-note__label">Done when</span>${inline(lesson.lab.done)}</div>
+</section>
 ${preview ? previewSection() : `<section class="alter-card lp-item" aria-labelledby="export-h">
   <span class="alter-eyebrow">Evidence</span>
   <h3 class="lp-h3" id="export-h">Record your answers</h3>

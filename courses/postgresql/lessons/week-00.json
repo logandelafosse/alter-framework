@@ -3,55 +3,123 @@
   "course": "postgresql",
   "week": 0,
   "title": "Read the SQL your ORM sent",
+  "why": "Your incident started with a query. Before you can say why a query was slow, you have to read what it asked for. This week you learn to read the SQL your ORM actually sent: which table, which columns, which rows it keeps, and which keys connect the tables. Every later week (plans, indexes, locks, vacuum) is about what Postgres does with this text.",
+  "objectives": [
+    "Find the SQL statement behind an ORM call, and read its `$1` placeholders.",
+    "Label the table, the columns and the `WHERE` condition of a `SELECT`, and say which rows it returns.",
+    "Say what a primary key and a foreign key guarantee, and read both from `\\d` in psql."
+  ],
   "steps": [
     {
       "node": "orm-emits-sql",
       "heading": "Postgres sees a statement, not your method call",
-      "predict": "Your app calls Order.where(status: 'open'). What exactly arrives at Postgres?",
-      "body": "The ORM turns your method call into one SQL statement and sends that text over the connection. Postgres never sees the method name, the model class or your app code. When a query is slow, the thing to read is that statement, which the ORM can log for you. Every later week in this course is about what Postgres does with that text.",
+      "predict": "Your app calls `Order.where(status: 'open').limit(20)`. What exactly arrives at Postgres?",
+      "paragraphs": [
+        "Your ORM is a translator. When you call a query method, it builds one SQL statement as plain text and sends it to Postgres over the database connection. Postgres never sees the method name, the model class, or anything else in your app. It only sees that text.",
+        "So when a query misbehaves, the useful thing to read is the statement, not the ORM call. Every ORM can log the SQL it sends, usually by turning on query logging in development.",
+        "Logged statements often use placeholders such as `$1` and `$2` instead of values. The ORM sends the values separately, and the log prints them next to the statement. Postgres fills each placeholder with its value when it runs the statement."
+      ],
       "figure": "<svg role=\"img\" aria-label=\"Three boxes left to right: app code with an ORM call, the SQL statement it becomes, and Postgres, which receives only the statement\" viewBox=\"0 0 560 170\"><text x=\"85\" y=\"28\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--fg-3)\">your app</text><rect x=\"10\" y=\"40\" width=\"150\" height=\"90\" rx=\"10\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"85\" y=\"80\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--fg-2)\" style=\"font-family: var(--font-mono)\">Order</text><text x=\"85\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--fg-2)\" style=\"font-family: var(--font-mono)\">.where(open)</text><line x1=\"164\" y1=\"85\" x2=\"200\" y2=\"85\" stroke=\"var(--fg-3)\" stroke-width=\"2\"/><polygon points=\"200,79 212,85 200,91\" fill=\"var(--fg-3)\"/><text x=\"310\" y=\"28\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--fg-3)\">the SQL statement</text><rect x=\"216\" y=\"40\" width=\"190\" height=\"90\" rx=\"10\" fill=\"var(--accent-muted)\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/><text x=\"230\" y=\"68\" font-size=\"13\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">SELECT *</text><text x=\"230\" y=\"90\" font-size=\"13\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">FROM orders</text><text x=\"230\" y=\"112\" font-size=\"13\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">WHERE status='open'</text><line x1=\"410\" y1=\"85\" x2=\"432\" y2=\"85\" stroke=\"var(--fg-3)\" stroke-width=\"2\"/><polygon points=\"432,79 444,85 432,91\" fill=\"var(--fg-3)\"/><text x=\"500\" y=\"28\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--fg-3)\">Postgres</text><rect x=\"448\" y=\"40\" width=\"104\" height=\"90\" rx=\"10\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"500\" y=\"80\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--fg-2)\">sees only</text><text x=\"500\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--fg-2)\">this text</text></svg>",
-      "caption": "The highlighted box is the only thing that crosses the connection."
+      "caption": "The highlighted box is the only thing that crosses the connection.",
+      "example": {
+        "title": "One ORM call, as the log shows it",
+        "code": "Order Load (1.2ms)  SELECT \"orders\".* FROM \"orders\"\n  WHERE \"orders\".\"status\" = $1 LIMIT $2\n  [[\"status\", \"open\"], [\"LIMIT\", 20]]",
+        "explain": "This is the shape of a Rails log line; other ORMs print the same parts differently. `$1` is `'open'` and `$2` is `20`. The double quotes around `\"orders\"` and `\"status\"` mark names of tables and columns. Single quotes, as in `'open'`, mark text values."
+      }
     },
     {
       "node": "table-rows-columns",
       "heading": "A table is rows that share the same columns",
-      "predict": "In a table called orders, what do you think one row stands for, and what does one column stand for?",
-      "body": "A table is a named collection of rows. Every row has the same named columns, and each column holds one kind of value. In orders, one row is one order and status is a column every order has. In a statement, the name after FROM is a table, and the names in the select list and the WHERE clause are its columns.",
+      "predict": "In a table called `orders`, what does one row stand for, and what does one column stand for?",
+      "paragraphs": [
+        "A table is a named collection of rows. Every row in a table has the same named columns, and each column holds one kind of value: a number, some text, a timestamp.",
+        "In `orders`, one row is one order. `status` is a column that every order has, holding a value like `open` or `shipped`. Your ORM model usually maps to one table, and each attribute maps to one column.",
+        "Reading a statement, the name after `FROM` is the table. The names in the select list after `SELECT`, and in the `WHERE` clause, are columns of that table. `SELECT *` means every column."
+      ],
       "figure": "<svg role=\"img\" aria-label=\"A table named orders drawn as a grid with columns id, customer_id and status and three rows; one column and one row are labelled\" viewBox=\"0 0 560 200\"><text x=\"20\" y=\"24\" font-size=\"13\" fill=\"var(--fg-3)\">table: orders</text><rect x=\"20\" y=\"36\" width=\"390\" height=\"34\" fill=\"var(--sunken)\" stroke=\"var(--line-2)\"/><text x=\"40\" y=\"58\" font-size=\"13\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">id</text><text x=\"130\" y=\"58\" font-size=\"13\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">customer_id</text><text x=\"280\" y=\"58\" font-size=\"13\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">status</text><rect x=\"260\" y=\"36\" width=\"150\" height=\"136\" fill=\"var(--accent-muted)\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/><rect x=\"20\" y=\"70\" width=\"390\" height=\"34\" fill=\"none\" stroke=\"var(--line-2)\"/><rect x=\"20\" y=\"104\" width=\"390\" height=\"34\" fill=\"none\" stroke=\"var(--fg-2)\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/><rect x=\"20\" y=\"138\" width=\"390\" height=\"34\" fill=\"none\" stroke=\"var(--line-2)\"/><text x=\"40\" y=\"92\" font-size=\"13\" fill=\"var(--fg-2)\">41</text><text x=\"130\" y=\"92\" font-size=\"13\" fill=\"var(--fg-2)\">7</text><text x=\"280\" y=\"92\" font-size=\"13\" fill=\"var(--fg-2)\">open</text><text x=\"40\" y=\"126\" font-size=\"13\" fill=\"var(--fg-2)\">42</text><text x=\"130\" y=\"126\" font-size=\"13\" fill=\"var(--fg-2)\">7</text><text x=\"280\" y=\"126\" font-size=\"13\" fill=\"var(--fg-2)\">shipped</text><text x=\"40\" y=\"160\" font-size=\"13\" fill=\"var(--fg-2)\">43</text><text x=\"130\" y=\"160\" font-size=\"13\" fill=\"var(--fg-2)\">9</text><text x=\"280\" y=\"160\" font-size=\"13\" fill=\"var(--fg-2)\">open</text><line x1=\"416\" y1=\"121\" x2=\"450\" y2=\"121\" stroke=\"var(--fg-3)\" stroke-width=\"1.5\"/><text x=\"456\" y=\"126\" font-size=\"13\" fill=\"var(--fg-2)\">one row</text><line x1=\"335\" y1=\"176\" x2=\"335\" y2=\"186\" stroke=\"var(--fg-3)\" stroke-width=\"1.5\"/><text x=\"335\" y=\"198\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--fg-2)\">one column</text></svg>",
-      "caption": "The dashed outline is one row, one order. The shaded band is one column, status."
+      "caption": "The dashed outline is one row, one order. The shaded band is one column, status.",
+      "example": {
+        "title": "Ask for three columns from one table",
+        "code": "app=# SELECT id, customer_id, status FROM orders LIMIT 3;\n id | customer_id | status\n----+-------------+---------\n 41 |           7 | open\n 42 |           7 | shipped\n 43 |           9 | open\n(3 rows)",
+        "explain": "psql prints one line per row and one column per name in the select list. `LIMIT 3` asks for at most three rows."
+      }
     },
     {
       "node": "select-from-where",
       "heading": "WHERE keeps only rows where its condition is true",
-      "predict": "SELECT id FROM orders WHERE status = 'open' runs on the table above. Which ids come back?",
-      "body": "A query has three parts you can label. The select list after SELECT names the columns you get back. FROM names the table the rows come from. WHERE is a condition Postgres checks on every row, and it keeps only the rows where that condition is true. A row where the condition is false, or unknown because a value is NULL, is dropped.",
+      "predict": "`SELECT id FROM orders WHERE status = 'open'` runs on the table above. Which ids come back?",
+      "paragraphs": [
+        "A `SELECT` has three parts you can label. The select list names the columns you get back. `FROM` names the table the rows come from. `WHERE` is a condition Postgres checks against every row.",
+        "Postgres keeps a row only when the condition is true for it. `AND` needs both sides true. `OR` needs at least one. If the condition is false, the row is dropped.",
+        "There is a third outcome. If a column is `NULL`, meaning it has no value, most comparisons with it are not true or false but unknown. `WHERE` drops unknown rows too. This is a common source of rows that seem to vanish."
+      ],
       "figure": "<svg role=\"img\" aria-label=\"The orders rows checked against status equals open: rows 41 and 43 are kept, row 42 is dropped and struck through\" viewBox=\"0 0 560 190\"><text x=\"20\" y=\"24\" font-size=\"13\" fill=\"var(--fg-3)\" style=\"font-family: var(--font-mono)\">WHERE status = 'open'</text><rect x=\"20\" y=\"40\" width=\"330\" height=\"40\" rx=\"6\" fill=\"var(--accent-muted)\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/><text x=\"40\" y=\"65\" font-size=\"14\" fill=\"var(--fg-1)\">41</text><text x=\"200\" y=\"65\" font-size=\"14\" fill=\"var(--fg-1)\">open</text><circle cx=\"380\" cy=\"60\" r=\"7\" fill=\"var(--accent)\"/><text x=\"396\" y=\"65\" font-size=\"13\" fill=\"var(--fg-1)\">kept: true</text><rect x=\"20\" y=\"90\" width=\"330\" height=\"40\" rx=\"6\" fill=\"none\" stroke=\"var(--line-2)\" stroke-dasharray=\"4 4\"/><text x=\"40\" y=\"115\" font-size=\"14\" fill=\"var(--fg-3)\">42</text><text x=\"200\" y=\"115\" font-size=\"14\" fill=\"var(--fg-3)\">shipped</text><line x1=\"30\" y1=\"110\" x2=\"340\" y2=\"110\" stroke=\"var(--fg-3)\" stroke-width=\"1.5\"/><circle cx=\"380\" cy=\"110\" r=\"6\" fill=\"none\" stroke=\"var(--fg-3)\" stroke-width=\"1.5\"/><text x=\"396\" y=\"115\" font-size=\"13\" fill=\"var(--fg-3)\">dropped: false</text><rect x=\"20\" y=\"140\" width=\"330\" height=\"40\" rx=\"6\" fill=\"var(--accent-muted)\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/><text x=\"40\" y=\"165\" font-size=\"14\" fill=\"var(--fg-1)\">43</text><text x=\"200\" y=\"165\" font-size=\"14\" fill=\"var(--fg-1)\">open</text><circle cx=\"380\" cy=\"160\" r=\"7\" fill=\"var(--accent)\"/><text x=\"396\" y=\"165\" font-size=\"13\" fill=\"var(--fg-1)\">kept: true</text></svg>",
-      "caption": "Filled dot and solid box: kept. Hollow dot and struck-through row: dropped."
+      "caption": "Filled dot and solid box: kept. Hollow dot and struck-through row: dropped.",
+      "example": {
+        "title": "Two rows kept, one dropped",
+        "code": "app=# SELECT id FROM orders WHERE status = 'open';\n id\n----\n 41\n 43\n(2 rows)",
+        "explain": "Order 42 is `shipped`, so `status = 'open'` is false for it and it is dropped. The query asked for only `id`, so only that column comes back."
+      }
     },
     {
       "node": "primary-key",
       "heading": "A primary key names exactly one row",
-      "predict": "If id is the primary key of orders, what is Postgres promising about the id column?",
-      "body": "A primary key is the column, or set of columns, that identifies one row. Postgres guarantees its values are unique and never NULL, so id 42 can only ever mean one order. A WHERE clause on the primary key, such as WHERE id = 42, asks for at most one row. ORMs usually make id the primary key without telling you.",
+      "predict": "If `id` is the primary key of `orders`, what is Postgres promising about the `id` column?",
+      "paragraphs": [
+        "A primary key is the column, or set of columns, that identifies a row. Postgres guarantees two things about it: every value is unique, and no value is `NULL`. So `id` 42 means one order and only ever one.",
+        "Most ORMs create an `id` primary key on every table without asking. A `WHERE` on the primary key, such as `WHERE id = 42`, asks for at most one row, which is the cheapest question you can ask a table.",
+        "Postgres enforces this itself. If your ORM, a script or a teammate tries to insert a second row with an existing id, Postgres refuses it and names the constraint."
+      ],
       "figure": "<svg role=\"img\" aria-label=\"The id column of orders marked as the primary key, with each value appearing once and no empty value\" viewBox=\"0 0 560 180\"><rect x=\"20\" y=\"30\" width=\"110\" height=\"140\" rx=\"6\" fill=\"var(--accent-muted)\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/><text x=\"40\" y=\"56\" font-size=\"13\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">id</text><text x=\"40\" y=\"92\" font-size=\"14\" fill=\"var(--fg-1)\">41</text><text x=\"40\" y=\"124\" font-size=\"14\" fill=\"var(--fg-1)\">42</text><text x=\"40\" y=\"156\" font-size=\"14\" fill=\"var(--fg-1)\">43</text><rect x=\"130\" y=\"30\" width=\"260\" height=\"140\" rx=\"6\" fill=\"none\" stroke=\"var(--line-2)\"/><text x=\"150\" y=\"56\" font-size=\"13\" fill=\"var(--fg-2)\" style=\"font-family: var(--font-mono)\">customer_id</text><text x=\"280\" y=\"56\" font-size=\"13\" fill=\"var(--fg-2)\" style=\"font-family: var(--font-mono)\">status</text><text x=\"150\" y=\"92\" font-size=\"14\" fill=\"var(--fg-3)\">7</text><text x=\"280\" y=\"92\" font-size=\"14\" fill=\"var(--fg-3)\">open</text><text x=\"150\" y=\"124\" font-size=\"14\" fill=\"var(--fg-3)\">7</text><text x=\"280\" y=\"124\" font-size=\"14\" fill=\"var(--fg-3)\">shipped</text><text x=\"150\" y=\"156\" font-size=\"14\" fill=\"var(--fg-3)\">9</text><text x=\"280\" y=\"156\" font-size=\"14\" fill=\"var(--fg-3)\">open</text><text x=\"410\" y=\"70\" font-size=\"13\" fill=\"var(--fg-1)\">primary key</text><text x=\"410\" y=\"96\" font-size=\"13\" fill=\"var(--fg-2)\">unique: each</text><text x=\"410\" y=\"114\" font-size=\"13\" fill=\"var(--fg-2)\">value once</text><text x=\"410\" y=\"140\" font-size=\"13\" fill=\"var(--fg-2)\">never NULL</text></svg>",
-      "caption": "The shaded id column is the primary key. Customer 7 appears twice; order 42 never can."
+      "caption": "The shaded id column is the primary key. Customer 7 appears twice; order 42 never can.",
+      "example": {
+        "title": "Postgres refuses a duplicate id",
+        "code": "app=# INSERT INTO orders (id, customer_id, status) VALUES (42, 7, 'open');\nERROR:  duplicate key value violates unique constraint \"orders_pkey\"\nDETAIL:  Key (id)=(42) already exists.",
+        "explain": "`orders_pkey` is the primary key's name. You will see it again in `\\d orders`."
+      }
     },
     {
       "node": "foreign-key",
       "heading": "A foreign key must match a row in another table",
-      "predict": "orders.customer_id references customers.id. What should happen if an order names customer 999 and no such customer exists?",
-      "body": "A foreign key says the values in one column must match a row in another table. orders.customer_id references customers.id, so every customer_id in orders has to exist as an id in customers. Postgres rejects an insert or update that would break that. The foreign key is also how you know which column to join on when the ORM reads both tables.",
+      "predict": "`orders.customer_id` references `customers.id`. What should happen if an order names customer 999 and no such customer exists?",
+      "paragraphs": [
+        "A foreign key connects two tables. It says that every value in one column must match a row in another table. `orders.customer_id` references `customers.id`, so every order has to name a customer that exists.",
+        "Postgres checks this on every insert and update, and rejects a change that would leave an order pointing at nothing. A foreign key is also the column two tables are joined on when the ORM reads them together.",
+        "Be careful with one assumption. An association in your model, such as `belongs_to :customer`, does not always mean the database has a foreign key constraint. Some ORMs and older migrations skip it. Only the database can tell you, and the next step shows how."
+      ],
       "figure": "<svg role=\"img\" aria-label=\"Arrows from orders.customer_id values 7 and 9 point to matching ids in the customers table; a value 999 has no match and is marked rejected\" viewBox=\"0 0 560 200\"><text x=\"20\" y=\"24\" font-size=\"13\" fill=\"var(--fg-3)\">orders</text><rect x=\"20\" y=\"36\" width=\"170\" height=\"150\" rx=\"6\" fill=\"none\" stroke=\"var(--line-2)\"/><text x=\"36\" y=\"60\" font-size=\"13\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">customer_id</text><text x=\"36\" y=\"96\" font-size=\"14\" fill=\"var(--fg-1)\">7</text><text x=\"36\" y=\"128\" font-size=\"14\" fill=\"var(--fg-1)\">9</text><text x=\"36\" y=\"166\" font-size=\"14\" fill=\"var(--fg-3)\">999</text><line x1=\"30\" y1=\"161\" x2=\"90\" y2=\"161\" stroke=\"var(--fg-3)\" stroke-width=\"1.5\"/><text x=\"100\" y=\"166\" font-size=\"12\" fill=\"var(--fg-3)\">rejected</text><text x=\"360\" y=\"24\" font-size=\"13\" fill=\"var(--fg-3)\">customers</text><rect x=\"360\" y=\"36\" width=\"170\" height=\"110\" rx=\"6\" fill=\"var(--accent-muted)\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/><text x=\"376\" y=\"60\" font-size=\"13\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">id</text><text x=\"376\" y=\"96\" font-size=\"14\" fill=\"var(--fg-1)\">7</text><text x=\"376\" y=\"128\" font-size=\"14\" fill=\"var(--fg-1)\">9</text><line x1=\"60\" y1=\"91\" x2=\"360\" y2=\"91\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/><polygon points=\"360,85 370,91 360,97\" fill=\"var(--accent)\"/><line x1=\"60\" y1=\"123\" x2=\"360\" y2=\"123\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/><polygon points=\"360,117 370,123 360,129\" fill=\"var(--accent)\"/><text x=\"210\" y=\"84\" font-size=\"12\" fill=\"var(--fg-2)\">references</text></svg>",
-      "caption": "Arrows: values that match a customer. The struck-through 999 has no match, so Postgres refuses it."
+      "caption": "Arrows: values that match a customer. The struck-through 999 has no match, so Postgres refuses it.",
+      "example": {
+        "title": "Postgres refuses an order for a missing customer",
+        "code": "app=# INSERT INTO orders (customer_id, status) VALUES (999, 'open');\nERROR:  insert or update on table \"orders\" violates foreign key constraint \"orders_customer_id_fkey\"\nDETAIL:  Key (customer_id)=(999) is not present in table \"customers\".",
+        "explain": "The error names the constraint and the missing key. This only happens because the constraint exists. Without it, the order would be saved."
+      }
     },
     {
       "node": "psql-describe-table",
       "heading": "\\d in psql shows the keys the statement does not",
-      "predict": "Your logged statement is SELECT * FROM orders WHERE customer_id = 7. Can you tell from that text alone which columns are keys?",
-      "body": "A SELECT does not say which columns are keys. In psql, \\d orders prints the table's columns and, under Indexes, the primary key as orders_pkey. Under Foreign-key constraints it prints each foreign key and the table it references. \\d is a psql command, not SQL. A SQL statement is sent only when you end it with a semicolon. Use a local database, never production.",
+      "predict": "Your logged statement is `SELECT * FROM orders WHERE customer_id = 7`. Can you tell from that text alone which columns are keys?",
+      "paragraphs": [
+        "A `SELECT` does not say which columns are keys. To see them, ask Postgres about the table. In psql, `\\d orders` prints the columns with their types. Under `Indexes` it lists the primary key, named `orders_pkey`. Under `Foreign-key constraints` it lists each foreign key and the table it references.",
+        "`\\d` is a psql command, not SQL, so it needs no semicolon. A SQL statement is different: psql sends it only when you end it with `;`. Until then, psql waits for more lines.",
+        "Do all of this on a local database you can throw away, such as your app's development database. Never practice on production."
+      ],
       "figure": "<svg role=\"img\" aria-label=\"A terminal showing the output of backslash d orders, trimmed to the columns and constraints, with the primary key line and the foreign key line highlighted\" viewBox=\"0 0 640 220\"><rect x=\"10\" y=\"10\" width=\"620\" height=\"200\" rx=\"10\" fill=\"var(--sunken)\" stroke=\"var(--line-2)\"/><text x=\"28\" y=\"40\" font-size=\"13\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono); white-space: pre\">app=# \\d orders</text><text x=\"28\" y=\"66\" font-size=\"12\" fill=\"var(--fg-3)\" style=\"font-family: var(--font-mono); white-space: pre\">   Column    |  Type  | Nullable</text><text x=\"28\" y=\"84\" font-size=\"12\" fill=\"var(--fg-2)\" style=\"font-family: var(--font-mono); white-space: pre\"> id          | bigint | not null</text><text x=\"28\" y=\"102\" font-size=\"12\" fill=\"var(--fg-2)\" style=\"font-family: var(--font-mono); white-space: pre\"> customer_id | bigint | not null</text><text x=\"28\" y=\"120\" font-size=\"12\" fill=\"var(--fg-2)\" style=\"font-family: var(--font-mono); white-space: pre\"> status      | text   |</text><text x=\"28\" y=\"144\" font-size=\"12\" fill=\"var(--fg-3)\" style=\"font-family: var(--font-mono); white-space: pre\">Indexes:</text><rect x=\"22\" y=\"150\" width=\"598\" height=\"20\" rx=\"4\" fill=\"var(--accent-muted)\"/><text x=\"28\" y=\"164\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono); white-space: pre\">    \"orders_pkey\" PRIMARY KEY, btree (id)</text><text x=\"28\" y=\"184\" font-size=\"12\" fill=\"var(--fg-3)\" style=\"font-family: var(--font-mono); white-space: pre\">Foreign-key constraints:</text><rect x=\"22\" y=\"188\" width=\"598\" height=\"18\" rx=\"4\" fill=\"var(--accent-muted)\"/><text x=\"28\" y=\"201\" font-size=\"11\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono); white-space: pre\">    \"orders_customer_id_fkey\" FOREIGN KEY (customer_id) REFERENCES customers(id)</text></svg>",
-      "caption": "Output trimmed to the parts you need. Shaded lines: the primary key and the foreign key. The SELECT you logged mentioned neither."
+      "caption": "Output trimmed to the parts you need. Shaded lines: the primary key and the foreign key. The SELECT you logged mentioned neither.",
+      "example": {
+        "title": "Run a logged statement, then describe its table",
+        "code": "$ psql app_development\napp=# SELECT * FROM orders WHERE status = 'open' LIMIT 20;\napp=# \\d orders",
+        "explain": "Replace each placeholder with its logged value: `$1` became `'open'` and `$2` became `20`. Then `\\d` on the table after `FROM` shows its keys."
+      }
     }
+  ],
+  "summary": [
+    "Postgres only receives the SQL statement your ORM builds. Read the statement, not the method call.",
+    "Logs show placeholders like `$1`. The values are printed beside the statement.",
+    "The name after `FROM` is a table; the names after `SELECT` and in `WHERE` are its columns.",
+    "`WHERE` keeps a row only when its condition is true. False and unknown (`NULL`) rows are dropped.",
+    "A primary key is unique and never `NULL`. A foreign key must match a row in the table it references.",
+    "A model association does not prove a foreign key exists. `\\d <table>` in psql shows what the database enforces."
   ],
   "quiz": [
     {
@@ -124,6 +192,27 @@
       "prompt": "A logged statement reads SELECT * FROM invoices WHERE account_id = 5. Without opening the app code, how do you find out whether account_id is a foreign key, and to which table?",
       "answer": "Run \\d invoices in psql on a local copy and read the Foreign-key constraints section.",
       "why": "The statement does not say which columns are keys. \\d prints each foreign key and the table it references."
+    },
+    {
+      "id": "q8",
+      "nodes": [
+        "orm-emits-sql"
+      ],
+      "cue": "new",
+      "prompt": "A log line reads `SELECT \"users\".* FROM \"users\" WHERE \"users\".\"email\" = $1 LIMIT $2  [[\"email\", \"a@b.co\"], [\"LIMIT\", 1]]`. What value did Postgres compare `email` against, and how many rows can come back?",
+      "answer": "`'a@b.co'`, and at most one row.",
+      "why": "`$1` is filled with the first logged value and `$2` with the second, so the statement ends `LIMIT 1`."
     }
-  ]
+  ],
+  "lab": {
+    "title": "Read one statement your app really sent",
+    "steps": [
+      "Use a local Postgres you can throw away, such as your app's development database. Never production.",
+      "Turn on SQL logging for your ORM in development, load one page or run one command that reads data, and copy one `SELECT` from the log.",
+      "Connect with `psql <database>`. Replace each `$1`, `$2` with its logged value, end the statement with `;`, and run it.",
+      "Run `\\d <table>` for each table named after `FROM`.",
+      "In `courses/postgresql/outputs/week-00.md`, write down: the table, the columns it returns, the `WHERE` condition in your own words, the primary key, and any foreign keys (or \"none\")."
+    ],
+    "done": "You have run one logged ORM statement in psql and labeled its tables, columns, primary or foreign keys, and `WHERE` clause in a short note. That is the week 0 milestone."
+  }
 }

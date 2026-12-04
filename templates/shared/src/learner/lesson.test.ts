@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEvidenceLine } from './evidence.ts';
 import { parseGraph } from './graph.ts';
-import { evidenceLine, parseLesson, renderLesson, type Lesson } from './lesson.ts';
+import { evidenceLine, inline, parseLesson, renderLesson, type Lesson } from './lesson.ts';
 import type { Graph } from './types.ts';
 
 const repo = (p: string) => fileURLToPath(new URL(`../../../../${p}`, import.meta.url));
@@ -50,10 +50,30 @@ describe('parseLesson', () => {
     expect(errors).toContain('duplicate id "q1"');
   });
 
-  it('rejects a body longer than one step', () => {
+  it('rejects a step longer than the word cap, counted across its paragraphs', () => {
     const x = fixture();
-    x.steps[0].body = 'word '.repeat(81);
-    expect(errorsOf(x)).toContain('81 words');
+    x.steps[0].paragraphs = ['word '.repeat(120), 'word '.repeat(101)];
+    expect(errorsOf(x)).toContain('221 words');
+  });
+
+  it('requires the lesson frame: why, objectives, summary and a lab', () => {
+    const x = fixture();
+    x.objectives = ['only one'];
+    x.summary = [];
+    x.lab.steps = ['one step'];
+    const errors = errorsOf(x);
+    expect(errors).toContain('objectives: expected 2 to 5 items');
+    expect(errors).toContain('summary: expected 3 to 7 items');
+    expect(errors).toContain('lab.steps: expected 2 to 8 items');
+    const y = fixture();
+    delete y.why;
+    expect(errorsOf(y)).toContain('why: missing');
+  });
+
+  it('checks a worked example when a step has one', () => {
+    const x = fixture();
+    x.steps[0].example = { title: 'x', code: '' , explain: 'y' };
+    expect(errorsOf(x)).toContain('steps[0].example.code: expected a non-empty string');
   });
 
   it('rejects figures that can run code, load content or skip the tokens', () => {
@@ -108,6 +128,21 @@ describe('renderLesson', () => {
     expect(html.match(/data-field="thinking"/g)).toHaveLength(3);
     expect(html.match(/data-field="confidence"/g)).toHaveLength(3);
     expect(html).toContain('node scripts/append-evidence.mjs courses/valid week-00.evidence.jsonl');
+  });
+
+  it('reads as a lesson: why, objectives, every step text visible, key points and a lab', () => {
+    const l = lesson();
+    expect(withoutAnswers).toContain('By the end of this lesson you can');
+    for (const s of l.steps) for (const para of s.paragraphs) expect(withoutAnswers).toContain(inline(para));
+    expect(withoutAnswers).not.toMatch(/id="step-\d+-body" hidden/);
+    expect(withoutAnswers).toContain('Think first');
+    expect(withoutAnswers).toContain('Worked example');
+    expect(withoutAnswers).toContain('Key points');
+    expect(withoutAnswers).toContain(l.lab.title);
+  });
+
+  it('turns backticks into inline code and escapes everything else', () => {
+    expect(inline('own `k` <b>')).toBe('own <code class="lp-code">k</code> &lt;b&gt;');
   });
 
   it('uses the shared design-system components, not page-local look-alikes', () => {

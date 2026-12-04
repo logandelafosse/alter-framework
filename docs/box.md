@@ -257,22 +257,28 @@ Validate with `node scripts/check-session.mjs courses/<topic-slug>/sessions/<ses
 
 ## lessons/ (Lesson)
 
-One visual explainer and quiz per milestone week, built after that week's Tutor session has been captured and merged, so its nodes exist in `graph.json`.
+One lesson page per milestone week: why it matters, objectives, steps with diagrams and worked examples, key points, a quiz, and a hands-on lab that is the week's milestone. Built after that week's Tutor session has been captured and merged, so its nodes exist in `graph.json`. Before that, `--preview` builds a page without export.
 
 - `lessons/week-NN.json` is the spec the Lesson agent writes. It is committed.
-- `lessons/week-NN.html` is rendered from it by `node scripts/build-lesson.mjs courses/<topic-slug> <week>`. It is a single offline file styled by the design system (`tokens.css` and the shared `components.css` inlined, no network loads, fonts fall back to Georgia and system-ui) and is gitignored. Rebuild it rather than editing it.
+- `lessons/week-NN.html` is rendered from it by `node scripts/build-lesson.mjs courses/<topic-slug> <week> [--preview]`. It is a single offline file styled by the design system (`tokens.css` and the shared `components.css` inlined, no network loads, fonts fall back to Georgia and system-ui) and is gitignored. Rebuild it rather than editing it.
 
 ```json
 {
-  "version": 1, "course": "<slug>", "week": 0, "title": "...",
-  "steps": [{ "node": "<id>", "heading": "...", "predict": "...", "body": "<= 80 words", "figure": "<svg role=\"img\" aria-label=\"...\">...</svg>", "caption": "..." }],
-  "quiz": [{ "id": "q1", "nodes": ["<id>"], "cue": "familiar", "prompt": "...", "answer": "...", "why": "..." }]
+  "version": 1, "course": "<slug>", "week": 0, "title": "...", "why": "...",
+  "objectives": ["2 to 5 items"],
+  "steps": [{ "node": "<id>", "heading": "...", "predict": "...", "paragraphs": ["1 to 4, <= 220 words in all"],
+              "figure": "<svg role=\"img\" aria-label=\"...\">...</svg>", "caption": "...",
+              "example": { "title": "...", "code": "...", "explain": "..." } }],
+  "summary": ["3 to 7 items"],
+  "quiz": [{ "id": "q1", "nodes": ["<id>"], "cue": "familiar", "prompt": "...", "answer": "...", "why": "..." }],
+  "lab": { "title": "...", "steps": ["2 to 8 items"], "done": "..." }
 }
 ```
 
+- Text fields may use `backticks` for inline code. `example` may be `null`.
 - Every `node` is a node in `graph.json`. Every step's node is tested by at least one quiz item. At least 3 items. Item ids are unique slugs.
 - A figure is one inline `<svg>` with `role="img"` and an `aria-label`, colored only with `var(--*)` tokens. Scripts, event attributes, URLs and embedding elements are rejected.
-- In the page, each step asks for a prediction before it is shown. Each quiz item asks for `answer`, `thinking` and `confidence` before the answer enters the DOM. The learner then grades it: got it, partly, missed it.
+- In the page, steps are read straight through; each opens with a "think first" question that does not hide anything. Each quiz item asks for `answer`, `thinking` and `confidence` before the answer enters the DOM. The learner then grades it: got it, partly, missed it.
 - **Export evidence** downloads `week-NN.evidence.jsonl`: one line per graded item and node, `source: { "kind": "external", "ref": "lesson:week-NN#<item-id>" }`, `hints: 0`, `combined` = the item's node count. Record it with:
 
 ```bash

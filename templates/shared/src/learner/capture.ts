@@ -66,6 +66,79 @@ export function fromOpencode(input: unknown): Result<Session> {
   return { ok: true, value: { id: id as string, source: 'opencode', started: isoFromMillis(input.info.time.created), messages } };
 }
 
+// ---- opencode 2: `opencode session export <sessionID>` ----
+// The export is still { info, messages }, but each message is flat:
+// { id, time: { created }, text, type }. type is user, assistant, system, idle, or another
+// harness event. One turn can be several entries, so consecutive user or assistant entries
+// with text are one message. The id is the first entry's id, which stays stable across exports.
+
+const CONVERSATION = new Set(['user', 'assistant']);
+
+function messageText(raw: Record<string, unknown>): string | null {
+  if (typeof raw.text === 'string') return raw.text;
+  if (!Array.isArray(raw.content)) return null;
+  const parts = raw.content
+    .filter((part: unknown) => isRecord(part) && part.type === 'text' && typeof part.text === 'string' && !part.synthetic && !part.ignored)
+    .map((part: Record<string, unknown>) => part.text as string);
+  return joinText(parts);
+}
+
+function readInfo(input: unknown, errors: string[]): { id: string; started: string } | null {
+  if (!isRecord(input) || !isRecord(input.info) || !isRecord(input.info.time) || !isMillis(input.info.time.created)) {
+    errors.push('info: expected { id, time: { created } }');
+    return null;
+  }
+  if (!checkId(input.info.id, errors)) return null;
+  return { id: input.info.id, started: isoFromMillis(input.info.time.created) };
+}
+
+export function fromOpencode2(input: unknown): Result<Session> {
+  const errors: string[] = [];
+  const info = readInfo(input, errors);
+  if (!isRecord(input) || !Array.isArray(input.messages)) errors.push('messages: expected an array');
+  if (!info || errors.length) return { ok: false, errors };
+
+  const messages: Message[] = [];
+  let current: Message | null = null;
+  const list = (input as { messages: unknown[] }).messages;
+  list.forEach((raw, i) => {
+    const p = at('messages', i);
+    if (!isRecord(raw) || !isNonEmptyString(raw.id) || !isRecord(raw.time) || !isMillis(raw.time.created) || typeof raw.type !== 'string') {
+      errors.push(`${p}: expected { id, time: { created }, type }`);
+      return;
+    }
+    const text = messageText(raw);
+    if (text === null) {
+      errors.push(`${p}: expected a text string or a content array`);
+      return;
+    }
+    // Empty text and harness events (system, idle, tool-only) sit between the parts of one turn.
+    if (!CONVERSATION.has(raw.type) || text.trim() === '') return;
+    const role = raw.type as Role;
+    if (current && current.role === role) {
+      current.text = joinText([current.text, text]);
+      return;
+    }
+    current = { id: raw.id, role, text, at: isoFromMillis(raw.time.created) };
+    messages.push(current);
+  });
+
+  if (errors.length) return { ok: false, errors };
+  if (messages.length === 0) return { ok: false, errors: ['no user or assistant text in the export'] };
+  return { ok: true, value: { id: info.id, source: 'opencode', started: info.started, messages } };
+}
+
+export function opencodeExportArgs(versionText: string, id: string): string[] {
+  const major = Number(/v?(\d+)\.\d+/.exec(versionText)?.[1] ?? '1');
+  return major >= 2 ? ['session', 'export', id] : ['export', id];
+}
+
+export function normalizeOpencodeExport(input: unknown): Result<Session> {
+  const messages = isRecord(input) && Array.isArray(input.messages) ? input.messages : [];
+  const flat = messages.some((m) => isRecord(m) && typeof m.type === 'string' && !isRecord(m.info));
+  return flat || messages.length === 0 ? fromOpencode2(input) : fromOpencode(input);
+}
+
 // ---- Claude Code: ~/.claude/projects/<project-dir>/<session-id>.jsonl ----
 
 // Claude Code writes harness output into user entries (background task

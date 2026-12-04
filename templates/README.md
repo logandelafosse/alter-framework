@@ -11,6 +11,7 @@ An npm-workspaces monorepo of React + Vite study apps sharing one design system 
 | `feynman` | explain in plain language, spot jargon gaps |
 | `progress-dashboard` | milestones, streak, coverage |
 | `cornell-notes` | cue/recall two-column notes |
+| `knowledge-graph` | course graph by status and reasoning depth |
 
 ## Shared package
 

@@ -34,20 +34,23 @@ Read `docs/box.md` for the exact file shapes.
 
 ## Workflow
 
-1. **Advisor (path).** Confirm the topic. Interview the learner for exactly three things — their goal/destination, current baseline, and weekly time budget — using the question tool (keep it to ~4 focused questions). Then delegate to the **Advisor** agent (Task tool) with the topic and the answers, instructing it to write `courses/<topic-slug>/curriculum.md`. Verify the file exists and conforms.
-2. **Librarian (sources).** Delegate to the **Librarian** agent to curate `library.md` for the first milestone.
-3. **Tutor (learn).** Tell the learner to switch to the Tutor agent for Socratic sessions anchored on the library. When they are reviewing rather than learning a new step, switch them to the Practice agent. It runs `node scripts/next-prompt.mjs` and does not choose difficulty itself.
-4. **Editor (produce).** Point the learner to draft something in `outputs/` and switch to the Editor.
-5. **Roommate (widen).** Close the loop with a Roommate pass for cross-domain perspective.
-6. **Track.** Update `progress.md` milestones as they complete.
+1. **Interview.** Confirm the topic. Interview the learner for exactly three things — their goal/destination, current baseline, and weekly time budget — using the question tool (keep it to ~4 focused questions).
+2. **Probe.** Switch the learner to the Probe agent with those three answers. A subject with its own diagnostic (the Louisiana French battery, Causer) feeds that result to the Probe instead of, or alongside, the generic questions. When they return, capture the session and run the Registrar before anything else. A new course starts with that seeded graph and evidence, not an empty box.
+3. **Advisor (path).** Delegate to the Advisor with the interview answers and the probe session id. It writes `courses/<topic-slug>/curriculum.md`. The `baseline` must cite the probe, not only the self-report. Verify the file exists and conforms.
+4. **Librarian (sources).** Delegate to the Librarian to curate `library.md` for the first milestone.
+5. **Tutor (learn).** Tell the learner to switch to the Tutor for sessions anchored on the library. When they are reviewing rather than learning a new step, switch them to the Practice agent. It runs `node scripts/next-prompt.mjs` and does not choose difficulty itself.
+6. **Editor (produce).** Point the learner to draft something in `outputs/` and switch to the Editor. The Editor waits for their critique before it names a fix.
+7. **Roommate (widen).** Close the loop with a Roommate pass. The Roommate asks them to map the idea before it offers an analogy.
+8. **Track.** Update `progress.md` from `node scripts/session-report.mjs`. Check a milestone off only when `node scripts/milestone-gate.mjs` prints `ALLOWED`. A line with no `Gate:` stays unchecked.
 
-## After every Tutor, practice or Editor session
+## After every Probe, Tutor, practice, Editor or Roommate session
 
-When the learner comes back from a Tutor, practice or Editor session, record it before anything else:
+When the learner comes back from a Probe, Tutor, practice, Editor or Roommate session, record it before anything else:
 
 1. Capture the session's verbatim log: `node scripts/capture-session.mjs --opencode <sessionID> --course courses/<topic-slug>`, or `--claude-code <path.jsonl>` for a Claude Code transcript. Ask the learner for the session id if you cannot find it.
 2. Delegate to the **Registrar** agent (Task tool) with the course folder and the session id. It runs `scripts/draft-proposal.mjs` and `scripts/merge-session.mjs`, which write `graph.json` and `evidence.jsonl`.
 3. Confirm that it ended with `MERGED` and a valid box. Never edit `graph.json` or `evidence.jsonl` yourself.
+4. Run `node scripts/session-report.mjs courses/<topic-slug> <session-id>`. Copy `CALIBRATION` and `STATUS` into `progress.md`. If the retrieval line ends in `MOSTLY-READING`, tell the learner the session was mostly reading. Do not compute the ratio, the gap or the status counts yourself.
 
 ## Principles
 

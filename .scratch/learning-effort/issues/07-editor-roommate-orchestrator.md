@@ -1,6 +1,6 @@
 # Editor, Roommate and Orchestrator changes
 
-Status: ready-for-agent
+Status: resolved
 
 ## What to build
 
@@ -12,8 +12,12 @@ The retrieval ratio, calibration and milestone gate are pure functions with unit
 
 ## Acceptance criteria
 
-- [ ] `docs/box.md` documents the new `progress.md` sections.
-- [ ] A milestone can no longer be checked off with no evidence behind it.
+- [x] `docs/box.md` documents the new `progress.md` sections.
+- [x] A milestone can no longer be checked off with no evidence behind it.
+
+## Comments
+
+- 2026-12-03: `learner/report.ts` owns retrieval ratio, calibration, status counts and the milestone gate. `scripts/session-report.mjs` and `scripts/milestone-gate.mjs` print the numbers. A milestone with no `Gate:` is blocked. `node scripts/milestone-gate.mjs` on an empty course printed `BLOCKED hash-ring need recalled have taught` and exited 1. Editor, Roommate and Orchestrator prompts follow the protocol. The Registrar records a held `[map]` as a cross-course link.
 
 ## Blocked by
 

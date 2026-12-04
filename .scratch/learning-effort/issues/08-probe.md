@@ -1,6 +1,6 @@
 # Probe before the Advisor plans
 
-Status: ready-for-agent
+Status: resolved
 
 ## What to build
 
@@ -8,8 +8,12 @@ After the interview, and before the Advisor writes the curriculum, a short probe
 
 ## Acceptance criteria
 
-- [ ] A new course starts with a seeded graph and evidence, not an empty box.
-- [ ] `baseline` in `curriculum.md` cites the probe, not only self-report.
+- [x] A new course starts with a seeded graph and evidence, not an empty box.
+- [x] `baseline` in `curriculum.md` cites the probe, not only self-report.
+
+## Comments
+
+- 2026-12-03: Probe agent added. The Orchestrator runs it after the interview and runs the Registrar before the Advisor writes. The Advisor stops if the probe has not been merged, and `baseline` must cite the probe session id. A subject diagnostic (Louisiana French battery, Causer) is fed in instead of, or alongside, the generic binary search.
 
 ## Blocked by
 

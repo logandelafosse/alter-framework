@@ -17,6 +17,10 @@ The transcript lint itself is pure and unit-tested on passing and failing transc
 - [ ] `node scripts/eval/run.mjs <agent>` prints pass or fail per check.
 - [ ] Each eval fails when run against the current (pre-change) Tutor and Editor prompts, proving it detects the old behavior.
 
+## Comments
+
+- 2026-12-03: The transcript lint is in `learner/lint.ts` and `node scripts/eval/run.mjs tutor --against old` exits 1. `editor --against old` exits 1. `editor --against new` exits 0. The live Registrar and Tutor evals that call `opencode run` are not done. They need a model call, so this issue stays open.
+
 ## Blocked by
 
 03, 04, 07

@@ -117,19 +117,37 @@ started: <YYYY-MM-DD>
 
 ## Milestones
 
-- [ ] Week 1 — <verifiable outcome>
-- [ ] Week 2 — <verifiable outcome>
+- [ ] Week 1 — <verifiable outcome>. Gate: <node-id> <status>, <node-id> <status>
+- [ ] Week 2 — <verifiable outcome>. Gate: <node-id> recalled
 
 ## Streak
 
-<!-- last active date + consecutive active days -->
+- Last active: <YYYY-MM-DD or —>
+- Consecutive active days: <n>
 
-## Coverage
+## Calibration
 
-<!-- fraction of milestones completed -->
+- Readings: <n>
+- Gap: <confidence minus outcome, or —>
+
+## Status
+
+- taught: <n>
+- recalled: <n>
+- transferred: <n>
+- automatic: <n>
 ```
 
-The orchestrator checks off milestones as the learner completes them and updates the streak and coverage on each session.
+`## Coverage` is gone. Status counts replace it. A milestone line with no `Gate:` cannot be checked off. `status` is `taught`, `recalled`, `transferred` or `automatic`.
+
+The Orchestrator does not compute these numbers. It runs:
+
+```bash
+node scripts/session-report.mjs courses/<topic-slug> [session-id]
+node scripts/milestone-gate.mjs courses/<topic-slug> "<milestone line>"
+```
+
+`session-report.mjs` prints `RETRIEVAL`, `CALIBRATION` and `STATUS`. A retrieval line ending in `MOSTLY-READING` means the session was mostly reading. `milestone-gate.mjs` prints `ALLOWED` or `BLOCKED`. Exit 0 is the only permission to change `- [ ]` to `- [x]`.
 
 ## graph.json (Registrar)
 
@@ -212,7 +230,7 @@ node scripts/capture-session.mjs --opencode <sessionID> --course courses/<topic-
 node scripts/capture-session.mjs --claude-code ~/.claude/projects/<project-dir>/<session-id>.jsonl --course courses/<topic-slug>
 ```
 
-- With `--opencode`, the script runs `opencode export <sessionID>`. With `--claude-code`, it reads the transcript file.
+- With `--opencode`, the script runs `opencode session export <sessionID>` on OpenCode 2, and `opencode export <sessionID>` on 1.x. With `--claude-code`, it reads the transcript file.
 - Only user and assistant text is kept, verbatim. Tool calls, tool results, reasoning and steps are dropped, and so are messages left with no text. From opencode, synthetic and ignored text parts are dropped. From Claude Code, meta, sidechain (subagent), compaction-summary and API-error entries are dropped, and so is user text that is harness output (`<task-notification>`, `<bash-stdout>`, `<local-command-stdout>` and the like).
 - A message's text parts are joined with a blank line.
 - Message ids come from the source: the opencode message id, the Claude Code API `message.id` for an assistant turn (one turn spans several transcript lines), and the entry `uuid` for a user turn.

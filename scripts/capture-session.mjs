@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fromClaudeCode, fromOpencode, serializeSession } from '../templates/shared/src/learner/capture.ts';
+import { fromClaudeCode, normalizeOpencodeExport, opencodeExportArgs, serializeSession } from '../templates/shared/src/learner/capture.ts';
 import { parseSession } from '../templates/shared/src/learner/session.ts';
 import { parseJson, readOrExit, reportAndExit } from './lib/cli.mjs';
 
@@ -40,14 +40,16 @@ function exportOpencode(id) {
   try {
     const out = join(dir, 'export.json');
     const fd = openSync(out, 'w');
+    const version = spawnSync('opencode', ['--version'], { encoding: 'utf8' });
+    const args = opencodeExportArgs(`${version.stdout ?? ''}${version.stderr ?? ''}`, id);
     let r;
     try {
-      r = spawnSync('opencode', ['export', id], { stdio: ['ignore', fd, 'pipe'], encoding: 'utf8' });
+      r = spawnSync('opencode', args, { stdio: ['ignore', fd, 'pipe'], encoding: 'utf8' });
     } finally {
       closeSync(fd);
     }
     if (r.status !== 0) {
-      console.error(`ERROR: opencode export ${id} failed${r.error ? `: ${r.error.message}` : ''}`);
+      console.error(`ERROR: opencode ${args.join(' ')} failed${r.error ? `: ${r.error.message}` : ''}`);
       if (r.stderr) console.error(r.stderr.trim());
       process.exit(2);
     }
@@ -60,7 +62,7 @@ function exportOpencode(id) {
 let normalized;
 if ('--opencode' in flags) {
   const json = parseJson(exportOpencode(flags['--opencode']));
-  normalized = json.ok ? fromOpencode(json.value) : json;
+  normalized = json.ok ? normalizeOpencodeExport(json.value) : json;
 } else {
   normalized = fromClaudeCode(readOrExit(flags['--claude-code']));
 }

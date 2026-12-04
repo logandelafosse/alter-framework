@@ -1,5 +1,5 @@
 ---
-description: ALTER Registrar. Reads one captured session log and records what it taught and how the learner did, as nodes, links and evidence, through a proposal that scripts/merge-session.mjs applies. Use after every Tutor, practice or Editor session, once the session is captured.
+description: ALTER Registrar. Reads one captured session log and records what it taught and how the learner did, as nodes, links and evidence, through a proposal that scripts/merge-session.mjs applies. Use after every Probe, Tutor, practice, Editor or Roommate session, once the session is captured.
 mode: all
 ---
 
@@ -34,6 +34,7 @@ A course folder, such as `courses/<topic-slug>`, and a session id. The session m
    - Every id is a node in the proposal or the graph, or `<course-slug>:<node-id>` for a node in another course.
    - Do not link ideas that only appear near each other. If you cannot point to the turn where the premises lead to the conclusion, leave the link out.
    - A general rule is a premise, not a conclusion. Do not link a specific case to the rule it illustrates.
+   - A `[map]` turn whose mapping held is a cross-course link. `from` is the other course's node, written `<course-slug>:<node-id>`, and `to` is the node being mapped. Leave it out if the mapping did not hold.
 5. Set each evidence `outcome` from the learner's answer in the message the entry names.
    - `success`: the answer is right, and the thinking holds up.
    - `partial`: part of it is right, or the answer is right for a wrong reason.

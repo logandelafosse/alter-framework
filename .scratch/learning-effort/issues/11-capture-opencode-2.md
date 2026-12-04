@@ -1,6 +1,6 @@
 # Session capture: support OpenCode 2
 
-Status: needs-triage
+Status: resolved
 
 ## What is wrong
 
@@ -17,6 +17,10 @@ Until this is fixed, the Orchestrator's capture step fails for every new opencod
 - Call `opencode session export` when the installed opencode is 2.x, keeping the 1.x path while both exist.
 - A `fromOpencode2` normalizer, test-first, on a synthetic fixture copied from the 2.x structure. Decide how entries group into turns, and keep message ids stable, since graph sources and evidence refs point at them.
 - Re-verify on a real session, as issue 02 did.
+
+## Comments
+
+- 2026-12-03: OpenCode here is 2.4.4. `opencode --version` prints `opencode v2.4.4`, so the version parser cannot anchor at the start of the string. A real export of `ses_dc1ce13a3ffeP6Z0kLb6nWRXQy` is still `{ info, messages }`, but assistant entries use a `content` array (reasoning, tool, text), not a `text` string. `fromOpencode2` keeps text parts, drops reasoning and tool parts, and groups consecutive same-role text under the first entry id. `node scripts/capture-session.mjs --opencode ses_dc1ce13a3ffeP6Z0kLb6nWRXQy` wrote 2 messages. `opencode run` no longer documents `--dir`; evals must set cwd.
 
 ## Blocked by
 

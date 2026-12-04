@@ -8,7 +8,8 @@
     "socratic-quiz",
     "feynman",
     "progress-dashboard",
-    "cornell-notes"
+    "cornell-notes",
+    "knowledge-graph"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",

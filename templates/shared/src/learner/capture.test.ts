@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { fromClaudeCode, fromOpencode, serializeSession } from './capture.ts';
+import { fromClaudeCode, fromOpencode, fromOpencode2, normalizeOpencodeExport, opencodeExportArgs, serializeSession } from './capture.ts';
 import { parseSession } from './session.ts';
 import type { Result, Session } from './types.ts';
 
@@ -119,6 +119,76 @@ describe('fromClaudeCode', () => {
 
   it('reports a transcript with no conversation', () => {
     expect(errorsOf(fromClaudeCode('{"type":"last-prompt","sessionId":"x"}\n')).join()).toContain('no user or assistant entries');
+  });
+});
+
+describe('fromOpencode2', () => {
+  const exported = () => JSON.parse(readFileSync(fixture('capture-opencode-2.json'), 'utf8'));
+
+  it('groups one turn that spans several entries and drops harness events', () => {
+    expect(valueOf(fromOpencode2(exported()))).toEqual({
+      id: 'ses_fixtureOpencode2',
+      source: 'opencode',
+      started: '2025-12-03T09:00:00.000Z',
+      messages: [
+        { id: 'msg_u1', role: 'user', text: 'Teach me consistent hashing.', at: '2025-12-03T09:00:00.100Z' },
+        {
+          id: 'msg_a2',
+          role: 'assistant',
+          text: '[predict nodes=new:key-movement]\n\nWhen a node joins a hash ring, which keys move?',
+          at: '2025-12-03T09:00:02.000Z',
+        },
+        {
+          id: 'msg_u2',
+          role: 'user',
+          text: "answer: only the keys on the new node's arc\nthinking: the arc it takes over\nconfidence: 65",
+          at: '2025-12-03T09:01:00.000Z',
+        },
+      ],
+    });
+  });
+
+  it('keeps the first entry id when a turn is split, so sources stay stable', () => {
+    const first = valueOf(fromOpencode2(exported()));
+    const again = valueOf(fromOpencode2(exported()));
+    expect(again.messages.map((m) => m.id)).toEqual(first.messages.map((m) => m.id));
+    expect(first.messages[1].id).toBe('msg_a2');
+  });
+
+  it('reads assistant text from a content array and drops reasoning and tool parts', () => {
+    const input = exported();
+    input.messages.push({
+      id: 'msg_a4',
+      time: { created: 1764752461000 },
+      type: 'assistant',
+      content: [
+        { type: 'reasoning', text: 'secret reasoning' },
+        { type: 'tool', text: 'Called the Read tool' },
+        { type: 'text', text: 'Only that arc moves.' },
+      ],
+    });
+    const text = valueOf(fromOpencode2(input)).messages.map((m) => m.text).join('\n');
+    expect(text).toContain('Only that arc moves.');
+    expect(text).not.toContain('secret reasoning');
+    expect(text).not.toContain('Called the Read tool');
+  });
+
+  it('rejects an export with no conversation text', () => {
+    const input = exported();
+    input.messages = [{ id: 'msg_idle', time: { created: 0 }, text: '', type: 'idle' }];
+    expect(errorsOf(fromOpencode2(input)).join()).toContain('no user or assistant text');
+  });
+});
+
+describe('opencode export selection', () => {
+  it('uses session export on 2.x and the old command on 1.x', () => {
+    expect(opencodeExportArgs('opencode v2.4.4', 'ses_1')).toEqual(['session', 'export', 'ses_1']);
+    expect(opencodeExportArgs('v1.18.30', 'ses_1')).toEqual(['export', 'ses_1']);
+  });
+
+  it('picks the normalizer from the message shape', () => {
+    expect(normalizeOpencodeExport(opencodeExport()).ok).toBe(true);
+    expect(normalizeOpencodeExport(JSON.parse(readFileSync(fixture('capture-opencode-2.json'), 'utf8'))).ok).toBe(true);
   });
 });
 

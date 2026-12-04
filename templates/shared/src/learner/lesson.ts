@@ -1,5 +1,5 @@
 import type { Cue, Graph, Result } from './types.ts';
-import { SLUG, at, checkKeys, isNonEmptyString, isOneOf } from './shape.ts';
+import { SLUG, at, checkKeys, isNonEmptyString, isOneOf, isRecord } from './shape.ts';
 
 // A lesson is one milestone week taught as a page: why it matters, what you will be able
 // to do, steps you read (each with a diagram and an optional worked example), the key
@@ -55,6 +55,7 @@ export type Lesson = {
 
 export const STEP_WORD_CAP = 220;
 export const MIN_QUIZ_ITEMS = 3;
+export const MIN_NEW_CUES = 2;
 
 const LESSON_KEYS = ['version', 'course', 'week', 'title', 'why', 'objectives', 'steps', 'summary', 'quiz', 'lab'];
 const STEP_KEYS = ['node', 'heading', 'predict', 'paragraphs', 'figure', 'caption', 'example'];
@@ -166,6 +167,12 @@ export function parseLesson(input: unknown, graph: Graph | null): Result<Lesson>
     });
 
   for (const n of stepNodes) if (!quizNodes.has(n)) errors.push(`quiz: no item tests step node "${n}"`);
+  if (Array.isArray(input.quiz)) {
+    const fresh = input.quiz.filter((q) => isRecord(q) && q.cue === 'new').length;
+    if (fresh < MIN_NEW_CUES) {
+      errors.push(`quiz: ${fresh} item(s) with cue "new"; at least ${MIN_NEW_CUES} put the idea to work on a case the lesson did not show`);
+    }
+  }
 
   return errors.length ? { ok: false, errors } : { ok: true, value: input as Lesson };
 }

@@ -50,6 +50,12 @@ describe('parseLesson', () => {
     expect(errors).toContain('duplicate id "q1"');
   });
 
+  it('requires at least two questions on a case the lesson did not show', () => {
+    const x = fixture();
+    x.quiz = x.quiz.map((q: { cue: string }) => ({ ...q, cue: 'familiar' }));
+    expect(errorsOf(x)).toContain('0 item(s) with cue "new"; at least 2');
+  });
+
   it('rejects a step longer than the word cap, counted across its paragraphs', () => {
     const x = fixture();
     x.steps[0].paragraphs = ['word '.repeat(120), 'word '.repeat(101)];

@@ -57,10 +57,10 @@
       "nodes": [
         "node-owns-arc"
       ],
-      "cue": "familiar",
-      "prompt": "A key sits just after node A, clockwise, and node B is next. Who owns it?",
-      "answer": "Node B.",
-      "why": "A key belongs to the first node clockwise from it."
+      "cue": "new",
+      "prompt": "A ring has nodes at 20 and 70 only. A key hashes to 85. Which node owns it?",
+      "answer": "The node at 20.",
+      "why": "Walking clockwise from 85 passes the top of the ring and reaches 20 first."
     },
     {
       "id": "q3",

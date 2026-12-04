@@ -52,12 +52,19 @@ async function shoot(target, file, where, options = {}) {
   }
 }
 
-// Runs in the page: text-on-text collisions, and text that runs past any box it starts in.
+// Runs in the page: text-on-text collisions, text that runs past any box it starts in, and
+// text whose contrast against what is behind it is under 3:1.
 function figureProblems() {
   const out = [];
   const boxOf = (el) => el.getBBox();
   const hit = (a, b) => a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1;
+  // Colors as rendered, alpha composited onto what sits behind them.
+  const rgba = (css) => { const m = css.match(/[\d.]+/g); return m ? { r: +m[0], g: +m[1], b: +m[2], a: m[3] === undefined ? 1 : +m[3] } : null; };
+  const over = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
+  const lum = (c) => { const ch = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b); };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
   document.querySelectorAll('figure svg').forEach((svg, f) => {
+    const ground = rgba(getComputedStyle(svg.closest('figure')).backgroundColor);
     const step = svg.closest('[id]')?.id ?? `figure-${f + 1}`;
     const texts = [...svg.querySelectorAll('text')].map((el) => ({ el, box: boxOf(el), label: el.textContent.trim().slice(0, 40) }));
     const rects = [...svg.querySelectorAll('rect')].map(boxOf);
@@ -70,6 +77,21 @@ function figureProblems() {
       const midY = t.y + t.height / 2;
       const holders = rects.filter((r) => startX >= r.x && startX <= r.x + r.width && midY >= r.y && midY <= r.y + r.height);
       if (holders.some((r) => t.x + t.width > r.x + r.width + 1)) out.push(`${step}: text "${texts[i].label}" runs past its box`);
+      // Contrast: the text's fill against the topmost filled box under its middle, or the figure.
+      const cx = t.x + t.width / 2;
+      const under = [...svg.querySelectorAll('rect')].filter((r) => {
+        const b = r.getBBox();
+        const fill = rgba(getComputedStyle(r).fill);
+        return fill && fill.a > 0 && cx >= b.x && cx <= b.x + b.width && midY >= b.y && midY <= b.y + b.height
+          && (r.compareDocumentPosition(texts[i].el) & Node.DOCUMENT_POSITION_FOLLOWING);
+      });
+      let back = ground;
+      for (const r of under) back = over(rgba(getComputedStyle(r).fill), back);
+      const ink = rgba(getComputedStyle(texts[i].el).fill);
+      if (ink && back) {
+        const c = ratio(over(ink, back), back);
+        if (c < 3) out.push(`${step}: text "${texts[i].label}" has contrast ${c.toFixed(1)}:1 against what is behind it; 3:1 is the floor`);
+      }
       const vb = svg.viewBox.baseVal;
       if (vb && vb.width && (t.x < vb.x - 1 || t.x + t.width > vb.x + vb.width + 1)) out.push(`${step}: text "${texts[i].label}" runs outside the figure`);
     }
@@ -110,4 +132,4 @@ if (problems.length) {
   for (const p of [...new Set(problems)]) console.log(`  - ${p}`);
   process.exit(1);
 }
-console.log('CLEAN: no console errors, no sideways scrolling, no colliding or overflowing figure text');
+console.log('CLEAN: no console errors, no sideways scrolling, no colliding, overflowing or low-contrast figure text');

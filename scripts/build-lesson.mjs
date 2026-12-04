@@ -64,3 +64,4 @@ try {
   process.exit(2);
 }
 console.log(`WROTE: ${out} (${lesson.value.steps.length} steps, ${lesson.value.quiz.length} questions${preview ? ', preview: no export' : ''})`);
+console.log(`NEXT: build-lesson step 8. Run node scripts/inspect-lesson.mjs ${out} <scratch-dir>, open every screenshot it lists, and fix until it prints CLEAN.`);

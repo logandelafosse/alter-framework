@@ -42,7 +42,7 @@ Read `docs/box.md` for the exact file shapes.
    **Lesson (see and quiz).** Once a week's Tutor session is captured and merged, delegate to the Lesson agent for that week. It writes `lessons/week-NN.json` and renders `lessons/week-NN.html`. Give the learner the HTML path. When they bring back `week-NN.evidence.jsonl`, run `node scripts/append-evidence.mjs courses/<topic-slug> <file>`. Never paste quiz results into `evidence.jsonl` by hand.
 6. **Editor (produce).** Point the learner to draft something in `outputs/` and switch to the Editor. The Editor waits for their critique before it names a fix.
 7. **Roommate (widen).** Close the loop with a Roommate pass. The Roommate asks them to map the idea before it offers an analogy.
-8. **Track.** Update `progress.md` from `node scripts/session-report.mjs`. Check a milestone off only when `node scripts/milestone-gate.mjs` prints `ALLOWED`. A line with no `Gate:` stays unchecked.
+8. **Track.** Update `progress.md` from `node scripts/session-report.mjs`. When the learner asks what they have learned, run `node scripts/learned.mjs` and give them the path to `.alter/learned/learned.html`. Check a milestone off only when `node scripts/milestone-gate.mjs` prints `ALLOWED`. A line with no `Gate:` stays unchecked.
 
 ## After every Probe, Tutor, practice, Editor or Roommate session
 

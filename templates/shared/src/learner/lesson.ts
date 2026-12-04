@@ -1,5 +1,9 @@
 import type { Cue, Graph, Result } from './types.ts';
 import { SLUG, at, checkKeys, isNonEmptyString, isOneOf, isRecord } from './shape.ts';
+import { MODE_SCRIPT, PAGE_CSP, escapeHtml, offlineTokens, scriptJson, type PageStyles } from './page.ts';
+
+// Re-exported so the lesson CLI and tests keep one import.
+export { escapeHtml, offlineTokens, type PageStyles };
 
 // A lesson is one milestone week taught as a page: why it matters, what you will be able
 // to do, steps you read (each with a diagram and an optional worked example), the key
@@ -250,29 +254,12 @@ export function evidenceLine(
 // offline, serif for what the learner reads, sans for what they act on, gold only on the
 // next action, and StateNotes for feedback.
 
-export type PageStyles = { tokens: string; components: string };
-
-export function escapeHtml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-
 // Escapes text, then turns `backticks` into inline code. Nothing else is markup.
 export function inline(s: string): string {
   return escapeHtml(s).replace(/`([^`]+)`/g, '<code class="lp-code">$1</code>');
 }
 
-// JSON inside <script type="application/json"> must not close the tag early.
-function scriptJson(x: unknown): string {
-  return JSON.stringify(x).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
-}
-
 export const weekFile = (week: number) => `week-${String(week).padStart(2, '0')}`;
-
-// The tokens file pulls fonts from the network. A lesson works offline, so that
-// import is dropped and the token fallbacks (Georgia, system-ui) are used.
-export function offlineTokens(tokensCss: string): string {
-  return tokensCss.replace(/@import\s+url\([^)]*\)\s*;?/g, '');
-}
 
 const PAGE_CSS = `
 .lp-topbar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: var(--s-4); height: var(--header-h); padding: 0 var(--s-5); background: var(--surface); border-bottom: 1px solid var(--line-1); }
@@ -494,8 +481,6 @@ function previewSection(): string {
 </section>`;
 }
 
-// Applied before first paint so a light-mode reader never sees a dark flash.
-const MODE_SCRIPT = `(function(){var m=null;try{m=localStorage.getItem('alter:mode')}catch(e){}if(m!=='light'&&m!=='dark'){m=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.setAttribute('data-mode',m)})();`;
 
 export function renderLesson(lesson: Lesson, styles: PageStyles, options: { preview?: boolean } = {}): string {
   const preview = options.preview === true;
@@ -508,7 +493,7 @@ export function renderLesson(lesson: Lesson, styles: PageStyles, options: { prev
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob:">
+<meta http-equiv="Content-Security-Policy" content="${PAGE_CSP}">
 <title>${escapeHtml(lesson.title)} · ALTER</title>
 <script>${MODE_SCRIPT}</script>
 <style>${offlineTokens(styles.tokens)}

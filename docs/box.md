@@ -291,6 +291,15 @@ node scripts/append-evidence.mjs courses/<topic-slug> week-NN.evidence.jsonl
 
 Validate with `node scripts/check-lesson.mjs courses/<topic-slug>/lessons/week-NN.json courses/<topic-slug>/graph.json`. `check-box.mjs` runs it on every lesson.
 
+## The learned map (all courses)
+
+`node scripts/learned.mjs [repo-root] [--out <dir>]` reads every `courses/*/graph.json` and, when present, the gitignored `evidence.jsonl` next to it, and writes one map of what the learner has learned:
+
+- `learned.json`: every course's nodes as `<course>:<node>`, each with its status and its own evidence, the links (cross-course ones flagged), status counts, and link endpoints no course has recorded.
+- `learned.html`: a self-contained page in the design system. A summary of how many ideas are learned, one map with a column per course (premises below their conclusions, cross-course links dashed in gold, each status shown by shape and word as well as color), the evidence behind any idea you select, and a list per course from most learned down.
+
+The output defaults to `<repo-root>/.alter/learned/`, which is gitignored: the map is built from your evidence. Courses without a `graph.json` are listed and skipped.
+
 ## Practice
 
 Practice reviews nodes that are already in the graph. It does not choose difficulty itself. Before each prompt it runs:

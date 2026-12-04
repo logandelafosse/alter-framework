@@ -25,3 +25,6 @@ courses/*/*.evidence.jsonl
 
 # Rendered lessons: rebuild from lessons/week-NN.json with scripts/build-lesson.mjs
 **/lessons/week-*.html
+
+# The learned map (scripts/learned.mjs): built from your evidence, so it stays local
+.alter/

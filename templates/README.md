@@ -29,6 +29,9 @@ An npm-workspaces monorepo of React + Vite study apps sharing one design system 
 | `session.ts` | `parseSession` |
 | `capture.ts` | `fromOpencode`, `fromClaudeCode`, `serializeSession`: raw session logs to a `Session` and its file text |
 | `status.ts` | `status`, `HINT_LADDER` |
+| `combine.ts` | `combineGraphs`, `qualify`: every course's graph and evidence as one graph with qualified ids |
+| `learned-page.ts` | `renderLearned`, `layoutMap`: the learned map page |
+| `page.ts` | escaping, script-safe JSON, offline tokens and the mode toggle shared by rendered pages |
 | `lesson.ts` | `parseLesson`, `renderLesson`, `evidenceLine`: a week's lesson spec to a self-contained HTML page |
 | `shape.ts` | the shape checks the parsers share |
 

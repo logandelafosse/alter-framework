@@ -1,0 +1,142 @@
+{
+  "info": {
+    "id": "ses_fixtureOpencode01",
+    "slug": "fixture-session",
+    "projectID": "proj_fixture",
+    "directory": "/home/learner/alter",
+    "path": "/home/learner/alter",
+    "title": "Consistent hashing",
+    "agent": "tutor",
+    "model": { "id": "model-x", "providerID": "provider-x", "variant": "default" },
+    "version": "0.0.0",
+    "summary": { "additions": 0, "deletions": 0, "files": 0 },
+    "cost": 0.01,
+    "tokens": { "input": 10, "output": 20, "reasoning": 5, "cache": { "read": 0, "write": 0 } },
+    "time": { "created": 1796288400000, "updated": 1796288700000 }
+  },
+  "messages": [
+    {
+      "info": {
+        "role": "user",
+        "time": { "created": 1796288400100 },
+        "agent": "tutor",
+        "model": { "providerID": "provider-x", "modelID": "model-x" },
+        "summary": { "diffs": [] },
+        "id": "msg_fx01",
+        "sessionID": "ses_fixtureOpencode01"
+      },
+      "parts": [
+        { "type": "text", "text": "Teach me consistent hashing.", "id": "prt_fx01a", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx01" },
+        { "type": "text", "text": "Called the Read tool with the following input: {\"filePath\":\"notes.md\"}", "synthetic": true, "id": "prt_fx01b", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx01" }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_fx01",
+        "role": "assistant",
+        "mode": "tutor",
+        "agent": "tutor",
+        "path": { "cwd": "/home/learner/alter", "root": "/home/learner/alter" },
+        "cost": 0.001,
+        "tokens": { "total": 30, "input": 10, "output": 20, "reasoning": 0, "cache": { "write": 0, "read": 0 } },
+        "modelID": "model-x",
+        "providerID": "provider-x",
+        "time": { "created": 1796288400200, "completed": 1796288401000 },
+        "finish": "tool-calls",
+        "id": "msg_fx02",
+        "sessionID": "ses_fixtureOpencode01"
+      },
+      "parts": [
+        { "snapshot": "abc", "type": "step-start", "id": "prt_fx02a", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx02" },
+        { "type": "reasoning", "text": "I should check the learner's notes first.", "time": { "start": 1796288400300, "end": 1796288400400 }, "id": "prt_fx02b", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx02" },
+        { "type": "tool", "tool": "read", "callID": "call_fx1", "state": { "status": "completed", "input": { "filePath": "notes.md" }, "output": "# Notes" }, "id": "prt_fx02c", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx02" },
+        { "reason": "tool-calls", "snapshot": "abc", "type": "step-finish", "tokens": { "input": 10, "output": 20 }, "cost": 0.001, "id": "prt_fx02d", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx02" }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_fx01",
+        "role": "assistant",
+        "mode": "tutor",
+        "agent": "tutor",
+        "path": { "cwd": "/home/learner/alter", "root": "/home/learner/alter" },
+        "cost": 0.001,
+        "tokens": { "total": 30, "input": 10, "output": 20, "reasoning": 0, "cache": { "write": 0, "read": 0 } },
+        "modelID": "model-x",
+        "providerID": "provider-x",
+        "time": { "created": 1796288401500, "completed": 1796288403000 },
+        "finish": "stop",
+        "id": "msg_fx03",
+        "sessionID": "ses_fixtureOpencode01"
+      },
+      "parts": [
+        { "snapshot": "abc", "type": "step-start", "id": "prt_fx03a", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx03" },
+        { "type": "reasoning", "text": "Ask for a prediction before explaining.", "time": { "start": 1796288401600, "end": 1796288401700 }, "id": "prt_fx03b", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx03" },
+        { "type": "text", "text": "[predict nodes=new:key-movement]\nWhen a node joins a hash ring, which keys move?", "time": { "start": 1796288401800, "end": 1796288402000 }, "id": "prt_fx03c", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx03" },
+        { "type": "text", "text": "  Give your answer, your thinking and a confidence.  ", "time": { "start": 1796288402100, "end": 1796288402200 }, "id": "prt_fx03d", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx03" },
+        { "type": "text", "text": "   ", "time": { "start": 1796288402300, "end": 1796288402300 }, "id": "prt_fx03e", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx03" },
+        { "reason": "stop", "snapshot": "abc", "type": "step-finish", "tokens": { "input": 10, "output": 20 }, "cost": 0.001, "id": "prt_fx03f", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx03" }
+      ]
+    },
+    {
+      "info": {
+        "role": "user",
+        "time": { "created": 1796288460000 },
+        "agent": "tutor",
+        "model": { "providerID": "provider-x", "modelID": "model-x" },
+        "summary": { "diffs": [] },
+        "id": "msg_fx04",
+        "sessionID": "ses_fixtureOpencode01"
+      },
+      "parts": [
+        { "type": "text", "text": "answer: only the keys on the new node's arc\nthinking: the arc it takes over\nconfidence: 65", "id": "prt_fx04a", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx04" },
+        { "type": "text", "text": "(ignored draft)", "ignored": true, "id": "prt_fx04b", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx04" }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_fx04",
+        "role": "assistant",
+        "mode": "tutor",
+        "agent": "tutor",
+        "path": { "cwd": "/home/learner/alter", "root": "/home/learner/alter" },
+        "cost": 0.001,
+        "tokens": { "total": 30, "input": 10, "output": 20, "reasoning": 0, "cache": { "write": 0, "read": 0 } },
+        "modelID": "model-x",
+        "providerID": "provider-x",
+        "time": { "created": 1796288460100, "completed": 1796288461000 },
+        "finish": "tool-calls",
+        "id": "msg_fx05",
+        "sessionID": "ses_fixtureOpencode01"
+      },
+      "parts": [
+        { "snapshot": "abc", "type": "step-start", "id": "prt_fx05a", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx05" },
+        { "type": "tool", "tool": "write", "callID": "call_fx2", "state": { "status": "completed", "input": { "filePath": "notes/s1.md" }, "output": "ok" }, "id": "prt_fx05b", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx05" },
+        { "reason": "tool-calls", "snapshot": "abc", "type": "step-finish", "tokens": { "input": 10, "output": 20 }, "cost": 0.001, "id": "prt_fx05c", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx05" },
+        { "type": "patch", "hash": "def", "files": ["notes/s1.md"], "id": "prt_fx05d", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx05" }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_fx04",
+        "role": "assistant",
+        "mode": "tutor",
+        "agent": "tutor",
+        "path": { "cwd": "/home/learner/alter", "root": "/home/learner/alter" },
+        "cost": 0.001,
+        "tokens": { "total": 30, "input": 10, "output": 20, "reasoning": 0, "cache": { "write": 0, "read": 0 } },
+        "modelID": "model-x",
+        "providerID": "provider-x",
+        "time": { "created": 1796288461500, "completed": 1796288462000 },
+        "finish": "stop",
+        "id": "msg_fx06",
+        "sessionID": "ses_fixtureOpencode01"
+      },
+      "parts": [
+        { "snapshot": "abc", "type": "step-start", "id": "prt_fx06a", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx06" },
+        { "type": "text", "text": "[explain nodes=new:key-movement]\nRight: only the keys on that arc move.", "time": { "start": 1796288461600, "end": 1796288461900 }, "id": "prt_fx06b", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx06" },
+        { "reason": "stop", "snapshot": "abc", "type": "step-finish", "tokens": { "input": 10, "output": 20 }, "cost": 0.001, "id": "prt_fx06c", "sessionID": "ses_fixtureOpencode01", "messageID": "msg_fx06" }
+      ]
+    }
+  ]
+}

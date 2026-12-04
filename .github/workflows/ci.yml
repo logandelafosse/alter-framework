@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  templates:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: templates
+    steps:
+      - uses: actions/checkout@v4
+      # 22.18+ runs the learner .ts modules from the box checkers through type stripping.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '^22.18.0'
+          cache: npm
+          cache-dependency-path: templates/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

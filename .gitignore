@@ -17,3 +17,7 @@ __pycache__/
 # OS / editor
 .DS_Store
 *.log
+
+# Learner data: raw conversations and personal performance (the repo is public)
+courses/*/sessions/
+courses/*/evidence.jsonl

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "modulo-hashing",
+      "kind": "proposition",
+      "statement": "Modulo hashing holds.",
+      "sources": [
+        {
+          "session": "ses_fixture",
+          "message": "msg_1"
+        }
+      ]
+    }
+  ],
+  "links": [],
+  "extracted": {
+    "ses_fixture": {
+      "at": "2026-12-03",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  }
+}

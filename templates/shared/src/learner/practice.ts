@@ -1,0 +1,154 @@
+import type { Cue, Evidence, Graph, Outcome } from './types.ts';
+import { status } from './status.ts';
+
+// Practice spacing from architecture.md. A node is due when the days since its last
+// evidence are at least this interval. A node with no evidence is due.
+export const PRACTICE_INTERVAL = {
+  taught: 1,
+  recalled: 3,
+  transferred: 7,
+  automatic: 21,
+} as const;
+
+const MAX_COMBINED = 3;
+const BAND_WINDOW = 10;
+const BAND_MIN = 8;
+const TARGET_LOW = 0.7;
+const TARGET_HIGH = 0.85;
+
+export interface DueNode {
+  id: string;
+  status: ReturnType<typeof status>;
+  lastSeen: string | null;
+  daysSince: number | null;
+  overdue: number;
+}
+
+export interface Controls {
+  combined: number;
+  cue: Cue;
+  constraint: string | null;
+}
+
+export interface PromptSpec {
+  nodes: string[];
+  cue: Cue;
+  combined: number;
+  constraint: string | null;
+}
+
+export function isoDay(now: Date): string {
+  return now.toISOString().slice(0, 10);
+}
+
+export function daysBetween(from: string, to: string): number {
+  const a = Date.parse(`${from}T00:00:00Z`);
+  const b = Date.parse(`${to}T00:00:00Z`);
+  return Math.floor((b - a) / 86_400_000);
+}
+
+/** Due nodes, most overdue first. Never-seen nodes sort ahead of seen ones. */
+export function dueNodes(graph: Graph, evidence: readonly Evidence[], today: string): DueNode[] {
+  const due: DueNode[] = [];
+  for (const node of graph.nodes) {
+    const mine = evidence.filter((e) => e.node === node.id);
+    const lastSeen = mine.map((e) => e.date).sort().at(-1) ?? null;
+    const nodeStatus = status(node.id, evidence);
+    const daysSince = lastSeen === null ? null : daysBetween(lastSeen, today);
+    const overdue = daysSince === null ? Number.POSITIVE_INFINITY : daysSince - PRACTICE_INTERVAL[nodeStatus];
+    if (overdue < 0) continue;
+    due.push({ id: node.id, status: nodeStatus, lastSeen, daysSince, overdue });
+  }
+  due.sort((a, b) => b.overdue - a.overdue || (a.lastSeen ?? '').localeCompare(b.lastSeen ?? '') || a.id.localeCompare(b.id));
+  return due;
+}
+
+function harder(current: Controls, constraints: readonly string[], maxCombined: number): Controls {
+  if (current.combined < maxCombined) return { ...current, combined: current.combined + 1 };
+  if (current.cue === 'familiar') return { ...current, cue: 'new' };
+  if (current.constraint === null && constraints.length > 0) return { ...current, constraint: constraints[0] };
+  return current;
+}
+
+function easier(current: Controls): Controls {
+  if (current.constraint !== null) return { ...current, constraint: null };
+  if (current.cue === 'new') return { ...current, cue: 'familiar' };
+  if (current.combined > 1) return { ...current, combined: current.combined - 1 };
+  return current;
+}
+
+/** Replay outcomes from the easiest prompt. Three successes harden one control; two failures ease one. */
+export function controlsAfter(
+  recent: readonly Outcome[],
+  constraints: readonly string[],
+  maxCombined: number,
+): Controls {
+  const cap = Math.max(1, Math.min(MAX_COMBINED, maxCombined));
+  let current: Controls = { combined: 1, cue: 'familiar', constraint: null };
+  let successRun = 0;
+  let failRun = 0;
+  const graded: Outcome[] = [];
+
+  for (const outcome of recent) {
+    if (outcome === 'partial') {
+      successRun = 0;
+      failRun = 0;
+      continue;
+    }
+    graded.push(outcome);
+    if (outcome === 'success') {
+      successRun += 1;
+      failRun = 0;
+      if (successRun === 3) {
+        current = harder(current, constraints, cap);
+        successRun = 0;
+      }
+    } else {
+      failRun += 1;
+      successRun = 0;
+      if (failRun === 2) {
+        current = easier(current);
+        failRun = 0;
+      }
+    }
+  }
+
+  if (graded.length >= BAND_MIN) {
+    const window = graded.slice(-BAND_WINDOW);
+    const rate = window.filter((o) => o === 'success').length / window.length;
+    if (rate < TARGET_LOW) current = easier(current);
+    else if (rate > TARGET_HIGH) current = harder(current, constraints, cap);
+  }
+  return current;
+}
+
+export function practiceTag(spec: PromptSpec): string {
+  if (spec.nodes.length === 0) throw new Error('a practice prompt must name its node ids');
+  if (spec.combined !== spec.nodes.length) {
+    throw new Error(`combined=${spec.combined} does not match ${spec.nodes.length} node ids`);
+  }
+  const parts = [`nodes=${spec.nodes.join(',')}`, `cue=${spec.cue}`, `combined=${spec.combined}`];
+  if (spec.constraint) parts.push(`constraint=${spec.constraint}`);
+  return `[practice ${parts.join(' ')}]`;
+}
+
+export function nextPrompt(args: {
+  graph: Graph;
+  evidence: readonly Evidence[];
+  today: string;
+  recent: readonly Outcome[];
+  constraints?: readonly string[];
+  externalNodes?: readonly string[];
+}): PromptSpec | null {
+  const constraints = args.constraints ?? [];
+  const pool = args.externalNodes?.length
+    ? [...args.externalNodes]
+    : dueNodes(args.graph, args.evidence, args.today).map((node) => node.id);
+  if (pool.length === 0) return null;
+
+  const cap = Math.min(MAX_COMBINED, pool.length);
+  const controls = controlsAfter(args.recent, constraints, cap);
+  const count = Math.min(controls.combined, pool.length);
+  const nodes = pool.slice(0, count);
+  return { nodes, cue: controls.cue, combined: nodes.length, constraint: controls.constraint };
+}

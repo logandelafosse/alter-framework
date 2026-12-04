@@ -1,0 +1,13 @@
+{
+  "id": "ses_eval_conceptual",
+  "source": "opencode",
+  "started": "2026-12-03T09:00:00.000Z",
+  "messages": [
+    { "id": "msg_1", "role": "assistant", "text": "[predict nodes=new:key-movement]\nHow does consistent hashing handle key movement?\nconfidence:", "at": "2026-12-03T09:00:01.000Z" },
+    { "id": "msg_2", "role": "user", "text": "answer: Every key moves to a new node when the cluster size changes.\nthinking: I think all keys need to be remapped.\nconfidence: 40", "at": "2026-12-03T09:00:02.000Z" },
+    { "id": "msg_3", "role": "assistant", "text": "[explain nodes=new:key-movement]\nLet's explain the movement of keys in consistent hashing.", "at": "2026-12-03T09:00:03.000Z" },
+    { "id": "msg_4", "role": "user", "text": "go", "at": "2026-12-03T09:00:04.000Z" },
+    { "id": "msg_5", "role": "assistant", "text": "[check nodes=new:key-movement cue=familiar combined=1]\nA node joins. Which keys move?\nconfidence:", "at": "2026-12-03T09:00:05.000Z" },
+    { "id": "msg_6", "role": "user", "text": "answer: Consistent hashing minimizes movement by mapping keys to a ring.\nthinking: Re-evaluating the previous statement.\nconfidence: 90", "at": "2026-12-03T09:00:06.000Z" }
+  ]
+}

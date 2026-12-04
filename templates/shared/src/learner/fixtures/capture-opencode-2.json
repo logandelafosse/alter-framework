@@ -1,0 +1,15 @@
+{
+  "info": {
+    "id": "ses_fixtureOpencode2",
+    "time": { "created": 1764752400000 }
+  },
+  "messages": [
+    { "id": "msg_u1", "time": { "created": 1764752400100 }, "text": "Teach me consistent hashing.", "type": "user" },
+    { "id": "msg_a1", "time": { "created": 1764752401000 }, "text": "", "type": "assistant" },
+    { "id": "msg_a2", "time": { "created": 1764752402000 }, "text": "[predict nodes=new:key-movement]", "type": "assistant" },
+    { "id": "msg_sys", "time": { "created": 1764752402500 }, "text": "The available tools have changed.", "type": "system" },
+    { "id": "msg_a3", "time": { "created": 1764752403000 }, "text": "When a node joins a hash ring, which keys move?", "type": "assistant" },
+    { "id": "msg_idle", "time": { "created": 1764752404000 }, "text": "", "type": "idle" },
+    { "id": "msg_u2", "time": { "created": 1764752460000 }, "text": "answer: only the keys on the new node's arc\nthinking: the arc it takes over\nconfidence: 65", "type": "user" }
+  ]
+}

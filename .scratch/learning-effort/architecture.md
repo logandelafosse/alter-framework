@@ -1,0 +1,101 @@
+# Learning effort: architecture
+
+Every issue follows this file. Change it only with the lead's agreement.
+
+## Where code lives
+
+- **Pure logic:** `templates/shared/src/learner/*.ts`. It is framework-free, uses no CSS and no DOM, and every module has a `*.test.ts` next to it (vitest, written test-first).
+  - Use only erasable TypeScript: no `enum`, no `namespace`, no parameter properties. Node 22.18+ then runs these files directly through type stripping.
+  - Imports between learner modules use explicit `.ts` extensions, for example `import { parseGraph } from './graph.ts'`.
+  - `templates/shared/tsconfig.json` gets `"allowImportingTsExtensions": true`.
+  - There is **no barrel file**. Each consumer imports the module it needs, so parallel issues never edit one shared index.
+  - `templates/shared/package.json` exports `"./learner/*": "./src/learner/*"`, so apps import `@alter/shared/learner/status.ts`.
+- **CLIs:** `scripts/*.mjs`. These are thin wrappers that read files, call the learner modules through a relative path (`../templates/shared/src/learner/<m>.ts`), print results and set the exit code. They use the existing exit convention: 0 valid, 1 invalid, 2 usage or IO error.
+  - A CLI never holds logic that a test can't reach.
+- **Agents:** `.agents/agents/*.md`. An agent never computes a number or edits `graph.json` or `evidence.jsonl` by hand. It runs a script.
+
+## Data shapes (`learner/types.ts`)
+
+```ts
+type Kind = 'proposition' | 'skill';
+type SourceRef = { session: string; message: string };
+type GraphNode = { id: string; kind: Kind; statement: string; sources: SourceRef[] };
+// A link endpoint in another course is "<course-slug>:<node-id>".
+type Link = { from: string[]; to: string; sources: SourceRef[] };
+type Graph = {
+  version: 1;
+  nodes: GraphNode[];
+  links: Link[];
+  extracted: Record<string, { at: string; sha256: string }>; // session id → when, log hash
+};
+
+type Outcome = 'success' | 'partial' | 'fail';
+type Cue = 'familiar' | 'new';
+type EvidenceSource = { kind: 'session' | 'output' | 'external'; ref: string }; // session ref: "<session-id>#<message-id>"
+type Evidence = {
+  node: string; date: string /* YYYY-MM-DD */; source: EvidenceSource;
+  outcome: Outcome; cue: Cue; combined: number /* ≥1 */; constraint: string | null;
+  confidence: number | null /* 0–100 */; hints: number /* 0–HINT_LADDER */;
+};
+
+type Status = 'taught' | 'recalled' | 'transferred' | 'automatic';
+
+type Role = 'user' | 'assistant';
+type Session = {
+  id: string; source: 'opencode' | 'claude-code'; started: string /* ISO */;
+  messages: { id: string; role: Role; text: string; at: string }[];
+};
+
+// What the Registrar writes for one session. merge.ts applies it.
+type Proposal = {
+  session: string; sha256: string; at: string;
+  nodes: { id: string; kind: Kind; statement: string; messages: string[] }[];
+  links: { from: string[]; to: string; messages: string[] }[];
+  evidence: (Omit<Evidence, 'source'> & { message: string })[];
+};
+```
+
+Every parser takes `unknown` and returns `{ ok: true, value } | { ok: false, errors: string[] }`. The boundary is the only place that checks shape. Code inside trusts the types.
+
+## Rules shared by modules
+
+- `HINT_LADDER = 4`: nudge, point to the spot, partial explanation, full answer. `hints === HINT_LADDER` means the answer was given, so that evidence counts as `fail` whatever its outcome says.
+- **Status** is the highest level whose condition holds, counting only effective successes (outcome `success` and `hints < HINT_LADDER`):
+  - `recalled`: at least one effective success
+  - `transferred`: an effective success with `cue: 'new'`
+  - `automatic`: effective successes with `constraint !== null || combined >= 2` on at least two distinct dates
+- **Practice spacing** uses a simple rule, not FSRS, until there is enough evidence for FSRS to mean anything. A node is due when the days since its last evidence are at least the interval for its status: taught 1, recalled 3, transferred 7, automatic 21. A node with no evidence is due.
+
+## Session protocol (Tutor, practice, Editor, probe)
+
+The protocol is structured so that the Registrar and the transcript lint read it deterministically.
+
+- **Each assistant turn** in a teaching, practice or probe session starts with one tag line:
+  - `[predict nodes=a,b]`
+  - `[explain nodes=a]`
+  - `[check nodes=a cue=familiar combined=1]`
+  - `[hint 2/4 nodes=a]`
+  - `[practice nodes=a,b cue=new combined=2 constraint=timed]`
+  - `[probe nodes=a]`
+  - `[locate]` (Editor)
+  - `[revise]` (Editor)
+  - `[map]` (Roommate)
+  - `nodes=` names node ids, or `new:<slug>` for an idea not yet in the graph.
+- **Each learner answer** to a predict, check, practice or probe turn contains these lines:
+  ```
+  answer: ...
+  thinking: ...
+  confidence: 0-100
+  ```
+- `learner/protocol.ts` parses both. The transcript lint (`learner/lint.ts`) and the Registrar's instructions use only this parser's view of a session.
+
+## Files in the box
+
+| File | Written by | Git |
+|---|---|---|
+| `graph.json` | `scripts/merge-session.mjs` | committed |
+| `evidence.jsonl` | `scripts/merge-session.mjs`, external tools | ignored |
+| `sessions/<id>.json` | `scripts/capture-session.mjs` | ignored |
+| `sessions/<id>.proposal.json` | Registrar | ignored |
+
+Test fixtures live in `scripts/fixtures/` (for the box checkers) and next to the tests (for the learner modules).

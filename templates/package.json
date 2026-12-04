@@ -9,7 +9,8 @@
     "feynman",
     "progress-dashboard",
     "cornell-notes",
-    "ccna-study"
+    "ccna-study",
+    "knowledge-graph"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",

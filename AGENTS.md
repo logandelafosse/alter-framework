@@ -8,10 +8,13 @@ Every learning goal lives in `courses/<topic-slug>/`. The roles read and write t
 
 - `curriculum.md` — Advisor (destination, baseline, sequence, cut list, milestones)
 - `library.md` — Librarian (curated ground-truth sources)
-- `notes/` — Tutor (Socratic session logs)
+- `notes/` — Tutor (open confusions and the next step, one file per session)
 - `outputs/` — Editor (learner drafts)
 - `insights.md` — Roommate (cross-domain connections)
 - `progress.md` — Orchestrator (milestone tracking)
+- `graph.json` — Registrar (taught ideas and the reasoning steps between them)
+- `evidence.jsonl` — Registrar (how the learner answered; gitignored)
+- `sessions/` — session capture (verbatim logs; gitignored)
 
 See `docs/box.md` for the exact file schemas.
 
@@ -27,8 +30,11 @@ All agent, command and skill definitions live in `.agents/`. Edit them there; no
 | Advisor | [`advisor.md`](.agents/agents/advisor.md) | all | Writes `curriculum.md` |
 | Librarian | [`librarian.md`](.agents/agents/librarian.md) | all | Writes `library.md` |
 | Tutor | [`tutor.md`](.agents/agents/tutor.md) | primary | Socratic sessions → `notes/` |
+| Practice | [`practice.md`](.agents/agents/practice.md) | primary | Reviews due nodes; a script chooses the next prompt |
+| Probe | [`probe.md`](.agents/agents/probe.md) | primary | Finds the edge of what the learner knows before the Advisor plans |
 | Editor | [`editor.md`](.agents/agents/editor.md) | primary | Refines drafts in `outputs/` |
 | Roommate | [`roommate.md`](.agents/agents/roommate.md) | primary | Writes `insights.md` |
+| Registrar | [`registrar.md`](.agents/agents/registrar.md) | all | Records a captured session in `graph.json` and `evidence.jsonl` through `scripts/merge-session.mjs` |
 | Learning-app builder | [`learning-app-builder.md`](.agents/agents/learning-app-builder.md) | subagent | Builds React + Vite apps from `templates/` |
 
 ### Commands — `.agents/commands/`

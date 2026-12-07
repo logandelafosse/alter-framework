@@ -19,12 +19,12 @@ milestone: Course-wide ground truth (weeks 0-12); the Librarian can add per-mile
   use: Budget: NSE 4-6 exams are $200 each; NSE 7 exams $400.
   ignore: Voucher policy details unless buying vouchers in bulk.
 
-- title: Official exam page — NSE 4 FortiOS Administrator (7.6 and 8.0)
+- title: Official exam page — NSE 4 FortiOS Administrator (8.0 and 7.6)
   kind: primary-doc
   url: https://training.fortinet.com/local/staticpage/view.php?page=fortios_administrator_exam
-  authority: Fortinet's own exam page; public, no login. Lists format, domain weights, every sub-objective, and the 7.6 retirement date (2027-02-28).
-  use: Scope checklist for weeks 1-7; read only the FortiOS 7.6 tab.
-  ignore: The 8.0 tab unless the exam date slips past 2027-02-28.
+  authority: Fortinet's own exam page; public, no login. Lists format, domain weights and every sub-objective.
+  use: Scope checklist for weeks 1-7; read the FortiOS 8.0 tab. objectives.md maps each sub-objective to a doc page.
+  ignore: The 7.6 tab (retires 2027-02-28; not this course's exam).
 
 - title: Official exam page — NSE 5 SD-WAN 7.6 Core Administrator
   kind: primary-doc
@@ -37,15 +37,36 @@ milestone: Course-wide ground truth (weeks 0-12); the Librarian can add per-mile
   kind: course
   url: https://training.fortinet.com
   authority: The vendor's official self-paced courses (free) and course pages.
-  use: Primary video/lesson source for every step; take the FortiOS 7.6 version of the administrator course (the library now defaults to 8.0); use official sample questions in weeks 7 and 12.
+  use: Primary video/lesson source for every step; take the FortiOS 8.0 Administrator course and the SD-WAN Core Administrator course (7.6); use official sample questions in weeks 7 and 12.
   ignore: Courses for other NSE 5/6 exams (FortiSwitch, FortiManager admin, FortiSASE) until after this course.
 
-- title: FortiOS 7.6 documentation (Administration Guide, SD-WAN section, CLI Reference, Release Notes)
+- title: FortiOS 8.0 documentation (Administration Guide, New Features, CLI Reference, Troubleshooting Cheat Sheet)
+  kind: primary-doc
+  url: https://docs.fortinet.com/product/fortigate/8.0
+  authority: Vendor documentation for the version the NSE 4 exam tests (FortiOS 8.0.0).
+  use: Weeks 1-7; follow the per-objective links in objectives.md. The New Features guide covers the 8.0-only exam items (GenAI app control, AI/ML DNS, TLS 1.3 VPN, PQC, underlay bandwidth SD-WAN).
+  ignore: Features not in objectives.md (agentic AI/MCP, FortiExtender, wireless).
+
+- title: FortiOS 7.6 documentation (Administration Guide SD-WAN chapters, SD-WAN Concept Guide, SD-WAN Architecture for Enterprise)
   kind: primary-doc
   url: https://docs.fortinet.com/product/fortigate/7.6
-  authority: Vendor documentation for the exact version both exams test.
-  use: Look up every command and default you drill; read the SD-WAN chapters (members, zones, performance SLA, rules, troubleshooting) during weeks 8-11 and the 7.6.0 release notes for SSL VPN status.
-  ignore: Docs for 7.0/7.2/7.4 and 8.0 — defaults and commands differ; always check the version selector.
+  authority: Vendor documentation for the version the NSE 5 SD-WAN Core exam tests.
+  use: Weeks 8-12; follow the per-objective links in objectives.md, especially the SD-WAN troubleshooting pages (workflow, command map, failure patterns, diagnose examples).
+  ignore: ADVPN, ADVPN 2.0 and multi-PoP design pages (NSE 7 material).
+
+- title: FortiManager 7.6 Administration Guide — SD-WAN templates and SD-WAN Manager
+  kind: primary-doc
+  url: https://docs.fortinet.com/document/fortimanager/7.6.1/administration-guide/526348
+  authority: Vendor documentation for the FortiManager version the NSE 5 exam tests.
+  use: Week 11: templates, metadata variables, template groups.
+  ignore: Overlay orchestrator and ADVPN templates beyond what the exam lists.
+
+- title: FortiSASE Concept Guide and Architecture Guide
+  kind: primary-doc
+  url: https://docs.fortinet.com/document/fortisase/7.4.0/concept-guide
+  authority: Fortinet's own description of SASE components and FortiSASE use cases.
+  use: Week 7 (NSE 4 objective 1.6) at concept depth.
+  ignore: FortiSASE provisioning and licensing detail (SASE-track exam).
 
 - title: Permanent trial mode for FortiGate-VM
   kind: primary-doc
@@ -84,8 +105,8 @@ milestone: Course-wide ground truth (weeks 0-12); the Librarian can add per-mile
 
 - title: Fortinet Community Technical Tips
   kind: primary-doc
-  url: https://community.fortinet.com
-  authority: Articles written by Fortinet support staff with real debug output.
+  url: https://community.fortinet.com/fortigate-3/troubleshooting-tip-fortigate-session-table-information-98621
+  authority: Articles written by Fortinet support staff with real debug output (this one explains session states such as may_dirty and dirty; objectives.md links the rest).
   use: Real `diagnose` output samples for HA, IPsec and SD-WAN troubleshooting practice.
   ignore: Unanswered forum threads; treat only staff-authored Technical Tips as ground truth.
 

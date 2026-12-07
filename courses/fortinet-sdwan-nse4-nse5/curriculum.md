@@ -9,7 +9,12 @@ Certification path (NSE program as restructured on 2026-07-15): **NSE 4** = pass
 
 Why the Secure Networking track and not SASE: the SASE-track NSE 5 exam (FortiSASE and SD-WAN Core Administrator) also tests FortiSASE, FortiClient and FortiAuthenticator, which you can't lab without a FortiSASE tenant.
 
-Exam facts to confirm in week 0 against the official exam descriptions on training.fortinet.com (third-party pages disagree): NSE 4 7.6 is about 50-55 questions in 80-90 minutes, pass/fail, FortiOS 7.6.0; domains are Deployment and system configuration 20-25%, Firewall policies and authentication 20-25%, Content inspection 25-30%, Routing 10-15%, VPNs 10-15%. NSE 5 SD-WAN 7.6 Core Administrator is about 30-35 questions in about 65 minutes, pass/fail, FortiOS 7.6 and FortiManager 7.6. Step IDs: N4-D1..D5 follow the NSE 4 domains; S1..S4 follow the SD-WAN Core areas (setup, rules and routing, troubleshooting, centralized management).
+Official exam facts (public exam pages on training.fortinet.com, read 2026-12-07):
+
+- **NSE 4 - FortiOS 7.6 Administrator**: 100 minutes, 50-55 questions, pass/fail, FortiOS 7.6.0. **Available until 2027-02-28**, then only the FortiOS 8.0 version remains, so the 2027-01-31 target has four weeks of slack and no more. Domains: Deployment and system configuration 20-25% (includes FGCP HA, diagnostics, FortiGate VMs in the cloud and FortiSASE concepts); Firewall policies and authentication 20-25% (includes FSSO); Content inspection 25-30%; Routing 10-15% (static routing and SD-WAN only); VPNs 10-15% (IPsec only).
+- **NSE 5 - SD-WAN 7.6 Core Administrator**: 60-70 minutes, 30-35 questions, pass/fail, FortiOS 7.6 and FortiManager 7.6. Domains: SD-WAN architecture and concepts 15-25%; Traffic control, rules and routing 35-45%; Centralized management, visibility and troubleshooting 35-45%. FortiManager templates and CLI troubleshooting are a large share, which is why the on-demand labs matter for weeks 8-11.
+
+Step IDs: N4-D1..D5 follow the NSE 4 domains; S1..S4 follow the NSE 5 SD-WAN Core sub-objectives (S1 architecture, members, zones and health checks; S2 rules, routing and sessions; S3 visibility and troubleshooting; S4 centralized management).
 
 Tiers: **refresh** = known concept, new FortiOS syntax · **learn** = new · **leverage** = software background gives a head start.
 
@@ -25,7 +30,7 @@ Three tiers, cheapest first. Week 0 sets up tier 1 and decides on tier 2.
 
 ## Sequence
 
-0. **Setup** (week 0). Create a FortiCloud account and enroll in the free self-paced FortiGate Administrator and SD-WAN Core Administrator courses on training.fortinet.com. Download both official exam descriptions and correct this file if the objectives differ. Build tier 1 from *Lab tooling*: FortiGate-VM 7.6 on KVM/Proxmox/GNS3 with the permanent trial (port1 = WAN1, port2 = WAN2, port3 = LAN) bridged to the CCNA lab's Linux hosts, plus a FortiManager-VM trial. Spend one hour testing the two-VDOM idea. Decide on tier 2 (on-demand labs for SD-WAN Core) before week 8. Take a 20-question baseline quiz across the five NSE 4 domains.
+0. **Setup** (week 0). Create a FortiCloud account and enroll in the free self-paced FortiGate Administrator and SD-WAN Core Administrator courses on training.fortinet.com. Save the two official exam pages (see library) and turn each sub-objective into a card. Build tier 1 from *Lab tooling*: FortiGate-VM 7.6 on KVM/Proxmox/GNS3 with the permanent trial (port1 = WAN1, port2 = WAN2, port3 = LAN) bridged to the CCNA lab's Linux hosts, plus a FortiManager-VM trial. Spend one hour testing the two-VDOM idea. Decide on tier 2 (on-demand labs for SD-WAN Core) before week 8. Take a 20-question baseline quiz across the five NSE 4 domains.
 
 1. **N4-D1a FortiGate deployment and system settings** — Configure · learn · 8 h · week 1 · NSE 4 domain 1
    - Key concepts:
@@ -55,6 +60,7 @@ Three tiers, cheapest first. Week 0 sets up tier 1 and decides on tier 2.
    - Key concepts:
      - [ ] Local users, remote servers (LDAP, RADIUS), user groups in policies
      - [ ] Active (captive portal) vs passive (FSSO) authentication; authentication timeouts
+     - [ ] FSSO DC agent mode vs collector agent mode; common FSSO login issues; monitoring users in the GUI
    - Commands: `config user ldap`; `config user group`; `diagnose test authserver ldap <server> <user> <pw>`; `diagnose firewall auth list`
    - Labs:
      - [ ] Point the box at an LDAP container from the CCNA lab; require group membership for web access
@@ -100,7 +106,6 @@ Three tiers, cheapest first. Week 0 sets up tier 1 and decides on tier 2.
      - [ ] Route lookup order: policy routes, then SD-WAN rules, then ISDB routes, then the routing table
      - [ ] Reverse path forwarding (RPF) check and asymmetric routing drops
      - [ ] SD-WAN at NSE 4 depth: members, zones, a performance SLA, a manual rule
-     - [ ] Dynamic routing (OSPF/BGP) at recognition level only unless the official description says more
    - Commands: `get router info routing-table all`; `get router info routing-table database`; `config router static`; `config router policy`; `config system sdwan`
    - Labs:
      - [ ] Two default routes over WAN1/WAN2 with equal distance and different priority; fail one; then repeat with SD-WAN
@@ -110,23 +115,25 @@ Three tiers, cheapest first. Week 0 sets up tier 1 and decides on tier 2.
    - Key concepts:
      - [ ] Route-based (interface mode) vs policy-based; IKEv1 vs IKEv2; phase 1 and phase 2 settings that must match; quick-mode selectors
      - [ ] Site-to-site vs dial-up; DPD; the static route and firewall policies the tunnel needs
-     - [ ] SSL VPN's status in 7.6 (read the release notes; don't drill it unless the exam description lists it)
+     - [ ] Redundant VPN between two FortiGates; the IPsec wizard; reading VPN logs
    - Commands: `diagnose vpn ike gateway list`; `diagnose vpn tunnel list`; `diagnose debug application ike -1`; `get vpn ipsec tunnel summary`
    - Labs:
      - [ ] Site-to-site tunnel if your lab allows it (trial VM is low-encryption only; otherwise use the official lab); mismatch one phase 2 setting and read the IKE debug
    - Mastery check: Name the cause of a failed tunnel from `ike -1` output (phase 1 proposal, PSK, phase 2 selectors).
 
-10. **N4-D1c High availability and diagnostics** — Interpret · learn · 4 h · week 6 · NSE 4 domain 1
+10. **N4-D1c High availability, diagnostics, cloud and FortiSASE concepts** — Interpret · learn · 4 h · week 6 · NSE 4 domain 1
    - Key concepts:
      - [ ] FGCP active-passive vs active-active; heartbeat and monitored interfaces; session pickup
      - [ ] Primary election order with override disabled vs enabled (monitored ports, HA uptime, priority, serial)
      - [ ] Diagnostic toolkit: debug flow, sniffer verbosity levels, session table, `diagnose sys top`, conserve mode
+     - [ ] Cluster operation and cluster firmware upgrades
+     - [ ] Describe-level: public cloud threats, FortiGate VMs in the cloud, FortiGate Cloud-Native Firewall (CNF); FortiSASE architecture and components
    - Commands: `get system ha status`; `diagnose sys ha checksum cluster`; `diagnose sniffer packet any '<filter>' 4`; `diagnose sys top`
    - Labs:
      - [ ] HA in the official lab or on hardware; otherwise read real `get system ha status` outputs and predict the primary
    - Mastery check: Given HA status output, state which unit is primary and what happens if a monitored port fails, with and without override.
 
-11. **NSE 4 review and exam** (week 7). Two timed practice runs built from your own cards and the official sample questions, remediate the weakest domain, sit the exam by 2027-01-31. Use legitimate practice material only: braindumps break Pearson VUE's candidate agreement and can void the certification.
+11. **NSE 4 review and exam** (week 7). Two timed practice runs built from your own cards and the official sample questions, remediate the weakest domain, sit the exam by 2027-01-31. The 7.6 exam retires 2027-02-28; if you slip past that, you'd have to switch to the 8.0 exam, which adds GenAI/DLP, TLS 1.3 and quantum-safe IPsec topics. Use legitimate practice material only: braindumps break Pearson VUE's candidate agreement and can void the certification.
 
 12. **S1a SD-WAN architecture, members, zones and DIA** — Configure · learn · 8 h · week 8 · SD-WAN Core setup
    - Key concepts:
@@ -154,24 +161,25 @@ Three tiers, cheapest first. Week 0 sets up tier 1 and decides on tier 2.
      - [ ] Rule match criteria: source, destination address, ISDB, application, user/group; top-down evaluation
      - [ ] Strategies: manual, best quality, lowest cost (SLA), maximize bandwidth (SLA); what each does when no member qualifies
      - [ ] Rules need a valid route on the chosen member; falling through to the implicit rule
-     - [ ] Existing sessions keep their path after a change unless dirty/re-evaluated; why that confuses tests
+     - [ ] Sessions: protocol states, common session flags, session reevaluation and its triggers; controlling routing changes in SNAT sessions
+     - [ ] Priority advantage for higher-priority members, SLA target maps, the minimum-SLA-meet-members parameter; local-out traffic and member probe routes
    - Commands: `config service`; `diagnose sys sdwan service` (newer builds split it into service4/service6 — check on your VM); `diagnose sys session list`; `diagnose debug flow`
    - Labs:
      - [ ] One rule per strategy for different traffic; degrade links and record which member each flow takes and why
    - Mastery check: For any flow, name the rule matched, the member chosen and the reason, from `service` output and debug flow, before testing.
 
-15. **S4 Overlays and centralized management** — Describe/Configure · learn · 4 h · week 11 · SD-WAN Core centralized management
+15. **S4 Centralized management with FortiManager** — Explain/Configure · learn · 4 h · week 11 · SD-WAN Core centralized management
    - Key concepts:
-     - [ ] IPsec overlays as SD-WAN members; hub-and-spoke with BGP over the overlay; ADVPN shortcuts at concept level
-     - [ ] FortiManager: device onboarding, SD-WAN templates, and the overlay orchestrator; install preview
+     - [ ] FortiManager basics and SD-WAN features: device onboarding, SD-WAN templates, SD-WAN settings, metadata variables, templates and template groups; install preview
+     - [ ] Overlay links as SD-WAN members at concept level (the exam names underlay and overlay members; ADVPN design is NSE 7 material)
    - Labs:
-     - [ ] Hub plus two spokes and a FortiManager in the official labs or on hardware; if neither, work through the SD-WAN guide's hub-and-spoke example config line by line
-   - Mastery check: Draw a hub-and-spoke SD-WAN and say which objects FortiManager templates create on each device.
+     - [ ] Onboard two FortiGates to FortiManager (official labs, or the FortiManager-VM trial with your VM) and push one SD-WAN template that uses metadata variables to both
+   - Mastery check: Explain which settings a template and its metadata variables produce on each device, and predict the install preview before running it.
 
 16. **S3 SD-WAN troubleshooting and operations** — Troubleshoot · learn · 5 h · week 11 · SD-WAN Core troubleshooting
    - Key concepts:
      - [ ] Method: member state → SLA state → rule match → route → policy → session
-     - [ ] SD-WAN monitor pages and event logs for SLA changes
+     - [ ] SD-WAN widgets, traffic logs and events for SLA and member changes
    - Labs:
      - [ ] 8 fault tickets: wrong zone in policy, missing route, health-check server unreachable, rule order, wrong strategy, stale sessions, member down, SLA too strict
    - Mastery check: Resolve an unknown SD-WAN fault in under 10 minutes using CLI evidence only.
@@ -181,17 +189,19 @@ Three tiers, cheapest first. Week 0 sets up tier 1 and decides on tier 2.
 ## Cut list
 
 - FortiSASE, FortiClient EMS and FortiAuthenticator — SASE-track material; not on the Secure Networking NSE 5 exam.
-- NSE 6 SD-WAN Enterprise Administrator / NSE 7 architect depth (multi-region ADVPN 2.0 design, BGP route reflection tuning, dynamic BGP) — next course, toward NSE 7.
+- SD-WAN Enterprise Administrator / NSE 7 architect depth (ADVPN and ADVPN 2.0, hub-and-spoke BGP design, overlay orchestrator) — not in the SD-WAN Core objectives; next course, toward NSE 7.
+- Dynamic routing (OSPF/BGP) on FortiGate — the NSE 4 7.6 routing domain is static routing and SD-WAN only.
+- FortiOS 8.0-only topics (GenAI/DLP, TLS 1.3 negotiation, quantum-safe IPsec) — only if you have to take the 8.0 exam.
 - FCSS - SD-WAN 7.4 Architect and older "NSE 7 SD-WAN 7.2" prep — retired names and blueprints from the 2025 program.
 - FortiOS 7.0/7.2-era NSE 4 videos and books — wrong defaults and missing 7.6 SD-WAN changes.
-- SSL VPN deep configuration — check its status in the 7.6 release notes; study only what the exam description lists.
+- SSL VPN — the NSE 4 7.6 VPN domain is IPsec only.
 - Deep FortiGuard subscription behavior you can't reproduce on a trial VM — learn it from docs and log samples.
 - FortiOS REST API and Ansible automation — useful later for NetDevOps, not tested here.
 - Braindump "actual questions" sites — they break the exam agreement and teach answers, not the product.
 
 ## Milestones
 
-- Week 0 (2026-12-07) — Accounts, courses, exam descriptions, trial FortiGate-VM lab, lab plan for HA/overlays. Done when: FortiCloud and Training Institute accounts exist; both official exam descriptions are saved and this curriculum is corrected against them; FortiGate-VM 7.6 boots with the trial license and pings the CCNA lab hosts; HA/overlay lab source decided; baseline quiz logged.
+- Week 0 (2026-12-07) — Accounts, courses, exam descriptions, trial FortiGate-VM lab, lab plan for HA/overlays. Done when: FortiCloud and Training Institute accounts exist; both official exam pages are saved to library notes; FortiGate-VM 7.6 boots with the trial license and pings the CCNA lab hosts; HA/overlay lab source decided; baseline quiz logged.
 - Week 1 (2026-12-14) — FortiGate deployment and system settings. Done when: N4-D1a: From a factory-reset VM, reach a working LAN with DHCP and safe admin access in under 20 minutes using CLI only.
 - Week 2 (2026-12-21) — Light week (holidays): firewall policies and NAT. Done when: N4-D2a: From a debug flow trace, name the policy ID matched (or the deny) and the NAT applied.
 - Week 3 (2026-12-28) — Light week (holidays): authentication, logging and monitoring. Done when: N4-D2b: explain a user-policy match from the auth list and debug flow. N4-D1b: given a log line, name its type, policy and why it was logged.
@@ -202,5 +212,5 @@ Three tiers, cheapest first. Week 0 sets up tier 1 and decides on tier 2.
 - Week 8 (2027-02-01) — SD-WAN architecture, members, zones, DIA. Done when: S1a: DIA SD-WAN built from blank config in under 15 minutes, each object explained.
 - Week 9 (2027-02-08) — Performance SLAs. Done when: S1b: from health-check output, name the members meeting each SLA and where new sessions go.
 - Week 10 (2027-02-15) — SD-WAN rules and routing. Done when: S2: predict rule, member and reason for any flow before testing, then confirm from CLI.
-- Week 11 (2027-02-22) — Overlays, FortiManager, troubleshooting; book NSE 5. Done when: S4: hub-and-spoke diagram with FortiManager template objects explained. S3: unknown SD-WAN fault resolved in under 10 minutes from CLI evidence. NSE 5 exam booked for week 12.
+- Week 11 (2027-02-22) — FortiManager templates, troubleshooting; book NSE 5. Done when: S4: template and metadata-variable output predicted before install. S3: unknown SD-WAN fault resolved in under 10 minutes from CLI evidence. NSE 5 exam booked for week 12.
 - Week 12 (2027-03-01) — NSE 5 review and exam. Done when: NSE 5 - SD-WAN 7.6 Core Administrator passed by 2027-03-07; NSE 5 in Secure Networking shows on Credly.

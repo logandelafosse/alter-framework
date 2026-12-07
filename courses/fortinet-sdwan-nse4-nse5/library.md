@@ -19,11 +19,25 @@ milestone: Course-wide ground truth (weeks 0-12); the Librarian can add per-mile
   use: Budget: NSE 4-6 exams are $200 each; NSE 7 exams $400.
   ignore: Voucher policy details unless buying vouchers in bulk.
 
+- title: Official exam page — NSE 4 FortiOS Administrator (7.6 and 8.0)
+  kind: primary-doc
+  url: https://training.fortinet.com/local/staticpage/view.php?page=fortios_administrator_exam
+  authority: Fortinet's own exam page; public, no login. Lists format, domain weights, every sub-objective, and the 7.6 retirement date (2027-02-28).
+  use: Scope checklist for weeks 1-7; read only the FortiOS 7.6 tab.
+  ignore: The 8.0 tab unless the exam date slips past 2027-02-28.
+
+- title: Official exam page — NSE 5 SD-WAN 7.6 Core Administrator
+  kind: primary-doc
+  url: https://training.fortinet.com/local/staticpage/view.php?page=sd-wan_core_administrator_exam
+  authority: Fortinet's own exam page; public, no login. Lists format, domain weights and every sub-objective.
+  use: Scope checklist for weeks 8-12.
+  ignore: The FortiSASE and SD-WAN Core exam page, which is the SASE-track exam.
+
 - title: Fortinet Training Institute — FortiGate Administrator and SD-WAN Core Administrator (self-paced) and official exam descriptions
   kind: course
   url: https://training.fortinet.com
-  authority: The vendor's official courses and exam descriptions; the exam descriptions are the only authoritative objective lists.
-  use: Primary video/lesson source for every step; download both exam descriptions in week 0 and check each step against them; use official sample questions in weeks 7 and 12.
+  authority: The vendor's official self-paced courses (free) and course pages.
+  use: Primary video/lesson source for every step; take the FortiOS 7.6 version of the administrator course (the library now defaults to 8.0); use official sample questions in weeks 7 and 12.
   ignore: Courses for other NSE 5/6 exams (FortiSwitch, FortiManager admin, FortiSASE) until after this course.
 
 - title: FortiOS 7.6 documentation (Administration Guide, SD-WAN section, CLI Reference, Release Notes)

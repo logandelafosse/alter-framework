@@ -1,0 +1,2 @@
+{"ref":"ses_fixture","mode":"tutor","date":"2026-12-03","start":"2026-12-03T15:00:00.000Z","activeMinutes":22.5,"wallMinutes":31,"nodes":["hash-ring"],"note":null}
+{"ref":"ses_other","mode":"tutor","date":"2026-12-03","start":"2026-12-03T17:00:00.000Z","activeMinutes":45,"wallMinutes":31,"nodes":[],"note":null}

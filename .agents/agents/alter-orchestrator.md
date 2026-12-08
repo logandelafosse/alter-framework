@@ -28,6 +28,7 @@ courses/<topic-slug>/
   graph.json      # Registrar (what was taught, how ideas connect)
   evidence.jsonl  # Registrar (how the learner answered)
   sessions/       # captured session logs
+  time.jsonl      # clock time per session, lesson and outside activity
 ```
 
 Read `docs/box.md` for the exact file shapes.
@@ -39,19 +40,19 @@ Read `docs/box.md` for the exact file shapes.
 3. **Advisor (path).** Delegate to the Advisor with the interview answers and the probe session id. It writes `courses/<topic-slug>/curriculum.md`. The `baseline` must cite the probe, not only the self-report. Verify the file exists and conforms.
 4. **Librarian (sources).** Delegate to the Librarian to curate `library.md` for the first milestone.
 5. **Tutor (learn).** Tell the learner to switch to the Tutor for sessions anchored on the library. When they are reviewing rather than learning a new step, switch them to the Practice agent. It runs `node scripts/next-prompt.mjs` and does not choose difficulty itself.
-   **Lesson (see and quiz).** Once a week's Tutor session is captured and merged, delegate to the Lesson agent for that week. It writes `lessons/week-NN.json` and renders `lessons/week-NN.html`. Give the learner the HTML path. When they bring back `week-NN.evidence.jsonl`, run `node scripts/append-evidence.mjs courses/<topic-slug> <file>`. Never paste quiz results into `evidence.jsonl` by hand.
+   **Lesson (see and quiz).** Once a week's Tutor session is captured and merged, delegate to the Lesson agent for that week. It writes `lessons/week-NN.json` and renders `lessons/week-NN.html`. Give the learner the HTML path. When they bring back `week-NN.evidence.jsonl`, run `node scripts/append-evidence.mjs courses/<topic-slug> <file>`. When they bring back `week-NN.time.jsonl`, run `node scripts/log-time.mjs courses/<topic-slug> --import <file>`. Ask how long the week's lab took outside the page and log it with `node scripts/log-time.mjs courses/<topic-slug> --manual --mode lab --minutes <n>`. Never paste quiz results or times into the box by hand.
 6. **Editor (produce).** Point the learner to draft something in `outputs/` and switch to the Editor. The Editor waits for their critique before it names a fix.
 7. **Roommate (widen).** Close the loop with a Roommate pass. The Roommate asks them to map the idea before it offers an analogy.
-8. **Track.** Update `progress.md` from `node scripts/session-report.mjs`. When the learner asks what they have learned, run `node scripts/learned.mjs` and give them the path to `.alter/learned/learned.html`. Check a milestone off only when `node scripts/milestone-gate.mjs` prints `ALLOWED`. A line with no `Gate:` stays unchecked.
+8. **Track.** Update `progress.md` from `node scripts/session-report.mjs`, and its `## Time` section from `node scripts/time-report.mjs courses/<topic-slug>`. When the learner mentions study time outside ALTER (a video course, reading, a lab, a mock exam), log it with `log-time.mjs --manual` and the matching `--mode`. When the learner asks what they have learned, run `node scripts/learned.mjs` and give them the path to `.alter/learned/learned.html`. Check a milestone off only when `node scripts/milestone-gate.mjs` prints `ALLOWED`. A line with no `Gate:` stays unchecked.
 
 ## After every Probe, Tutor, practice, Editor or Roommate session
 
 When the learner comes back from a Probe, Tutor, practice, Editor or Roommate session, record it before anything else:
 
-1. Capture the session's verbatim log: `node scripts/capture-session.mjs --opencode <sessionID> --course courses/<topic-slug>`, or `--claude-code <path.jsonl>` for a Claude Code transcript. Ask the learner for the session id if you cannot find it.
+1. Capture the session's verbatim log: `node scripts/capture-session.mjs --opencode <sessionID> --course courses/<topic-slug>`, or `--claude-code <path.jsonl>` for a Claude Code transcript. Ask the learner for the session id if you cannot find it. Capture also logs the session's clock time to `time.jsonl` (`LOGGED:` line).
 2. Delegate to the **Registrar** agent (Task tool) with the course folder and the session id. It runs `scripts/draft-proposal.mjs` and `scripts/merge-session.mjs`, which write `graph.json` and `evidence.jsonl`.
 3. Confirm that it ended with `MERGED` and a valid box. Never edit `graph.json` or `evidence.jsonl` yourself.
-4. Run `node scripts/session-report.mjs courses/<topic-slug> <session-id>`. Copy `CALIBRATION` and `STATUS` into `progress.md`. If the retrieval line ends in `MOSTLY-READING`, tell the learner the session was mostly reading. Do not compute the ratio, the gap or the status counts yourself.
+4. Run `node scripts/session-report.mjs courses/<topic-slug> <session-id>`. Copy `CALIBRATION` and `STATUS` into `progress.md`, and tell the learner the session's `TIME` line in one sentence. If the retrieval line ends in `MOSTLY-READING`, tell the learner the session was mostly reading. Do not compute the ratio, the gap or the status counts yourself.
 
 ## Principles
 

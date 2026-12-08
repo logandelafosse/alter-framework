@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Print retrieval ratio, calibration and status counts. The Orchestrator copies these
+// Print the session's clock time and retrieval ratio (with a session id), then calibration and status counts. The Orchestrator copies these
 // numbers into progress.md. It does not compute them itself.
 // Usage: node scripts/session-report.mjs <course-dir> [session-id]
 // Exit 0 on success, 1 if a file is invalid, 2 on usage or IO error.
 
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { formatMinutes, sessionTime } from '../templates/shared/src/learner/clock.ts';
 import { parseEvidenceFile } from '../templates/shared/src/learner/evidence.ts';
 import { parseGraph } from '../templates/shared/src/learner/graph.ts';
 import { calibration, retrievalRatio, statusCounts } from '../templates/shared/src/learner/report.ts';
@@ -50,6 +51,8 @@ if (sessionId) {
   const json = parseJson(readOrExit(file));
   const session = json.ok ? parseSession(json.value) : json;
   if (!session.ok) invalid(file, session.errors);
+  const time = sessionTime(session.value);
+  console.log(`TIME mode=${time.mode} active=${formatMinutes(time.activeMinutes)} wall=${formatMinutes(time.wallMinutes)}`);
   const retrieval = retrievalRatio(session.value);
   console.log(
     `RETRIEVAL ${retrieval.produced}/${retrieval.produced + retrieval.reading} ${retrieval.ratio.toFixed(2)}${retrieval.mostlyReading ? ' MOSTLY-READING' : ''}`,

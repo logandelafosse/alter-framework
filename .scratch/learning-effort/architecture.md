@@ -57,6 +57,17 @@ type Proposal = {
 
 Every parser takes `unknown` and returns `{ ok: true, value } | { ok: false, errors: string[] }`. The boundary is the only place that checks shape. Code inside trusts the types.
 
+Clock time (`learner/clock.ts`):
+
+```ts
+type TimeMode = 'tutor' | 'practice' | 'probe' | 'editor' | 'roommate' | 'lesson'
+  | 'lab' | 'reading' | 'video' | 'mock-exam' | 'other';
+type TimeEntry = {
+  ref: string; mode: TimeMode; date: string /* YYYY-MM-DD */; start: string | null /* ISO */;
+  activeMinutes: number; wallMinutes: number; nodes: string[]; note: string | null;
+};
+```
+
 ## Rules shared by modules
 
 - `HINT_LADDER = 4`: nudge, point to the spot, partial explanation, full answer. `hints === HINT_LADDER` means the answer was given, so that evidence counts as `fail` whatever its outcome says.
@@ -64,6 +75,7 @@ Every parser takes `unknown` and returns `{ ok: true, value } | { ok: false, err
   - `recalled`: at least one effective success
   - `transferred`: an effective success with `cue: 'new'`
   - `automatic`: effective successes with `constraint !== null || combined >= 2` on at least two distinct dates
+- **Clock time**: `IDLE_CAP_MINUTES = 10`. Active time is the sum of gaps between messages (or seconds of page activity) with each gap capped at 10 minutes. In `time.jsonl` the latest line for a ref wins.
 - **Practice spacing** uses a simple rule, not FSRS, until there is enough evidence for FSRS to mean anything. A node is due when the days since its last evidence are at least the interval for its status: taught 1, recalled 3, transferred 7, automatic 21. A node with no evidence is due.
 
 ## Session protocol (Tutor, practice, Editor, probe)
@@ -97,5 +109,6 @@ The protocol is structured so that the Registrar and the transcript lint read it
 | `evidence.jsonl` | `scripts/merge-session.mjs`, external tools | ignored |
 | `sessions/<id>.json` | `scripts/capture-session.mjs` | ignored |
 | `sessions/<id>.proposal.json` | Registrar | ignored |
+| `time.jsonl` | `scripts/capture-session.mjs`, `scripts/log-time.mjs` | ignored |
 
 Test fixtures live in `scripts/fixtures/` (for the box checkers) and next to the tests (for the learner modules).

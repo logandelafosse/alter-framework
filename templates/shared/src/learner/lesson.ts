@@ -1,6 +1,7 @@
 import type { Cue, Graph, Result } from './types.ts';
 import { SLUG, at, checkKeys, isNonEmptyString, isOneOf, isRecord } from './shape.ts';
 import { MODE_SCRIPT, PAGE_CSP, escapeHtml, offlineTokens, scriptJson, type PageStyles } from './page.ts';
+import { IDLE_CAP_MINUTES, lessonTimeLine } from './clock.ts';
 
 // Re-exported so the lesson CLI and tests keep one import.
 export { escapeHtml, offlineTokens, type PageStyles };
@@ -358,6 +359,11 @@ function renderItem(item: QuizItem, i: number, total: number): string {
 </article>`;
 }
 
+/** The graph nodes a lesson teaches, once each, in step order. */
+export function lessonNodes(lesson: Lesson): string[] {
+  return [...new Set(lesson.steps.map((s) => s.node).filter((n) => SLUG.test(n)))];
+}
+
 // Runs in the page. Answers live only in the JSON block and enter the DOM after commit.
 function pageScript(lesson: Lesson, preview: boolean): string {
   return `(function () {
@@ -374,6 +380,46 @@ function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.g
 function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function note(tone, label, text) { var n = el('div', 'alter-note alter-note--' + tone); n.append(el('span', 'alter-note__label', label)); n.append(document.createTextNode(text)); return n; }
 function setPrimary(btn, on) { if (!btn) return; btn.classList.toggle('alter-btn--primary', on); btn.classList.toggle('alter-btn--secondary', !on); }
+function saveText(text, name, outId, noteId) {
+  var out = document.getElementById(outId); out.textContent = text; out.hidden = false;
+  if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/jsonl' })); a.download = name; a.click();
+  document.getElementById(noteId).hidden = false;
+}
+
+// Clock: time counts while the page is visible; active time also needs a key, click,
+// scroll or pointer move in the last IDLE minutes. Totals persist per course and week,
+// so closing the page and coming back adds to them.
+${lessonTimeLine.toString()}
+var IDLE = ${IDLE_CAP_MINUTES} * 60000;
+var timeKey = 'alter:time:' + ${scriptJson(lesson.course)} + ':' + file;
+var nodes = ${scriptJson(lessonNodes(lesson))};
+var clock = null;
+try { clock = JSON.parse(localStorage.getItem(timeKey) || 'null'); } catch (e) {}
+if (!clock || typeof clock.start !== 'string' || typeof clock.active !== 'number' || typeof clock.open !== 'number') clock = { start: new Date().toISOString(), active: 0, open: 0 };
+var lastInput = Date.now();
+var lastTick = Date.now();
+function touch() { lastInput = Date.now(); }
+['pointerdown', 'pointermove', 'keydown', 'scroll', 'wheel', 'input', 'touchstart'].forEach(function (t) { document.addEventListener(t, touch, { passive: true, capture: true }); });
+document.addEventListener('visibilitychange', function () { lastTick = Date.now(); if (document.visibilityState === 'visible') touch(); });
+function minutesText(ms) { var m = Math.round(ms / 60000); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min'; }
+function showTime() { document.getElementById('time-text').textContent = 'Active ' + minutesText(clock.active) + ' · open ' + minutesText(clock.open); }
+setInterval(function () {
+  var now = Date.now();
+  var dt = Math.min(now - lastTick, 5000); // a sleeping laptop does not count
+  lastTick = now;
+  if (document.visibilityState !== 'visible') return;
+  clock.open += dt;
+  if (now - lastInput < IDLE) clock.active += dt;
+  try { localStorage.setItem(timeKey, JSON.stringify(clock)); } catch (e) {}
+  showTime();
+}, 1000);
+showTime();
+document.getElementById('export-time').addEventListener('click', function () {
+  var s = new Date(clock.start);
+  var day = s.getFullYear() + '-' + String(s.getMonth() + 1).padStart(2, '0') + '-' + String(s.getDate()).padStart(2, '0');
+  saveText(JSON.stringify(lessonTimeLine(week, clock.start, clock.active, clock.open, day, nodes)) + '\\n', file + '.time.jsonl', 'time-export-text', 'time-note');
+});
 
 // Mode: the toggle persists; the first visit follows the system setting.
 var modeBtn = document.getElementById('mode');
@@ -462,15 +508,29 @@ if (exportBtn) exportBtn.addEventListener('click', function () {
   var date = today();
   var lines = [];
   key.forEach(function (item) { var r = results[item.id]; if (!r) return; item.nodes.forEach(function (node) { lines.push(JSON.stringify(evidenceLine(node, item, r, week, date))); }); });
-  var text = lines.join('\\n') + '\\n';
-  var out = document.getElementById('export-text'); out.textContent = text; out.hidden = false;
-  if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {});
-  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/jsonl' })); a.download = file + '.evidence.jsonl'; a.click();
-  document.getElementById('export-note').hidden = false;
+  saveText(lines.join('\\n') + '\\n', file + '.evidence.jsonl', 'export-text', 'export-note');
 });
 
 refresh();
 })();`;
+}
+
+// Always present, previews included: time spent is worth logging even when answers are not.
+function timeSection(file: string, course: string): string {
+  return `<section class="alter-card lp-item" aria-labelledby="time-h">
+  <span class="alter-eyebrow">Clock</span>
+  <h3 class="lp-h3" id="time-h">Your time on this page</h3>
+  <p class="alter-meta" id="time-text">Active 0 min · open 0 min</p>
+  <p class="alter-meta">Active time pauses after ${IDLE_CAP_MINUTES} minutes without a key, click or scroll, and while the page is hidden. Time on the lab outside this page is not counted here. Log it with <code class="lp-code">node scripts/log-time.mjs courses/${course} --manual --mode lab --minutes &lt;n&gt;</code>.</p>
+  <div class="lp-actions">
+    <button type="button" class="alter-btn alter-btn--secondary" id="export-time">Export time</button>
+  </div>
+  <div class="alter-note alter-note--info lp-field-note" id="time-note" hidden>
+    <span class="alter-note__label">Saved</span>Downloaded ${file}.time.jsonl and copied it. From the repository root, run:
+    <code class="lp-command">node scripts/log-time.mjs courses/${course} --import ${file}.time.jsonl</code>
+  </div>
+  <pre class="lp-export-text" id="time-export-text" hidden></pre>
+</section>`;
 }
 
 function previewSection(): string {
@@ -535,6 +595,7 @@ ${lesson.quiz.map((q, i) => renderItem(q, i, lesson.quiz.length)).join('\n')}
   <ol class="lp-list lp-steps">${lesson.lab.steps.map((s) => `<li>${inline(s)}</li>`).join('')}</ol>
   <div class="alter-note alter-note--info"><span class="alter-note__label">Done when</span>${inline(lesson.lab.done)}</div>
 </section>
+${timeSection(file, course)}
 ${preview ? previewSection() : `<section class="alter-card lp-item" aria-labelledby="export-h">
   <span class="alter-eyebrow">Evidence</span>
   <h3 class="lp-h3" id="export-h">Record your answers</h3>

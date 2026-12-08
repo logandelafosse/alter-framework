@@ -16,6 +16,7 @@ Every learning goal lives in `courses/<topic-slug>/`. The roles read and write t
 - `graph.json` — Registrar (taught ideas and the reasoning steps between them)
 - `evidence.jsonl` — Registrar (how the learner answered; gitignored)
 - `sessions/` — session capture (verbatim logs; gitignored)
+- `time.jsonl` — clock time per session, lesson page and outside activity such as labs (gitignored)
 
 See `docs/box.md` for the exact file schemas.
 

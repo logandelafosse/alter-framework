@@ -14,9 +14,10 @@ courses/<topic-slug>/
   graph.json      # Registrar → all (what was taught, how ideas connect)
   evidence.jsonl  # Registrar, outside tools → all (what the learner showed); gitignored
   sessions/       # session capture → Registrar (verbatim logs, Registrar proposals); gitignored
+  time.jsonl      # capture, lesson pages, the learner → Orchestrator (clock time); gitignored
 ```
 
-`sessions/` and `evidence.jsonl` hold raw conversations and personal performance data. The repo is public, so `.gitignore` keeps both out of git. `graph.json` is committed.
+`sessions/`, `evidence.jsonl` and `time.jsonl` hold raw conversations and personal performance data. The repo is public, so `.gitignore` keeps them out of git. `graph.json` is committed.
 
 Validate every file a course folder has with `node scripts/check-box.mjs courses/<topic-slug>`. It runs each checker below on the files that exist.
 
@@ -137,6 +138,12 @@ started: <YYYY-MM-DD>
 - recalled: <n>
 - transferred: <n>
 - automatic: <n>
+
+## Time
+
+- Total: active <h m>, wall <h m>
+- By mode: <mode> <active>, ...
+- This week: active <h m>
 ```
 
 `## Coverage` is gone. Status counts replace it. A milestone line with no `Gate:` cannot be checked off. `status` is `taught`, `recalled`, `transferred` or `automatic`.
@@ -146,9 +153,10 @@ The Orchestrator does not compute these numbers. It runs:
 ```bash
 node scripts/session-report.mjs courses/<topic-slug> [session-id]
 node scripts/milestone-gate.mjs courses/<topic-slug> "<milestone line>"
+node scripts/time-report.mjs courses/<topic-slug>
 ```
 
-`session-report.mjs` prints `RETRIEVAL`, `CALIBRATION` and `STATUS`. A retrieval line ending in `MOSTLY-READING` means the session was mostly reading. `milestone-gate.mjs` prints `ALLOWED` or `BLOCKED`. Exit 0 is the only permission to change `- [ ]` to `- [x]`.
+`session-report.mjs` prints `TIME` (with a session id), `RETRIEVAL`, `CALIBRATION` and `STATUS`. `time-report.mjs` prints the course's `TIME total`, a `MODE` line per mode and a `WEEK` line per ISO week; `## Time` is copied from it. A retrieval line ending in `MOSTLY-READING` means the session was mostly reading. `milestone-gate.mjs` prints `ALLOWED` or `BLOCKED`. Exit 0 is the only permission to change `- [ ]` to `- [x]`.
 
 ## graph.json (Registrar)
 
@@ -289,7 +297,50 @@ node scripts/append-evidence.mjs courses/<topic-slug> week-NN.evidence.jsonl
 
 `append-evidence.mjs` accepts only `external` and `output` lines, checks them against the graph, and skips lines already present, so importing the same export twice changes nothing.
 
+- **Export time** (on every page, previews included) downloads `week-NN.time.jsonl`: one `time.jsonl` line with ref `lesson:week-NN` and the page's running totals. The page keeps those totals in `localStorage` per course and week, so closing it and coming back adds to them, and a later export replaces the earlier one. Time on the lab outside the page is not on it; log that by hand (see `time.jsonl` below). Record it with:
+
+```bash
+node scripts/log-time.mjs courses/<topic-slug> --import week-NN.time.jsonl
+```
+
 Validate with `node scripts/check-lesson.mjs courses/<topic-slug>/lessons/week-NN.json courses/<topic-slug>/graph.json`. `check-box.mjs` runs it on every lesson.
+
+## time.jsonl (clock time)
+
+How long the learner actually spent. One JSON line per entry, append-only. It is how the course compares real hours against the curriculum's plan.
+
+```json
+{ "ref": "ses_abc", "mode": "tutor", "date": "2026-12-03", "start": "2026-12-03T15:00:00.000Z",
+  "activeMinutes": 22.5, "wallMinutes": 31, "nodes": ["hash-ring"], "note": null }
+```
+
+| Field | Values |
+|---|---|
+| `ref` | a session id, `lesson:week-NN`, or `manual:<ISO timestamp>` |
+| `mode` | `tutor`, `practice`, `probe`, `editor`, `roommate` (sessions); `lesson`; `lab`, `reading`, `video`, `mock-exam` (manual); `other` |
+| `date` | `YYYY-MM-DD`, local to the machine that logged it |
+| `start` | an ISO timestamp, or `null` for a manual entry |
+| `wallMinutes` | first to last moment: a session's first and last message, or the time a lesson page was open and visible |
+| `activeMinutes` | the same span with each idle gap capped at 10 minutes (`IDLE_CAP_MINUTES`), so a break does not count. Never more than `wallMinutes` |
+| `nodes` | node ids the time went to, when known (a session's tags, a lesson's steps, `--nodes` on a manual entry) |
+| `note` | free text or `null` |
+
+When two lines share a `ref`, the later one wins. Re-logging a session or re-exporting a lesson replaces the earlier figure; logging the same line twice is skipped.
+
+Where entries come from:
+
+- **Sessions.** `capture-session.mjs` logs every captured session. The mode comes from the session's tags (`[practice ...]` → practice, `[predict|explain|check ...]` → tutor, and so on; hints alone decide nothing). Active time counts the gaps between messages, so a long think on one question is capped at 10 minutes too.
+- **Lesson pages.** The page's **Export time** button (see `lessons/`).
+- **Everything outside ALTER**, by hand: a FortiGate lab, a video course, reading, a mock exam.
+
+```bash
+node scripts/log-time.mjs courses/<topic-slug> --session <id>          # backfill a session captured earlier
+node scripts/log-time.mjs courses/<topic-slug> --import week-NN.time.jsonl
+node scripts/log-time.mjs courses/<topic-slug> --manual --mode lab --minutes 45 [--date YYYY-MM-DD] [--nodes a,b] [--note "IPsec lab"]
+node scripts/time-report.mjs courses/<topic-slug>
+```
+
+Validate with `node scripts/check-time.mjs courses/<topic-slug>/time.jsonl`. Every error names its line number. `check-box.mjs` runs it when the file exists.
 
 ## The learned map (all courses)
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Capture a finished session's verbatim log into the box as sessions/<id>.json.
+// Capture a finished session's verbatim log into the box as sessions/<id>.json,
+// and log its clock time to time.jsonl.
 // Usage: node scripts/capture-session.mjs (--opencode <sessionID> | --claude-code <path.jsonl>) --course <course-dir>
 // Exit 0 when written, 1 if the log does not normalize to a valid session, 2 on usage or IO error.
 
@@ -9,7 +10,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fromClaudeCode, normalizeOpencodeExport, opencodeExportArgs, serializeSession } from '../templates/shared/src/learner/capture.ts';
 import { parseSession } from '../templates/shared/src/learner/session.ts';
+import { sessionTime } from '../templates/shared/src/learner/clock.ts';
 import { parseJson, readOrExit, reportAndExit } from './lib/cli.mjs';
+import { logEntries } from './lib/time.mjs';
 
 const USAGE = 'node scripts/capture-session.mjs (--opencode <sessionID> | --claude-code <path.jsonl>) --course <course-dir>';
 
@@ -82,3 +85,6 @@ try {
   process.exit(2);
 }
 console.log(`WROTE: ${file} (${normalized.value.messages.length} messages)`);
+
+// Time the session from its message timestamps (time.jsonl, gitignored).
+logEntries(course, [sessionTime(checked.value)]);

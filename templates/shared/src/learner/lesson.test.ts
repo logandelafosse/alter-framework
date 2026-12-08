@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEvidenceLine } from './evidence.ts';
 import { parseGraph } from './graph.ts';
-import { evidenceLine, groundWeek, inline, libraryWeek, milestoneFor, parseLesson, renderLesson, type Lesson } from './lesson.ts';
+import { evidenceLine, groundWeek, inline, lessonNodes, libraryWeek, milestoneFor, parseLesson, renderLesson, type Lesson } from './lesson.ts';
+import { lessonTimeLine } from './clock.ts';
 import type { Graph } from './types.ts';
 
 const repo = (p: string) => fileURLToPath(new URL(`../../../../${p}`, import.meta.url));
@@ -167,6 +168,39 @@ describe('renderLesson', () => {
 
   it('inlines the same evidenceLine the tests use', () => {
     expect(html).toContain(evidenceLine.toString());
+  });
+});
+
+describe('the clock', () => {
+  const pageScriptOf = (page: string) => {
+    const start = page.lastIndexOf('<script>') + '<script>'.length;
+    return page.slice(start, page.indexOf('</script>', start));
+  };
+
+  it('inlines the same lessonTimeLine the tests use, and offers a time export', () => {
+    const out = renderLesson(lesson(), styles);
+    expect(out).toContain(lessonTimeLine.toString());
+    expect(out).toContain('id="export-time"');
+    expect(out).toContain('log-time.mjs courses/');
+    expect(out).toContain('week-01.time.jsonl');
+  });
+
+  it('is on preview pages too, where answers cannot be exported', () => {
+    const out = renderLesson(lesson(), styles, { preview: true });
+    expect(out).toContain('id="export-time"');
+    expect(out).not.toContain('id="export"');
+  });
+
+  it('names the lesson nodes once each, in step order', () => {
+    const l = lesson();
+    expect(lessonNodes(l)).toEqual([...new Set(l.steps.map((s) => s.node))]);
+    expect(renderLesson(l, styles)).toContain(`var nodes = ${JSON.stringify(lessonNodes(l))};`);
+  });
+
+  it('produces a page script that parses, preview or not', () => {
+    for (const preview of [false, true]) {
+      expect(() => new Function(pageScriptOf(renderLesson(lesson(), styles, { preview })))).not.toThrow();
+    }
   });
 });
 

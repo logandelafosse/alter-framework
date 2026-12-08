@@ -22,6 +22,8 @@ __pycache__/
 courses/*/sessions/
 courses/*/evidence.jsonl
 courses/*/*.evidence.jsonl
+courses/*/time.jsonl
+courses/*/*.time.jsonl
 
 # Rendered lessons: rebuild from lessons/week-NN.json with scripts/build-lesson.mjs
 **/lessons/week-*.html

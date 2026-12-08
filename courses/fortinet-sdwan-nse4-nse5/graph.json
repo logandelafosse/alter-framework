@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "policy-route-vs-sdwan-rule",
+      "kind": "proposition",
+      "statement": "FortiGate checks policy routes before SD-WAN rules, so a matching policy route decides the egress even when an SD-WAN rule would pick another member.",
+      "sources": [
+        {
+          "session": "a96b0ff5-cf98-4500-9623-c9c2f8104b80",
+          "message": "msg_011ChptbqiJaAeUwZ7jqRrrn"
+        }
+      ]
+    },
+    {
+      "id": "rpf-check",
+      "kind": "proposition",
+      "statement": "FortiGate drops a packet that fails the reverse path check, which needs a route back to the source through the ingress interface, before any firewall policy can allow it.",
+      "sources": [
+        {
+          "session": "a96b0ff5-cf98-4500-9623-c9c2f8104b80",
+          "message": "msg_011Chptgd5BFEm5gdWCbpEe9"
+        }
+      ]
+    },
+    {
+      "id": "sdwan-implicit-rule",
+      "kind": "proposition",
+      "statement": "A session that matches no SD-WAN rule falls to the implicit rule, which spreads sessions across members through the routing table, by default by source IP.",
+      "sources": [
+        {
+          "session": "a96b0ff5-cf98-4500-9623-c9c2f8104b80",
+          "message": "msg_011Chpu33qG6GjiLAVZLY8xV"
+        }
+      ]
+    },
+    {
+      "id": "sdwan-lowest-cost-sla",
+      "kind": "proposition",
+      "statement": "A Lowest Cost (SLA) rule sends traffic to the lowest-cost member that meets the SLA target and moves it to another member when that member misses the SLA.",
+      "sources": [
+        {
+          "session": "a96b0ff5-cf98-4500-9623-c9c2f8104b80",
+          "message": "msg_011ChptveGkRdT59HTXoLhzm"
+        }
+      ]
+    },
+    {
+      "id": "static-route-distance-vs-priority",
+      "kind": "proposition",
+      "statement": "Static routes with equal distance all enter the routing table, and new traffic uses the one with the lowest priority value.",
+      "sources": [
+        {
+          "session": "a96b0ff5-cf98-4500-9623-c9c2f8104b80",
+          "message": "msg_011ChptoHZs1L8mWbUjnz2JM"
+        }
+      ]
+    },
+    {
+      "id": "vip-dnat-before-policy",
+      "kind": "proposition",
+      "statement": "FortiGate applies a VIP destination NAT before the firewall policy lookup, so the inbound policy names the VIP object as its destination.",
+      "sources": [
+        {
+          "session": "a96b0ff5-cf98-4500-9623-c9c2f8104b80",
+          "message": "msg_011ChptT6WYf1wUU7LDFjz2Q"
+        }
+      ]
+    }
+  ],
+  "links": [],
+  "extracted": {
+    "a96b0ff5-cf98-4500-9623-c9c2f8104b80": {
+      "at": "2026-12-08",
+      "sha256": "8ebb30205f3a223a404bb9790a611155e362474c00d04c94cc9a077c98759b4d"
+    }
+  }
+}

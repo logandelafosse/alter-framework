@@ -1,0 +1,9 @@
+<!-- ISP 2: NAT to the internet through the host. FortiGate port2 gets DHCP here. -->
+<network>
+  <name>fgt-wan2</name>
+  <forward mode='nat'/>
+  <bridge name='virbr-fwan2' stp='off'/>
+  <ip address='10.102.0.1' netmask='255.255.255.0'>
+    <dhcp><range start='10.102.0.10' end='10.102.0.50'/></dhcp>
+  </ip>
+</network>

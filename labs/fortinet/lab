@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# Fortinet lab control. See README.md for the topology.
+set -euo pipefail
+
+export LIBVIRT_DEFAULT_URI=qemu:///system
+here="$(cd "$(dirname "$0")" && pwd)"
+images=/var/lib/libvirt/images
+networks=(fgt-wan1 fgt-wan2 fgt-lan)
+client=lan-client
+client_image=docker.io/nicolaka/netshoot:latest
+
+die() { echo "lab: $*" >&2; exit 1; }
+
+usage() {
+  cat <<'EOF'
+Usage: lab <command> [args]
+
+  net-up                      define and start the three lab networks (idempotent)
+  net-down                    stop the lab networks
+  create <name> <image>       import a FortiGate-VM KVM image (.qcow2 or Fortinet .zip) as VM <name>
+  console <name>              serial console (exit with Ctrl+])
+  ip <name>                   port1 address leased on fgt-wan1
+  gui <name|ip> [port]        forward 0.0.0.0:<port> (default 8443) to the FortiGate's HTTPS GUI
+  client up|down|sh           LAN test client on fgt-lan (gets DHCP from the FortiGate)
+  netem wan1|wan2 <delay> [loss%] | down | clear
+                              shape traffic toward the FortiGate on that WAN
+  snapshot <name> <label>     snapshot a shut-off VM
+  reset <name> <label>        revert a VM to a snapshot
+  destroy <name>              delete the VM and its disks
+  status                      networks, VMs, shaping and client
+EOF
+}
+
+net_up() {
+  for n in "${networks[@]}"; do
+    virsh net-info "$n" &>/dev/null || virsh net-define "$here/networks/$n.xml" >/dev/null
+    [[ "$(virsh net-info "$n" | awk '/^Active/{print $2}')" == yes ]] || virsh net-start "$n" >/dev/null
+    virsh net-autostart "$n" >/dev/null
+    echo "UP: $n"
+  done
+}
+
+net_down() {
+  for n in "${networks[@]}"; do virsh net-destroy "$n" &>/dev/null && echo "DOWN: $n" || true; done
+}
+
+create() {
+  local name="${1:?name}" src="${2:?image path}" disk="$images/$1.qcow2"
+  virsh dominfo "$name" &>/dev/null && die "VM $name already exists"
+  [[ -f "$src" ]] || die "no such image: $src"
+  if [[ "$src" == *.zip ]]; then
+    sudo sh -c "unzip -p '$src' fortios.qcow2 > '$disk'"
+  else
+    sudo cp "$src" "$disk"
+  fi
+  sudo qemu-img create -q -f qcow2 "$images/$name-log.qcow2" 30G
+  # port1 = WAN1, port2 = WAN2, port3 = LAN, in NIC order. The trial allows 1 vCPU / 2 GB.
+  virt-install --name "$name" --import --noautoconsole \
+    --vcpus 1 --memory 2048 --osinfo detect=on,require=off \
+    --disk "$disk,bus=virtio" --disk "$images/$name-log.qcow2,bus=virtio" \
+    --network network=fgt-wan1,model=virtio \
+    --network network=fgt-wan2,model=virtio \
+    --network network=fgt-lan,model=virtio \
+    --graphics none --console pty,target_type=serial
+  echo "CREATED: $name. Run 'lab console $name' (login admin, empty password), then 'lab ip $name'."
+}
+
+port1_ip() {
+  local mac
+  mac="$(virsh domiflist "$1" | awk '$3=="fgt-wan1"{print $5; exit}')"
+  [[ -n "$mac" ]] || die "VM $1 has no NIC on fgt-wan1"
+  virsh net-dhcp-leases fgt-wan1 --mac "$mac" | awk 'NR>2 && $5{sub(/\/.*/,"",$5); print $5}' | tail -1
+}
+
+gui() {
+  local target="${1:?name or ip}" port="${2:-8443}" ip
+  if [[ "$target" =~ ^[0-9.]+$ ]]; then ip="$target"; else ip="$(port1_ip "$target")"; fi
+  [[ -n "$ip" ]] || die "no address yet; is the VM up and is port1 on DHCP?"
+  echo "GUI: https://0.0.0.0:$port -> $ip:443 (Ctrl+C stops)"
+  for a in $(hostname -I); do [[ "$a" == *:* ]] || echo "     https://$a:$port"; done
+  exec socat "TCP-LISTEN:$port,bind=0.0.0.0,fork,reuseaddr" "TCP:$ip:443"
+}
+
+client_cmd() {
+  case "${1:-}" in
+    up)
+      sudo podman container exists "$client" && die "$client is already up"
+      sudo podman run -d --name "$client" --hostname "$client" --network none \
+        --cap-add NET_ADMIN --cap-add NET_RAW "$client_image" sleep infinity >/dev/null
+      local pid; pid="$(sudo podman inspect -f '{{.State.Pid}}' "$client")"
+      sudo ip link add fl-client type veth peer name eth0 netns "$pid"
+      sudo ip link set fl-client master virbr-flan up
+      sudo podman exec "$client" ip link set eth0 up
+      echo "UP: $client on fgt-lan. Requesting DHCP (works once the FortiGate serves port3)..."
+      sudo podman exec "$client" udhcpc -i eth0 -n -q -t 3 || echo "No lease yet. Retry: lab client sh, then: udhcpc -i eth0"
+      ;;
+    down) sudo podman rm -f "$client" >/dev/null 2>&1 || true; sudo ip link del fl-client 2>/dev/null || true; echo "DOWN: $client" ;;
+    sh)   exec sudo podman exec -it "$client" zsh ;;
+    *)    die "client up|down|sh" ;;
+  esac
+}
+
+netem() {
+  local wan="${1:?wan1|wan2}" dev
+  case "$wan" in wan1) dev=virbr-fwan1 ;; wan2) dev=virbr-fwan2 ;; *) die "wan1 or wan2" ;; esac
+  case "${2:?delay|down|clear}" in
+    clear) sudo tc qdisc del dev "$dev" root 2>/dev/null || true; echo "CLEAR: $wan" ;;
+    down)  sudo tc qdisc replace dev "$dev" root netem loss 100%; echo "DOWN: $wan (100% loss)" ;;
+    *)     sudo tc qdisc replace dev "$dev" root netem delay "$2" ${3:+loss "$3"}; echo "SHAPED: $wan delay $2${3:+ loss $3}" ;;
+  esac
+}
+
+status() {
+  virsh net-list --all | grep -E 'fgt-|Name' || true
+  virsh list --all
+  for w in wan1 wan2; do printf '%s: ' "$w"; tc qdisc show dev "virbr-f$w" 2>/dev/null | grep -o 'netem.*' || echo "no shaping"; done
+  printf 'client: '; sudo podman container exists "$client" 2>/dev/null && echo up || echo down
+}
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  net-up)   net_up ;;
+  net-down) net_down ;;
+  create)   create "$@" ;;
+  console)  exec virsh console "${1:?name}" ;;
+  ip)       port1_ip "${1:?name}" ;;
+  gui)      gui "$@" ;;
+  client)   client_cmd "$@" ;;
+  netem)    netem "$@" ;;
+  snapshot) virsh snapshot-create-as "${1:?name}" "${2:?label}" >/dev/null && echo "SNAPSHOT: $1 $2" ;;
+  reset)    virsh destroy "${1:?name}" &>/dev/null || true; virsh snapshot-revert "$1" "${2:?label}" && virsh start "$1" >/dev/null && echo "RESET: $1 to $2" ;;
+  destroy)  read -rp "Delete VM $1 and its disks? [y/N] " a; [[ "$a" == y ]] || exit 1
+            virsh destroy "$1" &>/dev/null || true; virsh undefine "$1" --remove-all-storage --snapshots-metadata ;;
+  status)   status ;;
+  ""|-h|--help) usage ;;
+  *) usage; exit 1 ;;
+esac

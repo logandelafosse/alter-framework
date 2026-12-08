@@ -26,7 +26,12 @@ The lab for `courses/fortinet-sdwan-nse4-nse5`. A single FortiGate-VM trial runs
    labs/fortinet/lab gui fgt80           # open from any device on the LAN or Tailscale
    ```
    Sign in to the GUI with your FortiCloud account to activate the permanent trial. Then run `get system status` on the console. Record the result in the course's `progress.md`: the license is valid, or it shows *Invalid* and you fall back to 7.6 (`lab destroy fgt80`, then decommission its serial in FortiCloud before you register another).
-5. **Baseline:** shut the VM down, `lab snapshot fgt80 clean`. Later, `lab reset fgt80 clean` takes you back.
+5. **SSH key for the scenario runner:** on the console, `config system admin`, `edit admin`, `set ssh-public-key1 "<contents of ~/.ssh/id_ed25519.pub>"`, `end`. Check it with `ssh admin@$(labs/fortinet/lab ip fgt80) get system status`.
+6. **Baseline:** shut the VM down, `lab snapshot fgt80 clean`. Later, `lab reset fgt80 clean` takes you back. Scenarios start from this snapshot, so keep it at port1 DHCP plus the SSH key.
+
+## Lab scenarios
+
+Fault tickets aimed at what you missed, built with the `build-lab-scenario` skill and stored in the course's `scenarios/`. `node labs/fortinet/scenario.mjs validate|run|check <course> <file> --vm fgt80` proves, starts and checks one.
 
 ## Day to day
 

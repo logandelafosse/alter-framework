@@ -13,6 +13,7 @@ Every learning goal lives in `courses/<topic-slug>/`. The roles read and write t
 - `insights.md` — Roommate (cross-domain connections)
 - `lessons/` — Lesson (weekly visual explainer and quiz; HTML is rendered and gitignored)
 - `progress.md` — Orchestrator (milestone tracking)
+- `scenarios/` — lab fault tickets aimed at missed nodes (`build-lab-scenario` skill)
 - `graph.json` — Registrar (taught ideas and the reasoning steps between them)
 - `evidence.jsonl` — Registrar (how the learner answered; gitignored)
 - `sessions/` — session capture (verbatim logs; gitignored)
@@ -49,11 +50,13 @@ All agent, command and skill definitions live in `.agents/`. Edit them there; no
 
 - [`pedagogy`](.agents/skills/pedagogy/SKILL.md) — evidence-based learning methods with citations.
 - [`build-lesson`](.agents/skills/build-lesson/SKILL.md) — build a week's lesson page; the Lesson agent follows it.
+- [`build-lab-scenario`](.agents/skills/build-lab-scenario/SKILL.md) — build a fault ticket on the learner's lab, aimed at what they missed, and prove it on the FortiGate.
 - [`notebooklm-export`](.agents/skills/notebooklm-export/SKILL.md) — export the library as one NotebookLM-ready note.
 
 ### How tools load them
 
 - **opencode** reads skills from `.agents/skills/` natively. It only reads agents and commands from `.opencode/`, so `.opencode/agents` and `.opencode/commands` are symlinks into `.agents/`. `opencode.json` sets the Orchestrator as the default agent and loads this file as instructions. Restart opencode after adding or changing definitions; it doesn't hot-reload.
+- **Claude Code** reads skills from `.claude/skills`, a symlink to `.agents/skills`.
 - On Windows, git symlinks need `core.symlinks=true` (and Developer Mode); otherwise copy the directories.
 
 ## Agent skills

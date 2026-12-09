@@ -6,7 +6,8 @@
 //   check     run the checks now: FIXED or STILL BROKEN (never shows the root cause)
 //
 // Usage: node labs/fortinet/scenario.mjs <validate|run|check> <course-dir> <scenario.json> [--vm fgt80] [--snapshot clean]
-// Needs: the VM's admin account to accept ~/.ssh/alter-lab.pub (see README), and `lab client up` when a check runs on the client.
+// Needs: the VM's admin account to accept ~/.ssh/alter-lab.pub (see README). It starts the isp and, when a check runs
+// on the client, the lan-client VM itself.
 // Exit 0 on VALID / ran / FIXED, 1 on a failed validation or STILL BROKEN, 2 on usage, IO or lab errors.
 
 import { spawnSync } from 'node:child_process';
@@ -87,21 +88,27 @@ function apply(lines, label) {
   }
 }
 
+// Runs on the lan-client VM. A failing command is a result for the check, not a lab error.
 function client(command) {
-  const r = spawnSync('sudo', ['podman', 'exec', 'lan-client', 'sh', '-c', command], { encoding: 'utf8' });
+  const r = spawnSync(LAB, ['client', 'sh', command], { encoding: 'utf8' });
   return `${r.stdout}${r.stderr}`;
 }
 
+const usesClient = s.checks.some((c) => c.on === 'client');
+
 function reset() {
   console.log(`Resetting ${vm} to snapshot ${snapshot}...`);
+  lab('isp', 'up');
+  if (usesClient) lab('client', 'up');
   lab('reset', vm, snapshot);
   lab('netem', 'wan1', 'clear');
   lab('netem', 'wan2', 'clear');
   ip = waitForFortiGate();
 }
 
+// A new lease after each config stage, so DHCP and gateway changes reach the client. No lease is a check result.
 function renewClient() {
-  if (s.checks.some((c) => c.on === 'client')) client('udhcpc -i eth0 -n -q -t 3');
+  if (usesClient) client('renew-lan');
 }
 
 // Runs every check and prints one line each. Returns how many passed.

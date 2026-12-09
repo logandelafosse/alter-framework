@@ -1,9 +1,8 @@
-<!-- ISP 2: NAT to the internet through the host. FortiGate port2 gets DHCP here. -->
+<!-- WAN2 between the isp VM (10.102.0.1, DHCP) and the FortiGate (10.102.0.50). Isolated: the isp VM routes to the internet.
+     The host keeps .254 so the GUI forward and SSH reach the FortiGate without going through the isp. -->
 <network>
   <name>fgt-wan2</name>
-  <forward mode='nat'/>
   <bridge name='virbr-fwan2' stp='off'/>
-  <ip address='10.102.0.1' netmask='255.255.255.0'>
-    <dhcp><range start='10.102.0.10' end='10.102.0.50'/></dhcp>
-  </ip>
+  <dns enable='no'/>
+  <ip address='10.102.0.254' netmask='255.255.255.0'/>
 </network>

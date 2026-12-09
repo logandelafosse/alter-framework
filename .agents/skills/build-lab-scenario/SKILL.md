@@ -28,7 +28,7 @@ Pick one fault that turns the misconception into a symptom. For `policy-route-vs
 
 - The ticket describes symptoms the way a user or a NOC would: what is slow, what fails, from where. Never the cause, never the config line.
 - `tools` lists the diagnostics that reveal the cause: `diagnose debug flow`, `diagnose sniffer packet`, the session table, `diagnose firewall proute list`, `diagnose sys sdwan service`. Those are the course's troubleshooting habits.
-- `base` builds the working setup from the `clean` snapshot, which has port1 on DHCP, admin SSH by key, and nothing else. Configure everything else the scenario needs here: port3 and DHCP for the LAN client, SD-WAN members, health checks, policies.
+- `base` builds the working setup from the `clean` snapshot, which has port1 on DHCP, admin SSH by key, and nothing else. Configure everything else the scenario needs here: port3 and DHCP for the LAN client, SD-WAN members, health checks, policies. On 8.0 a new DHCP server entry only answers FortiSwitch and FortiExtender until you `set vci-match disable`. The isp leases port1 `10.101.0.50` (gateway `10.101.0.1`) and port2 `10.102.0.50` (gateway `10.102.0.1`) and answers DNS on both gateways.
 - `fault` breaks it. `netem` adds link conditions, such as loss on WAN1 to fail an SLA, and stays applied through the fix.
 - `fix` is the smallest config change that restores service. `root_cause` is one sentence naming what the learner must find.
 
@@ -39,7 +39,7 @@ Pick one fault that turns the misconception into a symptom. For `policy-route-vs
 Each check runs a command and matches its output against `expect`, a regular expression. Together the checks must pass on the working lab and fail on the broken one.
 
 - Check behavior first: does the LAN client reach the internet (`curl -s -o /dev/null -w '%{http_code}' https://example.com` expecting `^200$`), which way does a session leave (`diagnose sys session list` expecting `oif=port1`)? A check that greps the config passes for a fix that edits the same line, and fails for a different fix that also works.
-- `on: "client"` runs in the LAN client's shell. `on: "fgt"` runs FortiOS CLI over SSH.
+- `on: "client"` runs as root on the lan-client VM, a Debian host with curl, dig, traceroute, mtr, iperf3 and tcpdump. Its LAN interface is `lan`. The runner asks for a new lease after each stage. `on: "fgt"` runs FortiOS CLI over SSH.
 - FortiOS echoes the command, so `expect` must not match the command text. The checker rejects one that does.
 
 ### 4. Write and check the file

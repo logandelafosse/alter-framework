@@ -305,6 +305,17 @@ node scripts/log-time.mjs courses/<topic-slug> --import week-NN.time.jsonl
 
 Validate with `node scripts/check-lesson.mjs courses/<topic-slug>/lessons/week-NN.json courses/<topic-slug>/graph.json`. `check-box.mjs` runs it on every lesson.
 
+## scenarios/ (lab tickets)
+
+Break-it-then-fix-it tickets for a course with a hands-on lab, each aimed at nodes the learner missed. Written by following the `build-lab-scenario` skill (`.agents/skills/build-lab-scenario/`). Committed.
+
+- `node scripts/scenario-ground.mjs courses/<topic-slug>` prints `READY` with the nodes whose latest answer was a fail or partial and no scenario covers yet, fails first.
+- `node scripts/check-scenario.mjs courses/<topic-slug> <file>` checks the shape: keys, nodes in `graph.json`, a `source` URL listed in `library.md` or `objectives.md`, check patterns, and no CLI that would cost the runner the VM. `check-box.mjs` runs it on every scenario.
+- `node labs/fortinet/scenario.mjs validate|run|check courses/<topic-slug> <file> --vm <vm>` applies it to the lab. `validate` prints `VALID` only when the checks pass after `base`, fail after `fault`, and pass after `fix`.
+- The learner works a ticket in a Practice session, so its result reaches `evidence.jsonl` through the Registrar like any other answer.
+
+The schema is `Scenario` in `templates/shared/src/learner/scenario.ts`.
+
 ## time.jsonl (clock time)
 
 How long the learner actually spent. One JSON line per entry, append-only. It is how the course compares real hours against the curriculum's plan.

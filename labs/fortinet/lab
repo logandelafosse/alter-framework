@@ -1,0 +1,216 @@
+#!/usr/bin/env bash
+# Fortinet lab control. See README.md for the topology.
+set -euo pipefail
+
+export LIBVIRT_DEFAULT_URI=qemu:///system
+here="$(cd "$(dirname "$0")" && pwd)"
+images=/var/lib/libvirt/images
+networks=(fgt-wan1 fgt-wan2 fgt-lan)
+debian_image="$here/images/debian/debian-13-genericcloud-amd64.qcow2"
+base_vol=debian-13-base.qcow2
+ssh_key="${FGT_SSH_KEY:-$HOME/.ssh/alter-lab}"
+ssh_opts=(-i "$ssh_key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5)
+# The two helper VMs. Fixed MACs let cloud-init name their NICs and let `lab` find their leases on "default".
+isp_mac=52:54:00:a1:00:01
+client_mac=52:54:00:a2:00:01
+
+die() { echo "lab: $*" >&2; exit 1; }
+
+usage() {
+  cat <<'EOF'
+Usage: lab <command> [args]
+
+  net-up                      define and start the three lab networks (idempotent)
+  net-down                    stop the lab networks
+  create <name> <image>       import a FortiGate-VM KVM image (.qcow2 or Fortinet .zip) as VM <name>
+  console <name>              serial console (exit with Ctrl+])
+  ip <name>                   the FortiGate's port1 address (the isp always leases it 10.101.0.50)
+  gui <name|ip> [port]        forward 0.0.0.0:<port> (default 8443) to the FortiGate's HTTPS GUI
+  isp up|down|sh [cmd]|ip     the upstream router VM: NAT, DHCP on both WANs, netem
+  client up|down|sh [cmd]|ip|renew
+                              LAN host VM on fgt-lan (DHCP from the FortiGate); renew asks for a new lease
+  netem wan1|wan2 <delay> [loss%] | down | clear
+                              shape traffic from the isp toward the FortiGate on that WAN
+  snapshot <name> <label>     snapshot a shut-off VM
+  reset <name> <label>        revert a VM to a snapshot
+  destroy <name>              delete the VM and its disks
+  status                      networks, VMs, shaping and the client's LAN address
+EOF
+}
+
+net_up() {
+  for n in "${networks[@]}"; do
+    virsh net-info "$n" &>/dev/null || virsh net-define "$here/networks/$n.xml" >/dev/null
+    virsh net-list --name | grep -qx "$n" || virsh net-start "$n" >/dev/null
+    virsh net-autostart "$n" >/dev/null
+    echo "UP: $n"
+  done
+}
+
+net_down() {
+  for n in "${networks[@]}"; do virsh net-destroy "$n" &>/dev/null && echo "DOWN: $n" || true; done
+}
+
+# libvirt's "default" pool writes into $images as the daemon, so nothing here needs sudo.
+pool_up() {
+  if ! virsh pool-info default &>/dev/null; then
+    virsh pool-define-as default dir --target "$images" >/dev/null
+    virsh pool-build default >/dev/null 2>&1 || true
+  fi
+  virsh pool-list --name | grep -qx default || virsh pool-start default >/dev/null
+  virsh pool-autostart default >/dev/null
+}
+
+create() {
+  local name="${1:?name}" src="${2:?image path}" tmp
+  virsh dominfo "$name" &>/dev/null && die "VM $name already exists"
+  [[ -f "$src" ]] || die "no such image: $src"
+  pool_up
+  tmp="$(mktemp --suffix=.qcow2)"
+  if [[ "$src" == *.zip ]]; then unzip -p "$src" fortios.qcow2 > "$tmp"; else cp "$src" "$tmp"; fi
+  virsh vol-create-as default "$name.qcow2" "$(stat -c %s "$tmp")" --format qcow2 >/dev/null
+  virsh vol-upload --pool default "$name.qcow2" "$tmp"
+  rm -f "$tmp"
+  virsh vol-create-as default "$name-log.qcow2" 30G --format qcow2 >/dev/null
+  virsh pool-refresh default >/dev/null
+  # port1 = WAN1, port2 = WAN2, port3 = LAN, in NIC order. The trial allows 1 vCPU / 2 GB.
+  virt-install --name "$name" --import --noautoconsole \
+    --vcpus 1 --memory 2048 --osinfo detect=on,require=off \
+    --disk "vol=default/$name.qcow2,bus=virtio,driver.type=qcow2" \
+    --disk "vol=default/$name-log.qcow2,bus=virtio,driver.type=qcow2" \
+    --network network=fgt-wan1,model=virtio \
+    --network network=fgt-wan2,model=virtio \
+    --network network=fgt-lan,model=virtio \
+    --graphics none --console pty,target_type=serial
+  echo "CREATED: $name. Run 'lab console $name' (login admin, empty password), then 'lab ip $name'."
+}
+
+port1_ip() {
+  virsh dominfo "$1" &>/dev/null || die "no VM named $1"
+  echo 10.101.0.50
+}
+
+gui() {
+  local target="${1:?name or ip}" port="${2:-8443}" ip
+  if [[ "$target" =~ ^[0-9.]+$ ]]; then ip="$target"; else ip="$(port1_ip "$target")"; fi
+  [[ -n "$ip" ]] || die "no address yet; is the VM up and is port1 on DHCP?"
+  echo "GUI: https://0.0.0.0:$port -> $ip:443 (Ctrl+C stops)"
+  for a in $(hostname -I); do [[ "$a" == *:* ]] || echo "     https://$a:$port"; done
+  exec socat "TCP-LISTEN:$port,bind=0.0.0.0,fork,reuseaddr" "TCP:$ip:443"
+}
+
+# --- helper VMs (isp, lan-client) from the Debian cloud image -------------------------------------
+
+base_up() {
+  pool_up
+  virsh vol-info --pool default "$base_vol" &>/dev/null && return
+  [[ -f "$debian_image" ]] || die "missing $debian_image (see README: Debian cloud image)"
+  virsh vol-create-as default "$base_vol" "$(stat -c %s "$debian_image")" --format qcow2 >/dev/null
+  virsh vol-upload --pool default "$base_vol" "$debian_image"
+}
+
+mgmt_ip() {  # <mac>: the VM's newest lease on libvirt's "default" (a rebuilt VM leaves its old lease behind)
+  virsh net-dhcp-leases default --mac "$1" | awk 'NR>2 && $5{sub(/\/.*/,"",$5); print $1" "$2" "$5}' | sort | tail -1 | cut -d' ' -f3
+}
+
+on() {  # <vm> <mac> [command...]: run as root over SSH, or open a shell
+  local vm="$1" mac="$2" ip; shift 2
+  ip="$(mgmt_ip "$mac")"; [[ -n "$ip" ]] || die "$vm has no address; run 'lab ${vm/lan-/} up'"
+  if [[ $# -eq 0 ]]; then exec ssh -t "${ssh_opts[@]}" "root@$ip"; fi
+  ssh -T "${ssh_opts[@]}" "root@$ip" "$*"
+}
+
+# <vm> <mac> <cloud-init prefix> <virt-install network args...>
+helper_up() {
+  local vm="$1" mac="$2" ci="$here/cloud-init/$3" tmp ip i; shift 3
+  if ! virsh dominfo "$vm" &>/dev/null; then
+    [[ -f "$ssh_key.pub" ]] || die "no $ssh_key.pub; make it with: ssh-keygen -t ed25519 -N '' -C lab -f $ssh_key"
+    base_up
+    virsh vol-create-as default "$vm.qcow2" 8G --format qcow2 --backing-vol "$base_vol" --backing-vol-format qcow2 >/dev/null
+    tmp="$(mktemp)"
+    sed "s|__SSH_KEY__|\"$(cat "$ssh_key.pub")\"|" "$ci-user-data.yaml" > "$tmp"
+    virt-install --name "$vm" --import --noautoconsole --vcpus 1 --memory 512 --osinfo linux2022 \
+      --disk "vol=default/$vm.qcow2,bus=virtio" "$@" --graphics none --console pty,target_type=serial \
+      --cloud-init "user-data=$tmp,network-config=$ci-network-config.yaml" >/dev/null 2> >(grep -v 'less than the recommended' >&2)
+    rm -f "$tmp"
+    echo "CREATED: $vm (first boot installs packages, about a minute)"
+  elif ! virsh list --name --state-running | grep -qx "$vm"; then
+    virsh start "$vm" >/dev/null
+  fi
+  for i in $(seq 60); do
+    ip="$(mgmt_ip "$mac")"
+    if [[ -n "$ip" ]] && ssh -T "${ssh_opts[@]}" "root@$ip" 'cloud-init status --wait >/dev/null; true' 2>/dev/null; then
+      echo "UP: $vm at $ip"; return
+    fi
+    sleep 5
+  done
+  die "$vm did not answer SSH in 5 minutes; check 'lab console $vm'"
+}
+
+helper_down() { virsh shutdown "$1" &>/dev/null && echo "DOWN: $1" || echo "DOWN: $1 (was not running)"; }
+
+isp_cmd() {
+  case "${1:-}" in
+    up)   helper_up isp "$isp_mac" isp \
+            --network "network=default,mac=$isp_mac,model=virtio" \
+            --network "network=fgt-wan1,mac=52:54:00:a1:00:11,model=virtio" \
+            --network "network=fgt-wan2,mac=52:54:00:a1:00:12,model=virtio" ;;
+    down) helper_down isp ;;
+    sh)   shift; on isp "$isp_mac" "$@" ;;
+    ip)   mgmt_ip "$isp_mac" ;;
+    *)    die "isp up|down|sh [cmd]|ip" ;;
+  esac
+}
+
+client_cmd() {
+  case "${1:-}" in
+    up)    helper_up lan-client "$client_mac" client \
+             --network "network=default,mac=$client_mac,model=virtio" \
+             --network "network=fgt-lan,mac=52:54:00:a2:00:10,model=virtio"
+           on lan-client "$client_mac" renew-lan || echo "No LAN lease yet: the FortiGate is not serving DHCP on port3. Retry with 'lab client renew'." ;;
+    down)  helper_down lan-client ;;
+    sh)    shift; on lan-client "$client_mac" "$@" ;;
+    ip)    mgmt_ip "$client_mac" ;;
+    renew) on lan-client "$client_mac" renew-lan ;;
+    *)     die "client up|down|sh [cmd]|ip|renew" ;;
+  esac
+}
+
+netem() {
+  local wan="${1:?wan1|wan2}"
+  [[ "$wan" == wan1 || "$wan" == wan2 ]] || die "wan1 or wan2"
+  case "${2:?delay|down|clear}" in
+    clear) on isp "$isp_mac" "tc qdisc del dev $wan root 2>/dev/null; true"; echo "CLEAR: $wan" ;;
+    down)  on isp "$isp_mac" "tc qdisc replace dev $wan root netem loss 100%"; echo "DOWN: $wan (100% loss)" ;;
+    *)     on isp "$isp_mac" "tc qdisc replace dev $wan root netem delay $2 ${3:+loss $3}"; echo "SHAPED: $wan delay $2${3:+ loss $3}" ;;
+  esac
+}
+
+status() {
+  virsh net-list --all | grep -E 'fgt-|default' || true
+  virsh list --all
+  if [[ -n "$(mgmt_ip "$isp_mac")" ]]; then
+    for w in wan1 wan2; do printf '%s: ' "$w"; on isp "$isp_mac" "tc qdisc show dev $w" 2>/dev/null | grep -o 'netem.*' || echo "no shaping"; done
+  else echo "isp: down (no shaping)"; fi
+  printf 'client lan: '; [[ -n "$(mgmt_ip "$client_mac")" ]] && { on lan-client "$client_mac" "ip -4 -o addr show lan | awk '{print \$4}'" 2>/dev/null | grep . || echo "no lease"; } || echo "down"
+}
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  net-up)   net_up ;;
+  net-down) net_down ;;
+  create)   create "$@" ;;
+  console)  exec virsh console "${1:?name}" ;;
+  ip)       port1_ip "${1:?name}" ;;
+  gui)      gui "$@" ;;
+  isp)      isp_cmd "$@" ;;
+  client)   client_cmd "$@" ;;
+  netem)    netem "$@" ;;
+  snapshot) virsh snapshot-create-as "${1:?name}" "${2:?label}" >/dev/null && echo "SNAPSHOT: $1 $2" ;;
+  reset)    virsh destroy "${1:?name}" &>/dev/null || true; virsh snapshot-revert "$1" "${2:?label}" && virsh start "$1" >/dev/null && echo "RESET: $1 to $2" ;;
+  destroy)  read -rp "Delete VM $1 and its disks? [y/N] " a; [[ "$a" == y ]] || exit 1
+            virsh destroy "$1" &>/dev/null || true; virsh undefine "$1" --remove-all-storage --snapshots-metadata ;;
+  status)   status ;;
+  ""|-h|--help) usage ;;
+  *) usage; exit 1 ;;
+esac

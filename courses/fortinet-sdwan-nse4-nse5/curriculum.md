@@ -48,11 +48,12 @@ Daily habits:
 Three tiers, cheapest first. Week 0 sets up tier 1 and decides on tier 2.
 
 1. **Free home lab.**
-   - Use the FortiGate-VM permanent trial license, on plain KVM/libvirt, Proxmox or GNS3, bridged to the CCNA lab's Linux hosts.
+   - Use the FortiGate-VM permanent trial license on plain KVM/libvirt, built by `labs/fortinet/` (two NAT WAN networks, an isolated LAN and a podman LAN client).
    - Trial limits: one VM per FortiCloud account, 1 vCPU / 2 GB, low encryption only, at most three interfaces, firewall policies and routes, no FortiGuard.
    - **The 8.0 risk:** the 8.0 Administration Guide still describes the permanent trial. However, a Fortinet staff answer (Sept 2026) says a trial VM can't be *upgraded* to 8.0, because the trial lacks the firmware-update entitlement. Another user reports an 8.0 VM showing "License Status: Invalid".
+   - **Result (2026-12-08):** a fresh FortiGate-VM 8.0.3 (build 0253) KVM image licensed as a permanent trial: License Status Valid. Use 8.0 for weeks 1-7; tier 2 is not needed for licensing.
    - Week 0 tests a *fresh* 8.0 VM image with the trial. If that fails, run 7.6 for the hands-on basics (most CLI is the same) and use tier 2 for 8.0-only features.
-   - Run a second VM on 7.6 for the SD-WAN weeks. Add a FortiManager-VM 7.6 with its free permanent trial (3 devices). When both are trials, put FortiManager in low-encryption mode first.
+   - The trial allows one VM per FortiCloud account, so run one FortiGate at a time: 8.0 for weeks 1-7, then decommission it and rebuild on 7.6 for the SD-WAN weeks. Add a FortiManager-VM 7.6 with its free permanent trial (3 devices) in week 8. When both are trials, put FortiManager in low-encryption mode first.
    - Use `tc netem` on the WAN links for latency, jitter and loss.
    - Before re-registering a rebuilt VM, decommission the old serial in FortiCloud.
    - Don't start with containerlab or EVE-NG. Containerlab's `fortinet_fortigate` kind is only tested with 7.0.14. Users report 7.6.3/7.6.4 images failing to boot on EVE-NG Community.
@@ -71,7 +72,7 @@ Three tiers, cheapest first. Week 0 sets up tier 1 and decides on tier 2.
    - Create a FortiCloud account.
    - Enroll in the free self-paced FortiOS 8.0 Administrator and SD-WAN Core Administrator courses on training.fortinet.com.
    - Turn every line of `objectives.md` into a card.
-   - Build tier 1 from *Lab tooling*: test a fresh FortiGate-VM 8.0 with the trial, build a 7.6 VM (port1 = WAN1, port2 = WAN2, port3 = LAN) and a FortiManager-VM trial.
+   - Build tier 1 from *Lab tooling* with `labs/fortinet/`: test a fresh FortiGate-VM 8.0 with the trial (port1 = WAN1, port2 = WAN2, port3 = LAN). Keep it if it licenses; otherwise run 7.6. FortiManager waits for week 8.
    - Decide on tier 2 before week 1.
    - Take a 20-question baseline quiz across the five NSE 4 domains.
 
@@ -254,7 +255,7 @@ Three tiers, cheapest first. Week 0 sets up tier 1 and decides on tier 2.
 
 ## Milestones
 
-- Week 0 (2026-12-07) — Accounts, courses, objective cards, lab build and 8.0 trial test. Done when: FortiCloud and Training Institute accounts exist; every objectives.md line is a card; the 8.0 trial result is recorded and the fallback chosen; 7.6 VM and FortiManager-VM boot and ping the CCNA lab hosts; tier 2 decision made; baseline quiz logged.
+- Week 0 (2026-12-07) — Accounts, courses, objective cards, lab build and 8.0 trial test. Done when: FortiCloud and Training Institute accounts exist; every objectives.md line is a card; the 8.0 trial result is recorded and the fallback chosen; the lab FortiGate boots, its GUI opens from another device, and the LAN client reaches it; tier 2 decision made; baseline quiz logged.
 - Week 1 (2026-12-14) — Initial configuration. Done when: N4-D1a: From a factory-reset VM, reach a working LAN with DHCP and safe admin access in under 20 minutes using CLI only.
 - Week 2 (2026-12-21) — Light week (holidays): firewall policies, tags and NAT. Done when: N4-D2a: From a debug flow trace, name the policy ID matched (or the deny) and the NAT applied.
 - Week 3 (2026-12-28) — Light week (holidays): authentication, SSO and logging. Done when: N4-D2b: explain a user-policy match from the auth list and debug flow. N4-D1b: given a log line, name its type, policy and why it was logged.

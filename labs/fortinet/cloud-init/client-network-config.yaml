@@ -1,0 +1,11 @@
+version: 2
+ethernets:
+  mgmt:
+    match: {macaddress: "52:54:00:a2:00:01"}
+    set-name: mgmt
+    dhcp4: true
+  lan:
+    match: {macaddress: "52:54:00:a2:00:10"}
+    set-name: lan
+    dhcp4: true
+    optional: true

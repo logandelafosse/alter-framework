@@ -39,6 +39,7 @@ A course folder, such as `courses/<topic-slug>`, and a session id. The session m
    - `success`: the answer is right, and the thinking holds up.
    - `partial`: part of it is right, or the answer is right for a wrong reason.
    - `fail`: the answer is wrong, or the learner did not know.
+   - A lab scenario answer (the turn ran `labs/fortinet/scenario.mjs run`) is `success` only when the learner's message shows the check printing `FIXED` and their answer names the scenario's `root_cause`. One of the two is `partial`; neither is `fail`.
    - Never change the other fields of a pre-filled entry: `message`, `date`, `cue`, `combined`, `constraint`, `confidence` and `hints` come from the tags and answer lines. Only change `node` where it is a `new:` id.
    - If a reply did not answer the question, for example the learner asked something back, delete that entry rather than guess.
 6. A log from before the session protocol has no tag lines, so the draft has no nodes and no evidence.

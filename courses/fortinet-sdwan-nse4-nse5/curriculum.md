@@ -51,6 +51,7 @@ Three tiers, cheapest first. Week 0 sets up tier 1 and decides on tier 2.
    - Use the FortiGate-VM permanent trial license on plain KVM/libvirt, built by `labs/fortinet/` (two NAT WAN networks, an isolated LAN and a podman LAN client).
    - Trial limits: one VM per FortiCloud account, 1 vCPU / 2 GB, low encryption only, at most three interfaces, firewall policies and routes, no FortiGuard.
    - **The 8.0 risk:** the 8.0 Administration Guide still describes the permanent trial. However, a Fortinet staff answer (Sept 2026) says a trial VM can't be *upgraded* to 8.0, because the trial lacks the firmware-update entitlement. Another user reports an 8.0 VM showing "License Status: Invalid".
+   - **Result (2026-12-08):** a fresh FortiGate-VM 8.0.3 (build 0253) KVM image licensed as a permanent trial: License Status Valid. Use 8.0 for weeks 1-7; tier 2 is not needed for licensing.
    - Week 0 tests a *fresh* 8.0 VM image with the trial. If that fails, run 7.6 for the hands-on basics (most CLI is the same) and use tier 2 for 8.0-only features.
    - The trial allows one VM per FortiCloud account, so run one FortiGate at a time: 8.0 for weeks 1-7, then decommission it and rebuild on 7.6 for the SD-WAN weeks. Add a FortiManager-VM 7.6 with its free permanent trial (3 devices) in week 8. When both are trials, put FortiManager in low-encryption mode first.
    - Use `tc netem` on the WAN links for latency, jitter and loss.

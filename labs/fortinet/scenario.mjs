@@ -6,7 +6,7 @@
 //   check     run the checks now: FIXED or STILL BROKEN (never shows the root cause)
 //
 // Usage: node labs/fortinet/scenario.mjs <validate|run|check> <course-dir> <scenario.json> [--vm fgt80] [--snapshot clean]
-// Needs: the VM's admin account to accept your SSH key (see README), and `lab client up` when a check runs on the client.
+// Needs: the VM's admin account to accept ~/.ssh/alter-lab.pub (see README), and `lab client up` when a check runs on the client.
 // Exit 0 on VALID / ran / FIXED, 1 on a failed validation or STILL BROKEN, 2 on usage, IO or lab errors.
 
 import { spawnSync } from 'node:child_process';
@@ -17,7 +17,8 @@ import { loadBox, readScenario } from '../../scripts/lib/scenario-box.mjs';
 
 const LAB = join(dirname(fileURLToPath(import.meta.url)), 'lab');
 const USAGE = 'node labs/fortinet/scenario.mjs <validate|run|check> <course-dir> <scenario.json> [--vm fgt80] [--snapshot clean]';
-const SSH_OPTS = ['-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=no', '-o', 'UserKnownHostsFile=/dev/null', '-o', 'LogLevel=ERROR', '-o', 'ConnectTimeout=5'];
+const SSH_KEY = process.env.FGT_SSH_KEY ?? join(process.env.HOME, '.ssh', 'alter-lab');
+const SSH_OPTS = ['-T', '-i', SSH_KEY, '-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=no', '-o', 'UserKnownHostsFile=/dev/null', '-o', 'LogLevel=ERROR', '-o', 'ConnectTimeout=5'];
 
 const args = process.argv.slice(2);
 function flag(name, fallback) {

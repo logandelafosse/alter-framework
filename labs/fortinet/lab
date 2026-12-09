@@ -44,20 +44,33 @@ net_down() {
   for n in "${networks[@]}"; do virsh net-destroy "$n" &>/dev/null && echo "DOWN: $n" || true; done
 }
 
+# libvirt's "default" pool writes into $images as the daemon, so nothing here needs sudo.
+pool_up() {
+  if ! virsh pool-info default &>/dev/null; then
+    virsh pool-define-as default dir --target "$images" >/dev/null
+    virsh pool-build default >/dev/null 2>&1 || true
+  fi
+  [[ "$(virsh pool-info default | awk '/^(State|État)/{print $2}')" =~ ^(running|en)$ ]] || virsh pool-start default >/dev/null
+  virsh pool-autostart default >/dev/null
+}
+
 create() {
-  local name="${1:?name}" src="${2:?image path}" disk="$images/$1.qcow2"
+  local name="${1:?name}" src="${2:?image path}" tmp
   virsh dominfo "$name" &>/dev/null && die "VM $name already exists"
   [[ -f "$src" ]] || die "no such image: $src"
-  if [[ "$src" == *.zip ]]; then
-    sudo sh -c "unzip -p '$src' fortios.qcow2 > '$disk'"
-  else
-    sudo cp "$src" "$disk"
-  fi
-  sudo qemu-img create -q -f qcow2 "$images/$name-log.qcow2" 30G
+  pool_up
+  tmp="$(mktemp --suffix=.qcow2)"
+  trap 'rm -f "$tmp"' RETURN
+  if [[ "$src" == *.zip ]]; then unzip -p "$src" fortios.qcow2 > "$tmp"; else cp "$src" "$tmp"; fi
+  virsh vol-create-as default "$name.qcow2" "$(stat -c %s "$tmp")" --format qcow2 >/dev/null
+  virsh vol-upload --pool default "$name.qcow2" "$tmp"
+  virsh vol-create-as default "$name-log.qcow2" 30G --format qcow2 >/dev/null
+  virsh pool-refresh default >/dev/null
   # port1 = WAN1, port2 = WAN2, port3 = LAN, in NIC order. The trial allows 1 vCPU / 2 GB.
   virt-install --name "$name" --import --noautoconsole \
     --vcpus 1 --memory 2048 --osinfo detect=on,require=off \
-    --disk "$disk,bus=virtio" --disk "$images/$name-log.qcow2,bus=virtio" \
+    --disk "vol=default/$name.qcow2,bus=virtio,driver.type=qcow2" \
+    --disk "vol=default/$name-log.qcow2,bus=virtio,driver.type=qcow2" \
     --network network=fgt-wan1,model=virtio \
     --network network=fgt-wan2,model=virtio \
     --network network=fgt-lan,model=virtio \

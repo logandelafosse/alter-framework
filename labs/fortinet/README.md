@@ -26,8 +26,8 @@ The lab for `courses/fortinet-sdwan-nse4-nse5`. A single FortiGate-VM trial runs
    labs/fortinet/lab gui fgt80           # open from any device on the LAN or Tailscale
    ```
    Sign in to the GUI with your FortiCloud account to activate the permanent trial. Then run `get system status` on the console. Record the result in the course's `progress.md`: the license is valid, or it shows *Invalid* and you fall back to 7.6 (`lab destroy fgt80`, then decommission its serial in FortiCloud before you register another).
-5. **SSH key for the scenario runner:** on the console, `config system admin`, `edit admin`, `set ssh-public-key1 "<contents of ~/.ssh/id_ed25519.pub>"`, `end`. Check it with `ssh admin@$(labs/fortinet/lab ip fgt80) get system status`.
-6. **Baseline:** shut the VM down, `lab snapshot fgt80 clean`. Later, `lab reset fgt80 clean` takes you back. Scenarios start from this snapshot, so keep it at port1 DHCP plus the SSH key.
+5. **SSH key for the scenario runner:** on the console, `config system admin`, `edit admin`, `set ssh-public-key1 "<contents of ~/.ssh/alter-lab.pub>"`, `end`. Make the key once with `ssh-keygen -t ed25519 -N "" -C lab -f ~/.ssh/alter-lab`. Its public key fits on one line; FortiOS rejects a key split across lines, which is what a copy from a phone does to a long RSA key. Check it with `ssh -i ~/.ssh/alter-lab admin@$(labs/fortinet/lab ip fgt80) get system status`.
+6. **Baseline:** shut the VM down, `lab snapshot fgt80 clean`. Later, `lab reset fgt80 clean` takes you back. Before the snapshot, turn off CLI paging (`config system console`, `set output standard`, `end`), or `--More--` cuts off long output the scenario checks read. Scenarios start from this snapshot, so keep it at port1 DHCP, the SSH key and paging off.
 
 ## Lab scenarios
 

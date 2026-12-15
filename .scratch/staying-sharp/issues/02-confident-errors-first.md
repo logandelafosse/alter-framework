@@ -1,6 +1,6 @@
 # Confident errors come back first
 
-Status: ready-for-agent
+Status: resolved
 
 ## What to build
 
@@ -19,13 +19,15 @@ No agent change: Practice already takes node order from the script.
 
 ## Acceptance criteria
 
-- [ ] A `transferred` node failed yesterday at confidence 80 is due today and sorts ahead of a node 5 days overdue.
-- [ ] The same failure at confidence 40 follows the normal 7-day interval.
-- [ ] A later effective success clears the surprise.
-- [ ] Evidence with `confidence: null` never marks a node surprised.
+- [x] A `transferred` node failed yesterday at confidence 80 is due today and sorts ahead of a node 5 days overdue.
+- [x] The same failure at confidence 40 follows the normal 7-day interval.
+- [x] A later effective success clears the surprise.
+- [x] Evidence with `confidence: null` never marks a node surprised.
 
 ## Blocked by
 
 None.
 
 ## Comments
+
+- 2026-12-15: `practice.ts` marks a node `surprised` when its last graded evidence is a confident miss (confidence >= `HIGH_CONFIDENCE` = 70) with no effective success after it. Such a node is due one day later and sorts first. `isEffectiveSuccess` is now exported from `status.ts`. Six new tests in `practice.test.ts`. Pedagogy skill and `architecture.md` updated.

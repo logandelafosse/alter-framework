@@ -30,6 +30,7 @@ ALTER handles the work around learning (finding sources, planning, scheduling, b
 - **Productive failure** — let the learner try to solve a problem before the canonical method is taught, then consolidate. *Citation: Kapur (2008).*
 - **Contingent help (least help first)** — give the smallest hint that might work; give more only after the learner fails, and less again after they succeed. *Citation: Wood, Bruner & Ross (1976); Wood & Middleton (1975).*
 - **Calibration and illusions of knowing** — learners judge their own knowledge badly, usually too high, and stop studying too early. Ask for a confidence rating, then compare it with the result. *Citation: Koriat & Bjork (2005); Dunlosky & Rawson (2012).*
+- **Hypercorrection** — errors made with high confidence are corrected more readily than low-confidence ones, so bring them back soon. The "expectation failure" moment: the learner was sure, and was wrong. *Citation: Butterfield & Metcalfe (2001).*
 - **Varied practice and transfer** — practice the same idea across varied cases and contexts, and compare cases, so it carries over to new ones. *Citation: Kerr & Booth (1978); Gick & Holyoak (1983).*
 - **Expertise reversal** — methods that help novices, such as worked examples and full guidance, stop helping or hurt as expertise grows. Fade support as the learner improves. *Citation: Kalyuga, Ayres, Chandler & Sweller (2003).*
 

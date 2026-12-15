@@ -4,7 +4,7 @@ import type { Evidence, Status } from './types.ts';
 // Evidence with hints === HINT_LADDER means the answer was given: it counts as a fail.
 export const HINT_LADDER = 4;
 
-function isEffectiveSuccess(e: Evidence): boolean {
+export function isEffectiveSuccess(e: Evidence): boolean {
   return e.outcome === 'success' && e.hints < HINT_LADDER;
 }
 

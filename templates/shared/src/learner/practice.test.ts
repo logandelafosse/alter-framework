@@ -64,6 +64,54 @@ describe('dueNodes', () => {
       dueNodes(graph, [evidence({ node: 'hash-ring', date: '2026-12-07', outcome: 'success' })], '2026-12-10').map((r) => r.id),
     ).toContain('hash-ring');
   });
+
+  describe('confident errors', () => {
+    const history = (failure: Partial<Evidence>): Evidence[] => [
+      evidence({ node: 'hash-ring', date: '2026-12-01', outcome: 'success', cue: 'new' }),
+      evidence({ node: 'key-movement', date: '2026-12-02', outcome: 'success' }),
+      evidence({ node: 'node-owns-arc', date: '2026-12-10', outcome: 'success' }),
+      evidence({ node: 'hash-ring', date: '2026-12-09', outcome: 'fail', ...failure }),
+    ];
+
+    it('brings a high-confidence failure back the next day, ahead of an overdue node', () => {
+      const rows = dueNodes(graph, history({ confidence: 80 }), '2026-12-10');
+      expect(rows.map((r) => [r.id, r.surprised])).toEqual([
+        ['hash-ring', true],
+        ['key-movement', false],
+      ]);
+    });
+
+    it('leaves a low-confidence failure on its status interval', () => {
+      const rows = dueNodes(graph, history({ confidence: 40 }), '2026-12-10');
+      expect(rows.map((r) => r.id)).toEqual(['key-movement']);
+    });
+
+    it('never counts a missing confidence as a surprise', () => {
+      const rows = dueNodes(graph, history({ confidence: null }), '2026-12-10');
+      expect(rows.map((r) => r.id)).toEqual(['key-movement']);
+    });
+
+    it('treats a confident partial, or a success only after the full answer, as a surprise', () => {
+      for (const failure of [{ outcome: 'partial' as const }, { outcome: 'success' as const, hints: 4 }]) {
+        const rows = dueNodes(graph, history({ confidence: 90, ...failure }), '2026-12-10');
+        expect(rows[0]).toMatchObject({ id: 'hash-ring', surprised: true });
+      }
+    });
+
+    it('waits at least a day after the surprise', () => {
+      const rows = dueNodes(graph, history({ confidence: 80, date: '2026-12-10' }), '2026-12-10');
+      expect(rows.map((r) => r.id)).toEqual(['key-movement']);
+    });
+
+    it('clears the surprise after a later effective success', () => {
+      const evidenceList = [
+        ...history({ confidence: 80, date: '2026-12-08' }),
+        evidence({ node: 'hash-ring', date: '2026-12-09', outcome: 'success' }),
+      ];
+      const rows = dueNodes(graph, evidenceList, '2026-12-10');
+      expect(rows.map((r) => r.id)).toEqual(['key-movement']);
+    });
+  });
 });
 
 describe('controlsAfter', () => {

@@ -1,5 +1,5 @@
 import type { Cue, Evidence, Graph, Outcome } from './types.ts';
-import { status } from './status.ts';
+import { isEffectiveSuccess, status } from './status.ts';
 
 // Practice spacing from architecture.md. A node is due when the days since its last
 // evidence are at least this interval. A node with no evidence is due.
@@ -9,6 +9,11 @@ export const PRACTICE_INTERVAL = {
   transferred: 7,
   automatic: 21,
 } as const;
+
+// A miss at or above this confidence is a surprise (the hypercorrection effect): it comes back after
+// one day, ahead of every other due node, whatever the node's status interval.
+export const HIGH_CONFIDENCE = 70;
+const SURPRISE_INTERVAL = 1;
 
 const MAX_COMBINED = 3;
 const BAND_WINDOW = 10;
@@ -22,6 +27,7 @@ export interface DueNode {
   lastSeen: string | null;
   daysSince: number | null;
   overdue: number;
+  surprised: boolean;
 }
 
 export interface Controls {
@@ -47,7 +53,15 @@ export function daysBetween(from: string, to: string): number {
   return Math.floor((b - a) / 86_400_000);
 }
 
-/** Due nodes, most overdue first. Never-seen nodes sort ahead of seen ones. */
+/** The node's last graded evidence, if it was a confident miss with no effective success after it. */
+function surpriseDate(mine: readonly Evidence[]): string | null {
+  const last = mine.reduce<Evidence | null>((latest, e) => (latest === null || e.date >= latest.date ? e : latest), null);
+  if (last === null || isEffectiveSuccess(last)) return null;
+  if (last.confidence === null || last.confidence < HIGH_CONFIDENCE) return null;
+  return last.date;
+}
+
+/** Due nodes: surprised first, then most overdue. Never-seen nodes sort ahead of seen ones. */
 export function dueNodes(graph: Graph, evidence: readonly Evidence[], today: string): DueNode[] {
   const due: DueNode[] = [];
   for (const node of graph.nodes) {
@@ -55,11 +69,19 @@ export function dueNodes(graph: Graph, evidence: readonly Evidence[], today: str
     const lastSeen = mine.map((e) => e.date).sort().at(-1) ?? null;
     const nodeStatus = status(node.id, evidence);
     const daysSince = lastSeen === null ? null : daysBetween(lastSeen, today);
+    const surprise = surpriseDate(mine);
+    const surprised = surprise !== null && daysBetween(surprise, today) >= SURPRISE_INTERVAL;
     const overdue = daysSince === null ? Number.POSITIVE_INFINITY : daysSince - PRACTICE_INTERVAL[nodeStatus];
-    if (overdue < 0) continue;
-    due.push({ id: node.id, status: nodeStatus, lastSeen, daysSince, overdue });
+    if (overdue < 0 && !surprised) continue;
+    due.push({ id: node.id, status: nodeStatus, lastSeen, daysSince, overdue, surprised });
   }
-  due.sort((a, b) => b.overdue - a.overdue || (a.lastSeen ?? '').localeCompare(b.lastSeen ?? '') || a.id.localeCompare(b.id));
+  due.sort(
+    (a, b) =>
+      Number(b.surprised) - Number(a.surprised) ||
+      b.overdue - a.overdue ||
+      (a.lastSeen ?? '').localeCompare(b.lastSeen ?? '') ||
+      a.id.localeCompare(b.id),
+  );
   return due;
 }
 

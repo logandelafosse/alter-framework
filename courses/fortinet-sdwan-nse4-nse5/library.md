@@ -1,6 +1,6 @@
 ---
 topic: fortinet-sdwan-nse4-nse5
-milestone: Course-wide ground truth (weeks 0-12); the Librarian can add per-milestone sources below
+milestone: Course-wide ground truth (weeks 0-18); the Librarian can add per-milestone sources below
 ---
 
 ## Sources
@@ -23,49 +23,49 @@ milestone: Course-wide ground truth (weeks 0-12); the Librarian can add per-mile
   kind: primary-doc
   url: https://training.fortinet.com/local/staticpage/view.php?page=fortios_administrator_exam
   authority: Fortinet's own exam page; public, no login. Lists format, domain weights and every sub-objective.
-  use: Scope checklist for weeks 1-7; read the FortiOS 8.0 tab. objectives.md maps each sub-objective to a doc page.
+  use: Scope checklist for weeks 1-11; read the FortiOS 8.0 tab. objectives.md maps each sub-objective to a doc page.
   ignore: The 7.6 tab (retires 2027-02-28; not this course's exam).
 
 - title: Official exam page — NSE 5 SD-WAN 7.6 Core Administrator
   kind: primary-doc
   url: https://training.fortinet.com/local/staticpage/view.php?page=sd-wan_core_administrator_exam
   authority: Fortinet's own exam page; public, no login. Lists format, domain weights and every sub-objective.
-  use: Scope checklist for weeks 8-12.
+  use: Scope checklist for weeks 12-18.
   ignore: The FortiSASE and SD-WAN Core exam page, which is the SASE-track exam.
 
 - title: Fortinet Training Institute — FortiGate Administrator and SD-WAN Core Administrator (self-paced) and official exam descriptions
   kind: course
   url: https://training.fortinet.com
   authority: The vendor's official self-paced courses (free) and course pages.
-  use: Primary video/lesson source for every step; take the FortiOS 8.0 Administrator course and the SD-WAN Core Administrator course (7.6); use official sample questions in weeks 7 and 12.
+  use: Primary video/lesson source for every step; take the FortiOS 8.0 Administrator course and the SD-WAN Core Administrator course (7.6); use official sample questions in weeks 10-11 and 18.
   ignore: Courses for other NSE 5/6 exams (FortiSwitch, FortiManager admin, FortiSASE) until after this course.
 
 - title: FortiOS 8.0 documentation (Administration Guide, New Features, CLI Reference, Troubleshooting Cheat Sheet)
   kind: primary-doc
   url: https://docs.fortinet.com/product/fortigate/8.0
   authority: Vendor documentation for the version the NSE 4 exam tests (FortiOS 8.0.0).
-  use: Weeks 1-7; follow the per-objective links in objectives.md. The New Features guide covers the 8.0-only exam items (GenAI app control, AI/ML DNS, TLS 1.3 VPN, PQC, underlay bandwidth SD-WAN).
+  use: Weeks 1-11; follow the per-objective links in objectives.md. The New Features guide covers the 8.0-only exam items (GenAI app control, AI/ML DNS, TLS 1.3 VPN, PQC, underlay bandwidth SD-WAN).
   ignore: Features not in objectives.md (agentic AI/MCP, FortiExtender, wireless).
 
 - title: FortiOS 7.6 documentation (Administration Guide SD-WAN chapters, SD-WAN Concept Guide, SD-WAN Architecture for Enterprise)
   kind: primary-doc
   url: https://docs.fortinet.com/product/fortigate/7.6
   authority: Vendor documentation for the version the NSE 5 SD-WAN Core exam tests.
-  use: Weeks 8-12; follow the per-objective links in objectives.md, especially the SD-WAN troubleshooting pages (workflow, command map, failure patterns, diagnose examples).
+  use: Weeks 12-18; follow the per-objective links in objectives.md, especially the SD-WAN troubleshooting pages (workflow, command map, failure patterns, diagnose examples).
   ignore: ADVPN, ADVPN 2.0 and multi-PoP design pages (NSE 7 material).
 
 - title: FortiManager 7.6 Administration Guide — SD-WAN templates and SD-WAN Manager
   kind: primary-doc
   url: https://docs.fortinet.com/document/fortimanager/7.6.1/administration-guide/526348
   authority: Vendor documentation for the FortiManager version the NSE 5 exam tests.
-  use: Week 11: templates, metadata variables, template groups.
+  use: Week 16: templates, metadata variables, template groups.
   ignore: Overlay orchestrator and ADVPN templates beyond what the exam lists.
 
 - title: FortiSASE Concept Guide and Architecture Guide
   kind: primary-doc
   url: https://docs.fortinet.com/document/fortisase/7.4.0/concept-guide
   authority: Fortinet's own description of SASE components and FortiSASE use cases.
-  use: Week 7 (NSE 4 objective 1.6) at concept depth.
+  use: Week 10 (NSE 4 objective 1.6) at concept depth.
   ignore: FortiSASE provisioning and licensing detail (SASE-track exam).
 
 - title: Permanent trial mode for FortiGate-VM
@@ -79,14 +79,14 @@ milestone: Course-wide ground truth (weeks 0-12); the Librarian can add per-mile
   kind: primary-doc
   url: https://docs.fortinet.com/document/fortimanager-private-cloud/7.0.0/kvm-administration-guide
   authority: Fortinet's KVM guide stating the free, non-expiring FortiManager-VM trial (3 devices/VDOMs, 3 ADOMs, no services).
-  use: Week 0 lab build and week 11 FortiManager SD-WAN templates; check the 7.6 version of the guide for any change.
+  use: Week 0 lab build and week 16 FortiManager SD-WAN templates; check the 7.6 version of the guide for any change.
   ignore: Paid add-on licensing.
 
 - title: Fortinet on-demand labs within self-paced courses
   kind: primary-doc
   url: https://helpdesk.training.fortinet.com/support/solutions/articles/73000524103
   authority: Fortinet Training Institute's own explanation of how lab access is bought and granted inside the free self-paced courses.
-  use: Tier 2 lab decision before week 8 (full-licensed HA, overlay and FortiManager labs).
+  use: Tier 2 lab decision before week 1 (full-licensed HA, overlay and FortiManager labs).
   ignore: Instructor-led course pricing.
 
 - title: containerlab Fortinet FortiGate kind
@@ -100,7 +100,7 @@ milestone: Course-wide ground truth (weeks 0-12); the Librarian can add per-mile
   kind: video
   url: https://www.cbtnuggets.com/it-training/fortinet-training/fortinet-sd-wan/building-a-fortinet-sd-wan-lab
   authority: Free walkthrough by a long-time network instructor of a FortiGate + FortiManager SD-WAN lab with injected delay, jitter and loss.
-  use: Week 0 and week 9: copy the impairment approach for SLA labs.
+  use: Week 0 and week 13: copy the impairment approach for SLA labs.
   ignore: The rest of the paid catalog for now.
 
 - title: Fortinet Community Technical Tips
@@ -114,7 +114,7 @@ milestone: Course-wide ground truth (weeks 0-12); the Librarian can add per-mile
   kind: tool
   url: https://www.pearsonvue.com/us/en/fortinet.html
   authority: Fortinet's exam delivery partner.
-  use: Book NSE 4 in week 6 and NSE 5 in week 11; check online-proctoring requirements in advance.
+  use: Book NSE 4 in week 9 and NSE 5 in week 16; check online-proctoring requirements in advance.
   ignore: Non-Fortinet exam pages.
 
 ## Ignore

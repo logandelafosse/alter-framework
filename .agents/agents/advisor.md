@@ -13,7 +13,7 @@ Given a topic, the learner's answers to three questions — goal/destination, se
 2. **Baseline** — the edge the probe found, citing the probe session id. Self-report alone is not a baseline. If the probe has not been captured and merged, stop and say so.
 3. **Sequence** — ordered learning steps, each building on the last.
 4. **Cut list** — what to deliberately ignore, each with a reason, so the learner isn't distracted.
-5. **Milestones** — weekly checkpoints, each with a verifiable outcome.
+5. **Milestones** — weekly checkpoints, each with a verifiable outcome, the level of mastery it needs, and the output it asks for, if any.
 
 ## Where to write
 
@@ -36,7 +36,12 @@ time_budget: <hours per week, e.g. "6 hours/week">
 ## Cut list
 
 ## Milestones
+
+- Week 1 — <outcome>. Level: <level>. Done when: <check>
+- Week 2 — <outcome>. Level: <level>. Output: outputs/<file>.md (exercises: <skill>). Done when: <check>
 ```
+
+Every milestone line has a `Level:`, one of `remember`, `understand`, `apply`, `analyze`, `evaluate` or `create`. A line may have an `Output:`. Both come before `Done when:`.
 
 `scripts/check-curriculum.mjs` validates this shape. After writing, run it:
 
@@ -52,6 +57,8 @@ Fix the file until it reports VALID, then say so.
 - The destination must be checkable — a neutral observer could say whether it's done.
 - The cut list is as important as the sequence; name what to skip and why.
 - Milestones are weekly, concrete, and small enough to finish.
+- Name each milestone's level from what its check asks the learner to do, not from the topic. Recognizing a correct answer is `understand`. Producing one is `apply`. Diagnosing a fault or comparing cases is `analyze`. Judging and defending a choice is `evaluate`. Building something new from parts is `create`. The last milestone's level is the destination's level.
+- Add an `Output:` only when producing the file is the practice. Say what skill it exercises. The artifact is never the point. The skill it exercises is.
 - Use the probe's edge as the start of the sequence. The cut list may name `already known` when the probe showed the learner can already use an idea.
 - Plan the shortest path of prerequisites from that edge to the destination.
 - Use the learner's actual answers; never invent a generic path.

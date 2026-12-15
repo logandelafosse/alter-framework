@@ -1,6 +1,6 @@
 # Milestones name a Bloom level and an output's purpose
 
-Status: ready-for-agent
+Status: resolved
 
 ## What to build
 
@@ -33,13 +33,15 @@ Every milestone states the level of mastery it needs. A milestone that asks for 
 
 ## Acceptance criteria
 
-- [ ] A milestone line without `Level:` fails `check-curriculum.mjs` and names the line.
-- [ ] `Level: comprehend` fails, listing the six allowed words.
-- [ ] `milestone-gate.mjs` blocks a line whose `Output:` file is missing.
-- [ ] Every committed course passes `check-box.mjs`.
+- [x] A milestone line without `Level:` fails `check-curriculum.mjs` and names the line.
+- [x] `Level: comprehend` fails, listing the six allowed words.
+- [x] `milestone-gate.mjs` blocks a line whose `Output:` file is missing.
+- [x] Every committed course passes `check-box.mjs`.
 
 ## Blocked by
 
 None.
 
 ## Comments
+
+- 2026-12-15: `learner/curriculum.ts` holds the checker (`checkCurriculum`, `parseMilestoneLine`, `milestoneLines`, `BLOOM_LEVELS`). `check-curriculum.mjs` is a thin wrapper. `milestone-gate.mjs` blocks a line with no valid `Level:` or a missing `Output:` file (`gate-cli.test.ts`). Main had three committed courses, not two. I added levels to all 49 milestone lines in `ccna-200-301-v2`, `fortinet-sdwan-nse4-nse5` and `postgresql`, in both `curriculum.md` and `progress.md`, by reading each line's `Done when:`. I did this myself rather than through the Advisor agent. Only `postgresql` Week 9 (the incident note) got an `Output:`. Fixtures updated. Advisor, Orchestrator, Editor, pedagogy skill and `docs/box.md` updated.

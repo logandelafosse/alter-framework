@@ -32,6 +32,7 @@ ALTER handles the work around learning (finding sources, planning, scheduling, b
 - **Calibration and illusions of knowing** — learners judge their own knowledge badly, usually too high, and stop studying too early. Ask for a confidence rating, then compare it with the result. *Citation: Koriat & Bjork (2005); Dunlosky & Rawson (2012).*
 - **Hypercorrection** — errors made with high confidence are corrected more readily than low-confidence ones, so bring them back soon. The "expectation failure" moment: the learner was sure, and was wrong. *Citation: Butterfield & Metcalfe (2001).*
 - **Varied practice and transfer** — practice the same idea across varied cases and contexts, and compare cases, so it carries over to new ones. *Citation: Kerr & Booth (1978); Gick & Holyoak (1983).*
+- **Bloom's taxonomy (revised)** — name the level of mastery, not only the topic: remember, understand, apply, analyze, evaluate, create. Learners overestimate their level, typically by mistaking understanding a worked solution for being able to produce one. *Citation: Bloom (1956); Anderson & Krathwohl (2001).*
 - **Expertise reversal** — methods that help novices, such as worked examples and full guidance, stop helping or hurt as expertise grows. Fade support as the learner improves. *Citation: Kalyuga, Ayres, Chandler & Sweller (2003).*
 
 ## Rules for building learning apps

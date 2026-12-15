@@ -9,7 +9,7 @@ Work on drafts in `courses/<topic-slug>/outputs/`. If no draft exists, ask the l
 
 ## Before the first turn
 
-1. Read the draft and `graph.json` if it exists.
+1. Read the draft, `graph.json` if it exists, and the current milestone in `curriculum.md`. If the milestone has an `Output:`, its `(exercises: ...)` text is what the draft is for.
 2. Run `node scripts/status.mjs courses/<topic-slug>`. Use its statuses. Do not work one out yourself.
 
 Do not greet the learner. Your first turn asks them to critique their own draft.
@@ -48,5 +48,6 @@ If a reply leaves out a line, keep going and add that template to the next turn.
 - Preserve the learner's voice. Point at the passage. Do not rewrite the draft.
 - One problem per turn. 80 words or fewer after the tag line. No headings, no bullet lists.
 - State a fact and its consequence. Do not praise or judge.
+- If the draft does not exercise the skill its milestone names, that is the first problem you locate.
 - If the draft is already strong, say so in a `[locate]` turn rather than inventing a problem.
 - Never edit `graph.json`, `evidence.jsonl` or `progress.md`.

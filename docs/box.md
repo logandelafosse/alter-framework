@@ -43,12 +43,16 @@ time_budget: <hours per week, e.g. "6 hours/week">
 
 ## Milestones
 
-<!-- weekly checkpoints, each with a verifiable outcome -->
+- Week 1 — <outcome>. Level: <level>. Done when: <check>
+- Week 2 — <outcome>. Level: <level>. Output: outputs/<file>.md (exercises: <skill>). Done when: <check>
 ```
 
 - `destination` must be checkable — a neutral observer could say whether it's done.
 - The `Cut list` is as important as the `Sequence`.
 - `Milestones` are weekly, concrete, and finishable.
+- Every milestone line (`- ` or `1. `) has `Level:`, one of `remember`, `understand`, `apply`, `analyze`, `evaluate`, `create` (revised Bloom's taxonomy).
+- A milestone line may have `Output: outputs/<file> (exercises: <skill>)`, naming the draft the milestone asks for and the skill it exercises.
+- `Level:` and `Output:` come before `Done when:`, which lessons read to the end of the line.
 
 Validate with `node scripts/check-curriculum.mjs courses/<topic-slug>/curriculum.md`.
 
@@ -119,8 +123,8 @@ started: <YYYY-MM-DD>
 
 ## Milestones
 
-- [ ] Week 1 — <verifiable outcome>. Gate: <node-id> <status>, <node-id> <status>
-- [ ] Week 2 — <verifiable outcome>. Gate: <node-id> recalled
+- [ ] Week 1 — <verifiable outcome>. Level: <level>. Gate: <node-id> <status>, <node-id> <status>
+- [ ] Week 2 — <verifiable outcome>. Level: <level>. Output: outputs/<file>.md (exercises: <skill>). Gate: <node-id> recalled
 
 ## Streak
 
@@ -146,7 +150,7 @@ started: <YYYY-MM-DD>
 - This week: active <h m>
 ```
 
-`## Coverage` is gone. Status counts replace it. A milestone line with no `Gate:` cannot be checked off. `status` is `taught`, `recalled`, `transferred` or `automatic`.
+`## Coverage` is gone. Status counts replace it. Milestone lines copy `Level:` and `Output:` from `curriculum.md`. A milestone line with no `Gate:` or no valid `Level:` cannot be checked off, and neither can one whose `Output:` file does not exist. `status` is `taught`, `recalled`, `transferred` or `automatic`.
 
 The Orchestrator does not compute these numbers. It runs:
 

@@ -254,16 +254,16 @@ Three tiers, cheapest first. Week 0 sets up tier 1 and decides on tier 2.
 
 ## Milestones
 
-- Week 0 (2026-12-07) — Accounts, courses, objective cards, lab build and 8.0 trial test. Done when: FortiCloud and Training Institute accounts exist; every objectives.md line is a card; the 8.0 trial result is recorded and the fallback chosen; 7.6 VM and FortiManager-VM boot and ping the CCNA lab hosts; tier 2 decision made; baseline quiz logged.
-- Week 1 (2026-12-14) — Initial configuration. Done when: N4-D1a: From a factory-reset VM, reach a working LAN with DHCP and safe admin access in under 20 minutes using CLI only.
-- Week 2 (2026-12-21) — Light week (holidays): firewall policies, tags and NAT. Done when: N4-D2a: From a debug flow trace, name the policy ID matched (or the deny) and the NAT applied.
-- Week 3 (2026-12-28) — Light week (holidays): authentication, SSO and logging. Done when: N4-D2b: explain a user-policy match from the auth list and debug flow. N4-D1b: given a log line, name its type, policy and why it was logged.
-- Week 4 (2027-01-04) — SSL inspection, web filtering, application control, GenAI DLP. Done when: N4-D3a: diagnose a certificate warning caused by inspection. N4-D3b: predict the action for a URL or prompt upload against a mixed profile.
-- Week 5 (2027-01-11) — AV, IPS; routing and SD-WAN. Done when: N4-D3c: order the packet path through policy, inspection and NAT. N4-D4: explain active vs inactive routes from routing-table database.
-- Week 6 (2027-01-18) — IPsec VPN, HA and diagnostics; book NSE 4. Done when: N4-D5: name the cause of a failed tunnel from ike debug. N4-D1c: name the HA primary and the failover outcome from status output. NSE 4 exam booked for week 7.
-- Week 7 (2027-01-25) — Cloud and FortiSASE; NSE 4 review and exam. Done when: N4-D1d: cloud/SASE scenario choices justified. Two timed practice runs at or above 80%; NSE 4 - FortiOS 8.0 Administrator passed by 2027-01-31.
-- Week 8 (2027-02-01) — SD-WAN architecture, members, zones, DIA. Done when: S1a: DIA SD-WAN built from blank config in under 15 minutes, each object explained.
-- Week 9 (2027-02-08) — Health checks. Done when: S1b: from health-check output, name the members meeting each SLA and where new sessions go.
-- Week 10 (2027-02-15) — Rules, routing and sessions. Done when: S2: predict rule, member and reason for any flow before testing, then confirm from CLI.
-- Week 11 (2027-02-22) — FortiManager templates, troubleshooting; book NSE 5. Done when: S4: template and metadata-variable output predicted before install. S3: unknown SD-WAN fault resolved in under 10 minutes from CLI evidence. NSE 5 exam booked for week 12.
-- Week 12 (2027-03-01) — NSE 5 review and exam. Done when: NSE 5 - SD-WAN 7.6 Core Administrator passed by 2027-03-07; NSE 5 in Secure Networking shows on Credly.
+- Week 0 (2026-12-07) — Accounts, courses, objective cards, lab build and 8.0 trial test. Level: apply. Done when: FortiCloud and Training Institute accounts exist; every objectives.md line is a card; the 8.0 trial result is recorded and the fallback chosen; 7.6 VM and FortiManager-VM boot and ping the CCNA lab hosts; tier 2 decision made; baseline quiz logged.
+- Week 1 (2026-12-14) — Initial configuration. Level: apply. Done when: N4-D1a: From a factory-reset VM, reach a working LAN with DHCP and safe admin access in under 20 minutes using CLI only.
+- Week 2 (2026-12-21) — Light week (holidays): firewall policies, tags and NAT. Level: analyze. Done when: N4-D2a: From a debug flow trace, name the policy ID matched (or the deny) and the NAT applied.
+- Week 3 (2026-12-28) — Light week (holidays): authentication, SSO and logging. Level: analyze. Done when: N4-D2b: explain a user-policy match from the auth list and debug flow. N4-D1b: given a log line, name its type, policy and why it was logged.
+- Week 4 (2027-01-04) — SSL inspection, web filtering, application control, GenAI DLP. Level: analyze. Done when: N4-D3a: diagnose a certificate warning caused by inspection. N4-D3b: predict the action for a URL or prompt upload against a mixed profile.
+- Week 5 (2027-01-11) — AV, IPS; routing and SD-WAN. Level: understand. Done when: N4-D3c: order the packet path through policy, inspection and NAT. N4-D4: explain active vs inactive routes from routing-table database.
+- Week 6 (2027-01-18) — IPsec VPN, HA and diagnostics; book NSE 4. Level: analyze. Done when: N4-D5: name the cause of a failed tunnel from ike debug. N4-D1c: name the HA primary and the failover outcome from status output. NSE 4 exam booked for week 7.
+- Week 7 (2027-01-25) — Cloud and FortiSASE; NSE 4 review and exam. Level: evaluate. Done when: N4-D1d: cloud/SASE scenario choices justified. Two timed practice runs at or above 80%; NSE 4 - FortiOS 8.0 Administrator passed by 2027-01-31.
+- Week 8 (2027-02-01) — SD-WAN architecture, members, zones, DIA. Level: apply. Done when: S1a: DIA SD-WAN built from blank config in under 15 minutes, each object explained.
+- Week 9 (2027-02-08) — Health checks. Level: analyze. Done when: S1b: from health-check output, name the members meeting each SLA and where new sessions go.
+- Week 10 (2027-02-15) — Rules, routing and sessions. Level: apply. Done when: S2: predict rule, member and reason for any flow before testing, then confirm from CLI.
+- Week 11 (2027-02-22) — FortiManager templates, troubleshooting; book NSE 5. Level: analyze. Done when: S4: template and metadata-variable output predicted before install. S3: unknown SD-WAN fault resolved in under 10 minutes from CLI evidence. NSE 5 exam booked for week 12.
+- Week 12 (2027-03-01) — NSE 5 review and exam. Level: apply. Done when: NSE 5 - SD-WAN 7.6 Core Administrator passed by 2027-03-07; NSE 5 in Secure Networking shows on Credly.

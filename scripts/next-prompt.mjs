@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Print the next practice prompt tag. The Practice agent runs this instead of choosing
-// difficulty itself.
+// difficulty itself. A critique prompt adds a second line, FLAW yes|no: whether the worked answer
+// the agent shows has a planted flaw. It is never part of the tag.
 // Usage: node scripts/next-prompt.mjs <course-dir> [--outcomes success,fail] [--constraints timed,no-reference] [--nodes <id-or-handle>,...] [--today YYYY-MM-DD]
 // Exit 0 and print the tag, or NOTHING DUE. Exit 1 if the graph or evidence is invalid. Exit 2 on usage or IO error.
 
@@ -109,3 +110,5 @@ if (!prompt) {
   process.exit(0);
 }
 console.log(practiceTag(prompt));
+// The agent follows this line and never copies it into the tag.
+if (prompt.flaw !== null) console.log(`FLAW ${prompt.flaw ? 'yes' : 'no'}`);

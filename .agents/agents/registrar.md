@@ -41,7 +41,9 @@ A course folder, such as `courses/<topic-slug>`, and a session id. The session m
    - `success`: the answer is right, and the thinking holds up.
    - `partial`: part of it is right, or the answer is right for a wrong reason.
    - `fail`: the answer is wrong, or the learner did not know.
-   - Never change the other fields of a pre-filled entry: `message`, `date`, `cue`, `combined`, `constraint`, `confidence` and `hints` come from the tags and answer lines. Only change `node` where it is a `new:` id.
+   - For an `author` entry (`task: "author"`): `success` when the learner's question needs the idea to answer, cannot be answered by restating the node's statement, and its key is right. `partial` when it can be answered by recall alone, or the key is wrong. `fail` when there is no usable question.
+   - For a `critique` entry (`task: "critique"`): `success` when the verdict is right (flaw or no flaw) and, for a flaw, the learner locates it and says why it is wrong. `partial` when the verdict is right but the location or reason is wrong or missing. `fail` when the verdict is wrong.
+   - Never change the other fields of a pre-filled entry: `message`, `date`, `cue`, `combined`, `constraint`, `confidence`, `hints` and `task` come from the tags and answer lines. Only change `node` where it is a `new:` id.
    - If a reply did not answer the question, for example the learner asked something back, delete that entry rather than guess.
 6. A log from before the session protocol has no tag lines, so the draft has no nodes and no evidence.
    - Extract nodes and links from it as in steps 3 and 4.

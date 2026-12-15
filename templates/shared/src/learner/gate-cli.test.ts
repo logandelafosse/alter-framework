@@ -35,10 +35,17 @@ describe('scripts/milestone-gate.mjs', () => {
 
   it('blocks a line whose output file is missing, and allows it once the file exists', () => {
     const dir = course();
-    const line = '- [ ] Week 1 — Rings. Level: create. Output: outputs/ring.md (exercises: placing keys). Gate: hash-ring transferred';
+    const line = '- [ ] Week 1 — Rings. Level: apply. Output: outputs/ring.md (exercises: placing keys). Gate: hash-ring transferred';
     expect(gate(dir, line)).toEqual({ code: 1, stdout: 'BLOCKED outputs/ring.md does not exist' });
     mkdirSync(join(dir, 'outputs'));
     writeFileSync(join(dir, 'outputs', 'ring.md'), '# Ring\n');
     expect(gate(dir, line)).toEqual({ code: 0, stdout: 'ALLOWED' });
+  });
+
+  it('blocks a gate that does not test the milestone level, then reads the authored need from evidence', () => {
+    const dir = course();
+    const analyze = '- [ ] Week 1 — Rings. Level: analyze. Gate: hash-ring transferred';
+    expect(gate(dir, analyze)).toEqual({ code: 1, stdout: 'BLOCKED gate does not test level analyze: add "<node> authored"' });
+    expect(gate(dir, `${analyze}, hash-ring authored`)).toEqual({ code: 1, stdout: 'BLOCKED hash-ring need authored have none' });
   });
 });

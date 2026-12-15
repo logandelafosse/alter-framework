@@ -1,4 +1,4 @@
-import type { Cue, Evidence, Graph, Outcome, Status } from './types.ts';
+import type { Cue, Evidence, Graph, Outcome, Status, Task } from './types.ts';
 import { handle } from './handle.ts';
 import { isEffectiveSuccess, status } from './status.ts';
 
@@ -37,12 +37,22 @@ export interface Controls {
   constraint: string | null;
 }
 
+// A recall prompt, or a higher-order one: write a question that tests the idea (author), or judge
+// a worked answer that uses it (critique).
+export type PromptKind = 'practice' | 'author' | 'critique';
+
 export interface PromptSpec {
+  kind: PromptKind;
   nodes: string[];
   cue: Cue;
   combined: number;
   constraint: string | null;
+  // For a critique: whether the worked answer the agent shows has a planted flaw. Never in the tag.
+  flaw: boolean | null;
 }
+
+// Every third critique prompt shows a worked answer with no flaw, so "there is always a flaw" is never the cue.
+const NO_FLAW_EVERY = 3;
 
 export function isoDay(now: Date): string {
   return now.toISOString().slice(0, 10);
@@ -70,7 +80,7 @@ export function dueNodes(graph: Graph, evidence: readonly Evidence[], today: str
     const lastSeen = mine.map((e) => e.date).sort().at(-1) ?? null;
     const nodeStatus = status(node.id, evidence);
     const daysSince = lastSeen === null ? null : daysBetween(lastSeen, today);
-    const surprise = surpriseDate(mine);
+    const surprise = surpriseDate(mine.filter((e) => e.task === 'recall'));
     const surprised = surprise !== null && daysBetween(surprise, today) >= SURPRISE_INTERVAL;
     const overdue = daysSince === null ? Number.POSITIVE_INFINITY : daysSince - PRACTICE_INTERVAL[nodeStatus];
     if (overdue < 0 && !surprised) continue;
@@ -169,9 +179,22 @@ export function practiceTag(spec: PromptSpec): string {
   if (spec.combined !== spec.nodes.length) {
     throw new Error(`combined=${spec.combined} does not match ${spec.nodes.length} node ids`);
   }
-  const parts = [`nodes=${spec.nodes.map(handle).join(',')}`, `cue=${spec.cue}`, `combined=${spec.combined}`];
+  const nodes = `nodes=${spec.nodes.map(handle).join(',')}`;
+  if (spec.kind !== 'practice') return `[${spec.kind} ${nodes}]`;
+  const parts = [nodes, `cue=${spec.cue}`, `combined=${spec.combined}`];
   if (spec.constraint) parts.push(`constraint=${spec.constraint}`);
   return `[practice ${parts.join(' ')}]`;
+}
+
+const hasEffective = (evidence: readonly Evidence[], node: string, task: Task) =>
+  evidence.some((e) => e.node === node && e.task === task && isEffectiveSuccess(e));
+
+/** The higher-order task a node is ready for: transferred or better, and not yet authored, then not yet critiqued. */
+function higherOrder(node: string, nodeStatus: Status, evidence: readonly Evidence[]): 'author' | 'critique' | null {
+  if (STATUS_RANK[nodeStatus] < STATUS_RANK.transferred) return null;
+  if (!hasEffective(evidence, node, 'author')) return 'author';
+  if (!hasEffective(evidence, node, 'critique')) return 'critique';
+  return null;
 }
 
 export function nextPrompt(args: {
@@ -183,23 +206,36 @@ export function nextPrompt(args: {
   externalNodes?: readonly string[];
 }): PromptSpec | null {
   const constraints = args.constraints ?? [];
-  let pool: string[];
-  let startStatus: Status;
+  const asked = args.recent.length;
+
   if (args.externalNodes?.length) {
-    pool = [...args.externalNodes];
-    startStatus = pool
+    const pool = [...args.externalNodes];
+    const weakest = pool
       .map((id) => status(id, args.evidence))
       .reduce((low, s) => (STATUS_RANK[s] < STATUS_RANK[low] ? s : low));
-  } else {
-    const due = dueNodes(args.graph, args.evidence, args.today);
-    if (due.length === 0) return null;
-    pool = due.map((node) => node.id);
-    startStatus = due[0].status;
+    return recallPrompt(pool, weakest, args.recent, constraints);
   }
 
+  const due = dueNodes(args.graph, args.evidence, args.today);
+  if (due.length === 0) return null;
+  // Within a session the evidence is not merged yet, so the prompts asked so far turn the pool:
+  // each prompt starts from the next due node instead of the same one.
+  const offset = asked % due.length;
+  const turned = [...due.slice(offset), ...due.slice(0, offset)];
+  const head = turned[0];
+
+  const task = higherOrder(head.id, head.status, args.evidence);
+  if (task) {
+    const critiques = args.evidence.filter((e) => e.task === 'critique' && e.hints === 0).length;
+    const flaw = task === 'critique' ? (critiques + asked) % NO_FLAW_EVERY !== NO_FLAW_EVERY - 1 : null;
+    return { kind: task, nodes: [head.id], cue: 'new', combined: 1, constraint: null, flaw };
+  }
+  return recallPrompt(turned.map((node) => node.id), head.status, args.recent, constraints);
+}
+
+function recallPrompt(pool: readonly string[], startStatus: Status, recent: readonly Outcome[], constraints: readonly string[]): PromptSpec {
   const cap = Math.min(MAX_COMBINED, pool.length);
-  const controls = controlsAfter(args.recent, constraints, cap, startControls(startStatus, constraints, cap));
-  const count = Math.min(controls.combined, pool.length);
-  const nodes = pool.slice(0, count);
-  return { nodes, cue: controls.cue, combined: nodes.length, constraint: controls.constraint };
+  const controls = controlsAfter(recent, constraints, cap, startControls(startStatus, constraints, cap));
+  const nodes = pool.slice(0, Math.min(controls.combined, pool.length));
+  return { kind: 'practice', nodes, cue: controls.cue, combined: nodes.length, constraint: controls.constraint, flaw: null };
 }

@@ -30,6 +30,7 @@ function evidence(partial: Partial<Evidence> & Pick<Evidence, 'node' | 'date' | 
     constraint: null,
     confidence: 70,
     hints: 0,
+    task: 'recall',
     ...partial,
   };
 }
@@ -162,13 +163,16 @@ describe('nextPrompt', () => {
     const automatic = [
       evidence({ node: 'hash-ring', date: '2026-10-30', outcome: 'success', cue: 'new', constraint: 'timed' }),
       evidence({ node: 'hash-ring', date: '2026-11-01', outcome: 'success', cue: 'new', constraint: 'timed' }),
+      // Authored and critiqued already, so the node gets recall prompts rather than higher-order ones.
+      evidence({ node: 'hash-ring', date: '2026-10-30', outcome: 'success', cue: 'new', task: 'author' }),
+      evidence({ node: 'hash-ring', date: '2026-10-30', outcome: 'success', cue: 'new', task: 'critique' }),
       evidence({ node: 'key-movement', date: '2026-12-01', outcome: 'success' }),
       evidence({ node: 'node-owns-arc', date: '2026-12-10', outcome: 'success' }),
     ];
 
     it('starts an automatic node at a new cue with two nodes combined', () => {
       const prompt = nextPrompt({ graph, evidence: automatic, today: '2026-12-10', recent: [] });
-      expect(prompt).toEqual({ nodes: ['hash-ring', 'key-movement'], cue: 'new', combined: 2, constraint: null });
+      expect(prompt).toEqual({ kind: 'practice', nodes: ['hash-ring', 'key-movement'], cue: 'new', combined: 2, constraint: null, flaw: null });
     });
 
     it('adds the first course constraint for an automatic node', () => {
@@ -213,5 +217,74 @@ describe('nextPrompt', () => {
     });
     expect(prompt?.nodes).toEqual(['key-movement', 'hash-ring']);
     expect(prompt?.combined).toBe(2);
+  });
+});
+
+describe('nextPrompt within a session', () => {
+  const recalled = (node: string, date: string) => evidence({ node, date, outcome: 'success' });
+
+  it('turns to the next due node with each prompt asked', () => {
+    const seen = [recalled('hash-ring', '2026-12-01'), recalled('key-movement', '2026-12-02'), recalled('node-owns-arc', '2026-12-10')];
+    const heads = [0, 1, 2].map(
+      (asked) => nextPrompt({ graph, evidence: seen, today: '2026-12-10', recent: Array<Outcome>(asked).fill('partial') })?.nodes[0],
+    );
+    expect(heads).toEqual(['hash-ring', 'key-movement', 'hash-ring']);
+  });
+});
+
+describe('nextPrompt: author and critique', () => {
+  // Only hash-ring is due; the other two were seen today.
+  const base = [
+    evidence({ node: 'hash-ring', date: '2026-12-01', outcome: 'success', cue: 'new' }),
+    evidence({ node: 'key-movement', date: '2026-12-10', outcome: 'success' }),
+    evidence({ node: 'node-owns-arc', date: '2026-12-10', outcome: 'success' }),
+  ];
+  const ask = (extra: Evidence[], asked = 0) =>
+    nextPrompt({ graph, evidence: [...base, ...extra], today: '2026-12-10', recent: Array<Outcome>(asked).fill('partial') });
+
+  it('asks a transferred node with no authored question to author one, in a tag the parser accepts', () => {
+    const prompt = ask([]);
+    expect(prompt).toEqual({ kind: 'author', nodes: ['hash-ring'], cue: 'new', combined: 1, constraint: null, flaw: null });
+    const tag = practiceTag(prompt!);
+    expect(tag).toBe(`[author nodes=${handle('hash-ring')}]`);
+    expect(parseTutorTag(tag)).toMatchObject({ ok: true, value: { kind: 'author' } });
+  });
+
+  it('asks for a critique once the node is authored, then recall once it is critiqued', () => {
+    const authored = evidence({ node: 'hash-ring', date: '2026-12-02', outcome: 'success', cue: 'new', task: 'author' });
+    expect(ask([authored])?.kind).toBe('critique');
+    const critiqued = evidence({ node: 'hash-ring', date: '2026-12-02', outcome: 'success', cue: 'new', task: 'critique' });
+    expect(ask([authored, critiqued])?.kind).toBe('practice');
+  });
+
+  it('keeps an author attempt that needed the full answer from counting', () => {
+    const given = evidence({ node: 'hash-ring', date: '2026-12-02', outcome: 'success', cue: 'new', task: 'author', hints: 4 });
+    expect(ask([given])?.kind).toBe('author');
+  });
+
+  it('leaves a taught or recalled node on recall prompts', () => {
+    const recalledOnly = [evidence({ node: 'hash-ring', date: '2026-12-01', outcome: 'success' })];
+    expect(nextPrompt({ graph, evidence: recalledOnly, today: '2026-12-10', recent: [] })?.kind).toBe('practice');
+  });
+
+  it('plants no flaw in every third critique, counting the course and the session', () => {
+    const authored = evidence({ node: 'hash-ring', date: '2026-12-02', outcome: 'success', cue: 'new', task: 'author' });
+    expect([0, 1, 2, 3].map((asked) => ask([authored], asked)?.flaw)).toEqual([true, true, false, true]);
+    const pastCritique = evidence({ node: 'key-movement', date: '2026-12-10', outcome: 'fail', cue: 'new', task: 'critique' });
+    expect(ask([authored, pastCritique], 1)?.flaw).toBe(false);
+  });
+
+  it('does not treat a confident failed author attempt as a surprise', () => {
+    const rows = dueNodes(
+      graph,
+      [
+        evidence({ node: 'hash-ring', date: '2026-12-08', outcome: 'success', cue: 'new' }),
+        evidence({ node: 'hash-ring', date: '2026-12-09', outcome: 'fail', cue: 'new', confidence: 90, task: 'author' }),
+        evidence({ node: 'key-movement', date: '2026-12-10', outcome: 'success' }),
+        evidence({ node: 'node-owns-arc', date: '2026-12-10', outcome: 'success' }),
+      ],
+      '2026-12-10',
+    );
+    expect(rows).toEqual([]);
   });
 });

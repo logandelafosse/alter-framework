@@ -22,6 +22,7 @@ function ev(nodeId: string, outcome: Outcome, date: string, cue: Evidence['cue']
     constraint: null,
     confidence: 50,
     hints: 0,
+    task: 'recall',
   };
 }
 

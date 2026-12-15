@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calibration, milestoneGate, parseGate, retrievalRatio, statusCounts } from './report.ts';
+import { calibration, levelProblem, milestoneGate, parseGate, retrievalRatio, statusCounts } from './report.ts';
 import type { Evidence, Session } from './types.ts';
 
 function session(lines: [role: 'user' | 'assistant', text: string][]): Session {
@@ -25,6 +25,7 @@ function evidence(partial: Partial<Evidence> & Pick<Evidence, 'node' | 'outcome'
     constraint: null,
     confidence: null,
     hints: 0,
+    task: 'recall',
     ...partial,
   };
 }
@@ -112,3 +113,45 @@ describe('statusCounts', () => {
     });
   });
 });
+
+describe('milestoneGate: authored and critiqued', () => {
+  const higher = (task: Evidence['task'], over: Partial<Evidence> = {}) => evidence({ node: 'hash-ring', outcome: 'success', cue: 'new', task, ...over });
+
+  it('reads authored and critiqued needs alongside status needs', () => {
+    expect(parseGate('Gate: hash-ring transferred, hash-ring authored, place-a-key critiqued')).toEqual([
+      { node: 'hash-ring', need: 'transferred' },
+      { node: 'hash-ring', need: 'authored' },
+      { node: 'place-a-key', need: 'critiqued' },
+    ]);
+  });
+
+  it('blocks an authored need until an effective author success exists', () => {
+    const needs = parseGate('Gate: hash-ring authored');
+    expect(milestoneGate(needs, [higher('author', { hints: 4 })]).blocked).toEqual([{ node: 'hash-ring', need: 'authored', have: 'none' }]);
+    expect(milestoneGate(needs, [higher('author')]).ok).toBe(true);
+  });
+
+  it('does not let a critique satisfy an authored need', () => {
+    expect(milestoneGate(parseGate('Gate: hash-ring authored'), [higher('critique')]).ok).toBe(false);
+  });
+});
+
+describe('levelProblem', () => {
+  const needs = (gate: string) => parseGate(`Gate: ${gate}`);
+
+  it('blocks an analyze milestone whose gate tests only status', () => {
+    expect(levelProblem({ level: 'analyze', output: null }, needs('x transferred'))).toBe('gate does not test level analyze: add "<node> authored"');
+    expect(levelProblem({ level: 'analyze', output: null }, needs('x transferred, x authored'))).toBeNull();
+  });
+
+  it('needs critiqued for evaluate and create, and an output for create', () => {
+    expect(levelProblem({ level: 'evaluate', output: null }, needs('x authored'))).toContain('level evaluate');
+    expect(levelProblem({ level: 'create', output: null }, needs('x critiqued'))).toBe('level create needs an Output:');
+    expect(levelProblem({ level: 'create', output: { path: 'outputs/a.md', exercises: 'b' } }, needs('x critiqued'))).toBeNull();
+  });
+
+  it('asks nothing extra of remember, understand or apply', () => {
+    for (const level of ['remember', 'understand', 'apply'] as const) expect(levelProblem({ level, output: null }, needs('x recalled'))).toBeNull();
+  });
+});
+

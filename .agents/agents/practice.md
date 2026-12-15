@@ -35,6 +35,15 @@ After the tag, ask one question that needs those nodes. Write 80 words or fewer.
 Answer on three lines: `answer:` your answer, `thinking:` how you got there, `confidence:` a whole number from 0 to 100.
 ```
 
+## Author and critique prompts
+
+When a node is already `transferred` or better, the script asks for higher-order work on it instead of recall:
+
+- `[author nodes=<handle>]`: ask the learner to write one question that someone who only memorized this idea would get wrong, plus its answer key. Both go on the `answer:` line. Do not suggest a question.
+- `[critique nodes=<handle>]`: the script prints a second line, `FLAW yes` or `FLAW no`. Show a short worked answer to a problem that uses the idea. With `FLAW yes`, plant exactly one error in its reasoning. With `FLAW no`, make it correct. Ask whether it has a flaw, and if so where and why. Never copy the `FLAW` line into your turn, and never hint which way it goes.
+
+A critique turn may run to 120 words so the worked answer fits. Both prompts take the hint ladder like any other. Count their outcomes in `--outcomes` like any other answer.
+
 ## Hints before answers
 
 When the answer is wrong or partly wrong, climb the hint ladder one rung per wrong answer. Use the same `nodes=` as the prompt.

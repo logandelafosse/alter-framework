@@ -8,7 +8,7 @@ import { HINT_LADDER } from './status.ts';
 export type NodeRef = { id: string; isNew: boolean }; // "new:<slug>" is { id: slug, isNew: true }
 
 export type TutorTag =
-  | { kind: 'predict' | 'explain' | 'probe' | 'locate' | 'revise' | 'map'; nodes: NodeRef[] }
+  | { kind: 'predict' | 'explain' | 'probe' | 'locate' | 'revise' | 'map' | 'author' | 'critique'; nodes: NodeRef[] }
   | { kind: 'check' | 'practice'; nodes: NodeRef[]; cue: Cue; combined: number; constraint: string | null }
   | { kind: 'hint'; nodes: NodeRef[]; step: number; total: number };
 
@@ -41,6 +41,8 @@ const KEYS: Record<Kind, { required: string[]; optional: string[] }> = {
   hint: { required: ['nodes'], optional: [] },
   check: { required: ['nodes', 'cue', 'combined'], optional: ['constraint'] },
   practice: { required: ['nodes', 'cue', 'combined'], optional: ['constraint'] },
+  author: { required: ['nodes'], optional: [] },
+  critique: { required: ['nodes'], optional: [] },
   locate: { required: [], optional: ['nodes'] },
   revise: { required: [], optional: ['nodes'] },
   map: { required: [], optional: ['nodes'] },
@@ -135,6 +137,8 @@ export function asksForAnswer(tag: TutorTag): boolean {
     case 'check':
     case 'practice':
     case 'probe':
+    case 'author':
+    case 'critique':
       return true;
     case 'hint':
       return tag.step < tag.total;

@@ -1,6 +1,7 @@
 import type { Evidence, Outcome, Session, Status } from './types.ts';
 import { asksForAnswer, readSession, type TutorTag } from './protocol.ts';
-import { status } from './status.ts';
+import type { BloomLevel, MilestoneMeta } from './curriculum.ts';
+import { isEffectiveSuccess, status } from './status.ts';
 
 const RANK: Record<Status, number> = { taught: 0, recalled: 1, transferred: 2, automatic: 3 };
 const OUTCOME_SCORE: Record<Outcome, number> = { fail: 0, partial: 0.5, success: 1 };
@@ -26,16 +27,26 @@ export interface StatusCounts {
   automatic: number;
 }
 
-export interface GateNeed {
-  node: string;
-  min: Status;
-}
+// One need on a Gate: line. "<node> <status>" reads the status ladder. "<node> authored" and
+// "<node> critiqued" need an effective success at that higher-order task.
+export type GateWord = Status | 'authored' | 'critiqued';
+export type GateNeed = { node: string; need: GateWord };
 
 export interface GateBlock {
   node: string;
-  need: Status;
-  have: Status;
+  need: GateWord;
+  have: string; // the node's status, or "none" for a task with no effective success
 }
+
+const TASK_OF = { authored: 'author', critiqued: 'critique' } as const;
+const GATE_WORDS: readonly GateWord[] = ['taught', 'recalled', 'transferred', 'automatic', 'authored', 'critiqued'];
+
+// What a milestone's Gate: must include to test its level. Lower levels are tested by status alone.
+const LEVEL_NEEDS: Partial<Record<BloomLevel, 'authored' | 'critiqued'>> = {
+  analyze: 'authored',
+  evaluate: 'critiqued',
+  create: 'critiqued',
+};
 
 function isProduction(tag: TutorTag): boolean {
   if (tag.kind === 'hint') return tag.step < 4;
@@ -81,19 +92,33 @@ export function parseGate(text: string): GateNeed[] {
   if (!m) return [];
   const needs: GateNeed[] = [];
   for (const part of m[1].split(',')) {
-    const piece = part.trim().match(/^([a-z0-9]+(?:-[a-z0-9]+)*)\s+(taught|recalled|transferred|automatic)$/);
-    if (piece) needs.push({ node: piece[1], min: piece[2] as Status });
+    const piece = part.trim().match(/^([a-z0-9]+(?:-[a-z0-9]+)*)\s+([a-z]+)$/);
+    if (piece && (GATE_WORDS as readonly string[]).includes(piece[2])) needs.push({ node: piece[1], need: piece[2] as GateWord });
   }
   return needs;
 }
 
-/** A milestone with no named nodes cannot be checked off. Evidence must reach each named status. */
+function unmet(need: GateNeed, evidence: readonly Evidence[]): GateBlock | null {
+  if (need.need === 'authored' || need.need === 'critiqued') {
+    const task = TASK_OF[need.need];
+    const done = evidence.some((e) => e.node === need.node && e.task === task && isEffectiveSuccess(e));
+    return done ? null : { node: need.node, need: need.need, have: 'none' };
+  }
+  const have = status(need.node, evidence);
+  return RANK[have] < RANK[need.need] ? { node: need.node, need: need.need, have } : null;
+}
+
+/** A milestone with no named nodes cannot be checked off. Evidence must meet each need. */
 export function milestoneGate(needs: readonly GateNeed[], evidence: readonly Evidence[]): { ok: boolean; blocked: GateBlock[] } {
   if (needs.length === 0) return { ok: false, blocked: [] };
-  const blocked: GateBlock[] = [];
-  for (const need of needs) {
-    const have = status(need.node, evidence);
-    if (RANK[have] < RANK[need.min]) blocked.push({ node: need.node, need: need.min, have });
-  }
+  const blocked = needs.map((need) => unmet(need, evidence)).filter((b): b is GateBlock => b !== null);
   return { ok: blocked.length === 0, blocked };
+}
+
+/** Why a Gate: does not test its milestone's level, or null. A create milestone also needs an Output:. */
+export function levelProblem(meta: MilestoneMeta, needs: readonly GateNeed[]): string | null {
+  const word = LEVEL_NEEDS[meta.level];
+  if (word && !needs.some((n) => n.need === word)) return `gate does not test level ${meta.level}: add "<node> ${word}"`;
+  if (meta.level === 'create' && meta.output === null) return 'level create needs an Output:';
+  return null;
 }

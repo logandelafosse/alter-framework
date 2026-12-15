@@ -13,6 +13,7 @@ function ev(over: Partial<Evidence> = {}): Evidence {
     constraint: null,
     confidence: 70,
     hints: 0,
+    task: 'recall',
     ...over,
   };
 }
@@ -78,5 +79,11 @@ describe('status', () => {
       ev({ date: '2026-12-04', constraint: 'timed', hints: HINT_LADDER }),
     ];
     expect(status('a', evidence)).toBe('recalled');
+  });
+});
+
+describe('status and higher-order tasks', () => {
+  it('ignores author and critique evidence, which gates read separately', () => {
+    expect(status('a', [ev({ task: 'author', cue: 'new' }), ev({ task: 'critique', constraint: 'timed' })])).toBe('taught');
   });
 });

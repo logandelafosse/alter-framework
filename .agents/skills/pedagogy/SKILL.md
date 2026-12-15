@@ -27,6 +27,7 @@ ALTER handles the work around learning (finding sources, planning, scheduling, b
 - **Concrete examples** — anchor abstract ideas in specific instances. *Citation: Renkl et al. (1998); Dunlosky et al. (2013).*
 - **Feedback timing** — immediate corrective feedback with the correct answer and why. *Citation: Hattie & Timperley (2007).*
 - **Generation and pretesting** — attempt an answer before being taught it. A failed attempt still makes the later lesson stick better than the same time spent studying. *Citation: Kornell, Hays & Bjork (2009); Richland, Kornell & Kao (2009).*
+- **Question generation** — writing your own questions that probe how and why an idea works improves comprehension more than answering given questions. A question that would catch someone who only memorized the idea needs analysis to write. *Citation: King (1992).*
 - **Productive failure** — let the learner try to solve a problem before the canonical method is taught, then consolidate. *Citation: Kapur (2008).*
 - **Contingent help (least help first)** — give the smallest hint that might work; give more only after the learner fails, and less again after they succeed. *Citation: Wood, Bruner & Ross (1976); Wood & Middleton (1975).*
 - **Calibration and illusions of knowing** — learners judge their own knowledge badly, usually too high, and stop studying too early. Ask for a confidence rating, then compare it with the result. *Citation: Koriat & Bjork (2005); Dunlosky & Rawson (2012).*

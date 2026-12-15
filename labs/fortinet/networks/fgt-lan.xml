@@ -1,0 +1,6 @@
+<!-- LAN behind FortiGate port3. Isolated: the FortiGate is the gateway and DHCP server. Host sits at .254. -->
+<network>
+  <name>fgt-lan</name>
+  <bridge name='virbr-flan' stp='off'/>
+  <ip address='10.0.1.254' netmask='255.255.255.0'/>
+</network>

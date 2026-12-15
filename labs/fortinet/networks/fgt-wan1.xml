@@ -1,0 +1,8 @@
+<!-- WAN1 between the isp VM (10.101.0.1, DHCP) and the FortiGate (10.101.0.50). Isolated: the isp VM routes to the internet.
+     The host keeps .254 so the GUI forward and SSH reach the FortiGate without going through the isp. -->
+<network>
+  <name>fgt-wan1</name>
+  <bridge name='virbr-fwan1' stp='off'/>
+  <dns enable='no'/>
+  <ip address='10.101.0.254' netmask='255.255.255.0'/>
+</network>

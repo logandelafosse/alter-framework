@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Validate a whole course folder: run every checker that applies to the
 // files present (curriculum, library, graph, evidence, time, lessons/week-NN.json,
-// sessions/*.json except Registrar proposals and their drafts).
+// scenarios/*.json, sessions/*.json except Registrar proposals and their drafts).
 // Usage: node scripts/check-box.mjs <course-dir>
 // Exit 0 if valid, 1 if any file is invalid, 2 on usage or IO error.
 
@@ -32,6 +32,11 @@ if (has('time.jsonl')) runs.push(['check-time.mjs', path('time.jsonl')]);
 if (has('lessons') && has('graph.json')) {
   for (const name of readdirSync(path('lessons')).sort()) {
     if (/^week-\d+\.json$/.test(name)) runs.push(['check-lesson.mjs', join(path('lessons'), name), path('graph.json')]);
+  }
+}
+if (has('scenarios') && has('graph.json')) {
+  for (const name of readdirSync(path('scenarios')).sort()) {
+    if (name.endsWith('.json')) runs.push(['check-scenario.mjs', dir, join(path('scenarios'), name)]);
   }
 }
 if (has('sessions')) {

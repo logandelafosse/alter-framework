@@ -21,10 +21,23 @@ started: 2026-12-07
 
 ## Streak
 
-- Last active: —
-- Consecutive active days: 0
+- Last active: 2026-12-08
+- Consecutive active days: 1
 
-## Coverage
+## Calibration
 
-- Milestones: 0/13
-- Steps with mastery check passed: 0/17
+- Readings: 0
+- Gap: —
+
+## Status
+
+- taught: 4
+- recalled: 2
+- transferred: 0
+- automatic: 0
+
+## Time
+
+- Total: active 30m, wall 18h 14m
+- By mode: probe 30m
+- This week: active 30m

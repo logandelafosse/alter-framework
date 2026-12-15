@@ -1,0 +1,44 @@
+#cloud-config
+# A LAN host behind FortiGate port3. "mgmt" is out-of-band, for the lab's SSH only: once the
+# packages are in, it loses its default route and DNS, so every test goes through the FortiGate.
+hostname: lan-client
+disable_root: false
+ssh_pwauth: false
+users:
+  - name: root
+    ssh_authorized_keys: [__SSH_KEY__]
+package_update: true
+packages: [curl, bind9-dnsutils, iperf3, tcpdump, traceroute, mtr-tiny, iputils-ping]
+write_files:
+  - path: /etc/cloud/cloud.cfg.d/99-lab-network.cfg
+    content: |
+      network: {config: disabled}
+  - path: /usr/local/bin/renew-lan
+    permissions: '0755'
+    content: |
+      #!/bin/sh
+      # Drop the LAN lease and ask the FortiGate again; wait up to 15 s for an address.
+      networkctl reconfigure lan
+      for i in $(seq 15); do ip -4 -o addr show lan | grep -q inet && { ip -4 -o addr show lan | awk '{print $4}'; exit 0; }; sleep 1; done
+      echo "no lease on lan" >&2; exit 1
+runcmd:
+  - |
+    cat > /etc/netplan/50-cloud-init.yaml <<'NP'
+    network:
+      version: 2
+      ethernets:
+        mgmt:
+          match: {macaddress: "52:54:00:a2:00:01"}
+          set-name: mgmt
+          dhcp4: true
+          dhcp4-overrides: {use-routes: false, use-dns: false}
+        lan:
+          match: {macaddress: "52:54:00:a2:00:10"}
+          set-name: lan
+          dhcp4: true
+          optional: true
+    NP
+  - chmod 600 /etc/netplan/50-cloud-init.yaml
+  - netplan apply
+  # Query the DNS server the FortiGate hands out, not resolved's stub, so resolv.conf shows the real server.
+  - ln -sf /run/systemd/resolve/resolv.conf /etc/resolv.conf

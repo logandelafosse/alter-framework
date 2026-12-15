@@ -30,3 +30,6 @@ courses/*/*.time.jsonl
 
 # The learned map (scripts/learned.mjs): built from your evidence, so it stays local
 .alter/
+
+# FortiGate/FortiManager VM images: licensed downloads, ~130 MB each
+labs/fortinet/images/

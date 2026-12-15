@@ -359,6 +359,10 @@ Domain weights: 1.0 Network Infrastructure and Connectivity 25% (41 h planned); 
 - Juniper Junos syntax — fine to compare mentally, but drill IOS XE syntax only to avoid cross-contamination under exam time pressure.
 - v1.1 practice exams and v1.1-only books — wrong blueprint; use v2.0-mapped material.
 
+## Unaided
+
+None.
+
 ## Milestones
 
 - Week 0 (2027-03-08) — Lab build (CML or containerlab with IOS XE/IOL images), Ansible control node, ALTER import, baseline diagnostic quiz. Level: apply. Done when: Lab runs: CML/containerlab topology boots from a tagged git baseline, Ansible ad-hoc 'show version' succeeds against every router, baseline diagnostic quiz score logged.

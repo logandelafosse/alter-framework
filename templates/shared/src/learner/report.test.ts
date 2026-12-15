@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calibration, levelProblem, milestoneGate, parseGate, retrievalRatio, statusCounts } from './report.ts';
+import { calibration, levelProblem, milestoneGate, parseGate, reliance, retrievalRatio, statusCounts } from './report.ts';
 import type { Evidence, Session } from './types.ts';
 
 function session(lines: [role: 'user' | 'assistant', text: string][]): Session {
@@ -152,6 +152,47 @@ describe('levelProblem', () => {
 
   it('asks nothing extra of remember, understand or apply', () => {
     for (const level of ['remember', 'understand', 'apply'] as const) expect(levelProblem({ level, output: null }, needs('x recalled'))).toBeNull();
+  });
+});
+
+describe('milestoneGate: unaided', () => {
+  const unaided = (date: string, over: Partial<Evidence> = {}) =>
+    evidence({ node: 'hash-ring', outcome: 'success', date, constraint: 'unaided', ...over });
+  const needs = parseGate('Gate: hash-ring unaided');
+
+  it('blocks with one qualifying day and allows with two', () => {
+    expect(milestoneGate(needs, [unaided('2026-12-01')]).blocked).toEqual([{ node: 'hash-ring', need: 'unaided', have: '1 day' }]);
+    expect(milestoneGate(needs, [unaided('2026-12-01'), unaided('2026-12-02')]).ok).toBe(true);
+  });
+
+  it('does not count a success that needed a hint, or one under another constraint', () => {
+    const gate = milestoneGate(needs, [unaided('2026-12-01'), unaided('2026-12-02', { hints: 1 }), unaided('2026-12-03', { constraint: 'timed' })]);
+    expect(gate.blocked).toEqual([{ node: 'hash-ring', need: 'unaided', have: '1 day' }]);
+  });
+});
+
+describe('reliance', () => {
+  const answer = (ref: string, hints: number, date = '2026-12-10', node = 'hash-ring') =>
+    evidence({ node, outcome: 'success', date, hints, source: { kind: 'session', ref: `ses_a#${ref}` } });
+  const answers = (given: number) =>
+    Array.from({ length: 10 }, (_, i) => answer(`m${i}`, i < given ? 4 : i < given + 2 ? 1 : 0));
+
+  it('flags heavy reliance above a quarter of answers given', () => {
+    expect(reliance(answers(3), '2026-12-10')).toEqual({ answers: 10, hinted: 5, given: 3, heavy: true });
+    expect(reliance(answers(2), '2026-12-10')).toEqual({ answers: 10, hinted: 4, given: 2, heavy: false });
+  });
+
+  it('counts an answer about two nodes once', () => {
+    expect(reliance([answer('m1', 4), answer('m1', 4, '2026-12-10', 'key-movement')], '2026-12-10').answers).toBe(1);
+  });
+
+  it('looks back seven days, today included', () => {
+    const r = reliance([answer('m1', 4, '2026-12-04'), answer('m2', 0, '2026-12-03'), answer('m3', 0, '2026-12-11')], '2026-12-10');
+    expect(r).toEqual({ answers: 1, hinted: 1, given: 1, heavy: true });
+  });
+
+  it('is not heavy with no answers', () => {
+    expect(reliance([], '2026-12-10')).toEqual({ answers: 0, hinted: 0, given: 0, heavy: false });
   });
 });
 

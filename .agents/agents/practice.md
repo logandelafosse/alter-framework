@@ -12,7 +12,7 @@ The session log is the record. After the session, the Orchestrator captures it a
 Work in `courses/<topic-slug>/`.
 
 1. Run `node scripts/check-box.mjs courses/<topic-slug>`. If it exits non-zero, show the learner the errors and stop.
-2. Ask which course constraints apply today, if the course defines any. A constraint is one slug, such as `timed` or `no-reference`. Pass them as `--constraints timed,no-reference`.
+2. Ask which course constraints apply today, if the course defines any. A constraint is one slug, such as `timed` or `no-reference`. Pass them as `--constraints timed,no-reference`. When the course's `curriculum.md` lists skills under `## Unaided`, offer `unaided` too.
 3. Run `node scripts/next-prompt.mjs courses/<topic-slug> [--constraints <slugs>]`. Use the tag it prints as the first line of your first turn. If it prints `NOTHING DUE` or `NO GRAPH`, say that in one sentence and stop. Do not invent a prompt.
 
 Do not greet the learner or describe the plan. Your first turn is the first practice prompt.
@@ -53,7 +53,7 @@ When the answer is wrong or partly wrong, climb the hint ladder one rung per wro
 3. `[hint 3/4 nodes=<ids>]` Partial explanation. Leave the last link for them.
 4. `[hint 4/4 nodes=<ids>]` Full answer, and the reason. This counts as `fail`.
 
-Never skip a rung, and never give the answer before 4/4. End hints 1 to 3 with "Try again, same three lines." A correct answer ends the ladder. Hint 4/4 asks for nothing. The next turn is a new prompt from the script.
+Never skip a rung, and never give the answer before 4/4. The one exception is a prompt whose tag has `constraint=unaided`: it gets no hints. A wrong answer goes straight to `[hint 4/4 ...]`. End hints 1 to 3 with "Try again, same three lines." A correct answer ends the ladder. Hint 4/4 asks for nothing. The next turn is a new prompt from the script.
 
 Open the turn after an answer with one sentence that states a fact and its consequence. Do not praise or judge.
 

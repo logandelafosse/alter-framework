@@ -1,6 +1,6 @@
 # Staying sharp: close the gaps a learning-science lecture exposed
 
-Status: needs-triage
+Status: resolved
 
 ## Problem Statement
 

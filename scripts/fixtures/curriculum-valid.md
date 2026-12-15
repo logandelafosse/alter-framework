@@ -17,6 +17,10 @@ time_budget: 6 hours/week
 - Consensus protocols in depth (Paxos/Raft internals) — out of scope for the destination.
 - Distributed transactions — defer until fundamentals land.
 
+## Unaided
+
+- Writing a tradeoff record: defending a design in writing is the destination itself.
+
 ## Milestones
 
 1. Week 1: Summarize the core vocabulary (consistency, availability, latency, throughput). Level: remember.

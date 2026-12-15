@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { checkCurriculum, milestoneLines, parseMilestoneLine } from './curriculum.ts';
 
 const curriculum = (milestones: string) =>
-  `---\ntopic: x\ndestination: y\nbaseline: z\ntime_budget: 6 hours/week\n---\n\n## Sequence\n\n1. a\n\n## Cut list\n\n- b\n\n## Milestones\n\n${milestones}\n`;
+  `---\ntopic: x\ndestination: y\nbaseline: z\ntime_budget: 6 hours/week\n---\n\n## Sequence\n\n1. a\n\n## Cut list\n\n- b\n\n## Unaided\n\nNone.\n\n## Milestones\n\n${milestones}\n`;
 
 describe('parseMilestoneLine', () => {
   it('reads the level and an output with what it exercises', () => {
@@ -72,6 +72,7 @@ describe('checkCurriculum', () => {
     expect(checkCurriculum('## Sequence\n')).toEqual([
       'missing frontmatter (file must start with a --- block)',
       'missing section: ## Cut list',
+      'missing section: ## Unaided',
       'missing section: ## Milestones',
     ]);
   });
@@ -80,3 +81,22 @@ describe('checkCurriculum', () => {
     expect(checkCurriculum(curriculum('TBD'))).toEqual(['## Milestones: no milestone lines']);
   });
 });
+
+describe('checkCurriculum: ## Unaided', () => {
+  const withUnaided = (body: string) => curriculum('- Week 1 — a. Level: remember.').replace('## Unaided\n\nNone.', `## Unaided\n\n${body}`);
+
+  it('requires the section', () => {
+    expect(checkCurriculum(curriculum('- Week 1 — a. Level: remember.').replace('## Unaided\n\nNone.\n\n', ''))).toEqual(['missing section: ## Unaided']);
+  });
+
+  it('accepts None. or skills with a reason each', () => {
+    expect(checkCurriculum(withUnaided('None.'))).toEqual([]);
+    expect(checkCurriculum(withUnaided('- Subnetting: the exam allows no calculator\n- Reading a plan: it is the job'))).toEqual([]);
+  });
+
+  it('rejects an empty section and a skill with no reason', () => {
+    expect(checkCurriculum(withUnaided(''))).toEqual(['## Unaided: list the skills the learner will not delegate, or write "None."']);
+    expect(checkCurriculum(withUnaided('- Subnetting'))).toEqual(['## Unaided: "- Subnetting" is not "- <skill>: <why it must stay yours>"']);
+  });
+});
+

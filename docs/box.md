@@ -23,7 +23,7 @@ Validate every file a course folder has with `node scripts/check-box.mjs courses
 
 ## curriculum.md (Advisor)
 
-Must start with a YAML frontmatter block, then three sections, in order.
+Must start with a YAML frontmatter block, then four sections, in order.
 
 ```markdown
 ---
@@ -41,6 +41,10 @@ time_budget: <hours per week, e.g. "6 hours/week">
 
 <!-- what to deliberately ignore, each with a reason -->
 
+## Unaided
+
+- <skill>: <why it must stay the learner's>
+
 ## Milestones
 
 - Week 1 — <outcome>. Level: <level>. Done when: <check>
@@ -49,6 +53,7 @@ time_budget: <hours per week, e.g. "6 hours/week">
 
 - `destination` must be checkable — a neutral observer could say whether it's done.
 - The `Cut list` is as important as the `Sequence`.
+- `Unaided` lists the skills the learner said they will perform with no help, AI included, each as `- <skill>: <why>`. It says `None.` when they named none. Practice tests these skills under the reserved constraint `unaided`, which allows no hints.
 - `Milestones` are weekly, concrete, and finishable.
 - Every milestone line (`- ` or `1. `) has `Level:`, one of `remember`, `understand`, `apply`, `analyze`, `evaluate`, `create` (revised Bloom's taxonomy).
 - A milestone line may have `Output: outputs/<file> (exercises: <skill>)`, naming the draft the milestone asks for and the skill it exercises.
@@ -136,6 +141,10 @@ started: <YYYY-MM-DD>
 - Readings: <n>
 - Gap: <confidence minus outcome, or —>
 
+## Reliance
+
+- Last 7 days: <answers> answers, <hinted> hinted, <given> given<, HEAVY>
+
 ## Status
 
 - taught: <n>
@@ -150,7 +159,7 @@ started: <YYYY-MM-DD>
 - This week: active <h m>
 ```
 
-`## Coverage` is gone. Status counts replace it. Milestone lines copy `Level:` and `Output:` from `curriculum.md`. A milestone line with no `Gate:` or no valid `Level:` cannot be checked off, and neither can one whose `Output:` file does not exist. A gate need is `<node-id> <word>`. The word is a status (`taught`, `recalled`, `transferred`, `automatic`), `authored` (an effective author success) or `critiqued` (an effective critique success).
+`## Coverage` is gone. Status counts replace it. Milestone lines copy `Level:` and `Output:` from `curriculum.md`. A milestone line with no `Gate:` or no valid `Level:` cannot be checked off, and neither can one whose `Output:` file does not exist. A gate need is `<node-id> <word>`. The word is a status (`taught`, `recalled`, `transferred`, `automatic`), `authored` (an effective author success), `critiqued` (an effective critique success) or `unaided` (recall successes under `constraint: "unaided"` with no hints, on at least two different days).
 
 The gate must test the milestone's level, or the line is blocked:
 
@@ -169,7 +178,7 @@ node scripts/milestone-gate.mjs courses/<topic-slug> "<milestone line>"
 node scripts/time-report.mjs courses/<topic-slug>
 ```
 
-`session-report.mjs` prints `TIME` (with a session id), `RETRIEVAL`, `CALIBRATION` and `STATUS`. `time-report.mjs` prints the course's `TIME total`, a `MODE` line per mode and a `WEEK` line per ISO week; `## Time` is copied from it. A retrieval line ending in `MOSTLY-READING` means the session was mostly reading. `milestone-gate.mjs` prints `ALLOWED` or `BLOCKED`. Exit 0 is the only permission to change `- [ ]` to `- [x]`.
+`session-report.mjs` prints `TIME` (with a session id), `RETRIEVAL`, `CALIBRATION`, `STATUS` and `RELIANCE answers=<n> hinted=<h> given=<g>`. `RELIANCE` covers the last 7 days and counts each answer once. `given` is answers reached only at hint 4/4. The line ends in `HEAVY` when `given` is more than a quarter of `answers`; `## Reliance` is copied from it. `time-report.mjs` prints the course's `TIME total`, a `MODE` line per mode and a `WEEK` line per ISO week; `## Time` is copied from it. A retrieval line ending in `MOSTLY-READING` means the session was mostly reading. `milestone-gate.mjs` prints `ALLOWED` or `BLOCKED`. Exit 0 is the only permission to change `- [ ]` to `- [x]`.
 
 ## graph.json (Registrar)
 

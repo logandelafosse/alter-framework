@@ -1,7 +1,8 @@
 import type { Result } from './types.ts';
 
-// The curriculum.md shape (docs/box.md) and the milestone line both curriculum.md and
-// progress.md use: "<outcome>. Level: <bloom>. Output: outputs/<file> (exercises: <skill>). Done when: ...".
+// The curriculum.md shape (docs/box.md): Sequence, Cut list, Unaided, Milestones. The milestone line
+// both curriculum.md and progress.md use:
+// "<outcome>. Level: <bloom>. Output: outputs/<file> (exercises: <skill>). Done when: ...".
 // Level and Output come before "Done when:", which lesson.ts reads to the end of the line.
 
 export const BLOOM_LEVELS = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'] as const;
@@ -11,7 +12,7 @@ export type MilestoneOutput = { path: string; exercises: string };
 export type MilestoneMeta = { level: BloomLevel; output: MilestoneOutput | null };
 
 const FRONTMATTER_KEYS = ['topic', 'destination', 'baseline', 'time_budget'];
-const SECTIONS = ['Sequence', 'Cut list', 'Milestones'];
+const SECTIONS = ['Sequence', 'Cut list', 'Unaided', 'Milestones'];
 const ITEM = /^\s*(?:[-*]|\d+\.)\s+/;
 const OUTPUT = /\bOutput:\s*(\S+)\s+\(exercises:\s*([^)]*?)\s*\)/;
 
@@ -59,6 +60,27 @@ export function milestoneLines(markdown: string): string[] {
   return items;
 }
 
+/** The lines of a "## <name>" section, up to the next "## " heading, with blank lines dropped. */
+function sectionLines(markdown: string, name: string): string[] | null {
+  const lines = markdown.split(/\r?\n/);
+  const start = lines.findIndex((l) => new RegExp(`^## ${name}\\s*$`).test(l));
+  if (start === -1) return null;
+  const body: string[] = [];
+  for (let i = start + 1; i < lines.length && !/^##\s/.test(lines[i]); i++) if (lines[i].trim() !== '') body.push(lines[i].trim());
+  return body;
+}
+
+/** Problems with "## Unaided": the skills the learner will not delegate, each "- <skill>: <why>", or "None.". */
+export function unaidedProblems(markdown: string): string[] {
+  const body = sectionLines(markdown, 'Unaided');
+  if (body === null) return [];
+  if (body.length === 1 && body[0] === 'None.') return [];
+  if (body.length === 0) return ['## Unaided: list the skills the learner will not delegate, or write "None."'];
+  return body
+    .filter((line) => !/^[-*]\s+[^:]+:\s+\S/.test(line))
+    .map((line) => `## Unaided: "${line.slice(0, 60)}" is not "- <skill>: <why it must stay yours>"`);
+}
+
 /** Every problem with a curriculum.md, or none. */
 export function checkCurriculum(markdown: string): string[] {
   const errors: string[] = [];
@@ -73,6 +95,8 @@ export function checkCurriculum(markdown: string): string[] {
   for (const section of SECTIONS) {
     if (!new RegExp(`^## ${section}\\s*$`, 'm').test(markdown)) errors.push(`missing section: ## ${section}`);
   }
+
+  errors.push(...unaidedProblems(markdown));
 
   const items = milestoneLines(markdown);
   if (/^## Milestones\s*$/m.test(markdown) && items.length === 0) errors.push('## Milestones: no milestone lines');

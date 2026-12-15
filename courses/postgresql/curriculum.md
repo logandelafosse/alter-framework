@@ -45,6 +45,10 @@ Practice only on a local Postgres you can throw away. `EXPLAIN (ANALYZE)` runs t
 - **ORM mastery.** One rewrite in week 1 is enough. The skill is reading the SQL the ORM emitted, not collecting ORM tricks.
 - **Production as the lab.** `EXPLAIN (ANALYZE)` executes the statement. A bad production query run again can make the incident worse. Plant the query locally.
 
+## Unaided
+
+None.
+
 ## Milestones
 
 - Week 0 (2026-12-10) — The SQL the ORM sent. Level: understand. Done when: On a local Postgres, you have run one logged ORM statement in psql and labeled its tables, columns, primary or foreign keys, and WHERE clause in a short note.

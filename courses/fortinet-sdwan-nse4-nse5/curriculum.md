@@ -252,6 +252,10 @@ Three tiers, cheapest first. Week 0 sets up tier 1 and decides on tier 2.
 - FortiOS REST API and Ansible automation: useful later for NetDevOps, not tested here.
 - Braindump "actual questions" sites: they break the exam agreement and teach answers, not the product.
 
+## Unaided
+
+None.
+
 ## Milestones
 
 - Week 0 (2026-12-07) — Accounts, courses, objective cards, lab build and 8.0 trial test. Level: apply. Done when: FortiCloud and Training Institute accounts exist; every objectives.md line is a card; the 8.0 trial result is recorded and the fallback chosen; 7.6 VM and FortiManager-VM boot and ping the CCNA lab hosts; tier 2 decision made; baseline quiz logged.

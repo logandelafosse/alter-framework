@@ -45,10 +45,10 @@ describe('parseCourse on the real curriculum.md', () => {
 
   it('splits a milestone into start date, focus and done-when', () => {
     const w8 = course.milestones[8];
-    expect(w8.start).toBe('2027-02-01');
-    expect(w8.focus).toBe('Edge ports, PoE, voice; CDP/LLDP (v2.0 goes live Feb 3)');
+    expect(w8.start).toBe('2027-05-03');
+    expect(w8.focus).toBe('Edge ports, PoE, voice; CDP/LLDP');
     expect(w8.doneWhen).toMatch(/^2\.2: Given a host type/);
-    expect(course.milestones[0].start).toBe('2026-12-07');
+    expect(course.milestones[0].start).toBe('2027-03-08');
   });
 
   it('parses the topic header line', () => {

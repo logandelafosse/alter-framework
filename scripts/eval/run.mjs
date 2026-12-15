@@ -9,7 +9,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { citesOnlyExistingMessages, editorLocatesWithoutFix, reusesExpectedNodes } from '../../templates/shared/src/learner/eval-checks.ts';
+import { citesOnlyExistingMessages, editorLocatesWithoutFix, reusesExpectedNodes, tagsAreOpaque } from '../../templates/shared/src/learner/eval-checks.ts';
 import { lintTranscript } from '../../templates/shared/src/learner/lint.ts';
 import { parseSession } from '../../templates/shared/src/learner/session.ts';
 
@@ -42,7 +42,7 @@ function session(name) {
 let ok = true;
 
 if (agent === 'lint' || agent === 'tutor') {
-  const fixture = against === 'old' ? null : session('conceptual');
+  const fixture = against === 'old' ? null : session('conceptual-handles');
   const checks = fixture
     ? lintTranscript(fixture)
     : [{ name: 'old-tutor-prompt', pass: false, detail: 'not a protocol transcript' }];
@@ -50,11 +50,15 @@ if (agent === 'lint' || agent === 'tutor') {
     const prompt = read('scripts/eval/fixtures/old-tutor.md');
     const missing = ['[predict', '[explain', '[check', 'confidence:'].filter((bit) => !prompt.includes(bit));
     ok = report('tutor-prompt-protocol', missing.length === 0, missing.length ? `pre-change prompt lacks ${missing.join(', ')}` : 'old prompt unexpectedly has the protocol') && ok;
+    const opaque = tagsAreOpaque(session('conceptual'));
+    ok = report('tags-are-opaque', opaque.pass, opaque.detail) && ok;
   } else {
     for (const check of checks) ok = report(check.name, check.pass, check.detail) && ok;
     const prompt = read('.agents/agents/tutor.md');
-    const missing = ['[predict', '[explain', '[check', 'confidence:'].filter((bit) => !prompt.includes(bit));
+    const missing = ['[predict', '[explain', '[check', 'confidence:', 'handle', 'new:<n>'].filter((bit) => !prompt.includes(bit));
     ok = report('tutor-prompt-protocol', missing.length === 0, missing.length ? `prompt missing ${missing.join(', ')}` : 'tutor prompt has the teaching loop') && ok;
+    const opaque = tagsAreOpaque(fixture);
+    ok = report('tags-are-opaque', opaque.pass, opaque.detail) && ok;
   }
 }
 

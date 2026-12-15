@@ -186,8 +186,10 @@ function parseSequence(lines: string[]): Topic[] {
   return topics;
 }
 
-// "- Week <n> (<YYYY-MM-DD>) — <focus>. Done when: <text>"
+// "- Week <n> (<YYYY-MM-DD>) — <focus>. Level: <level>. [Output: <path> (exercises: <skill>).] Done when: <text>"
+// Level and Output are box metadata (docs/box.md), not part of the focus the app shows.
 const MILESTONE = /^- Week (\d+) \((\d{4}-\d{2}-\d{2})\) — (.+?)\.?\s+Done when:\s+(.+)$/;
+const META = /\.?\s+(?:Level:|Output:).*$/;
 
 function parseMilestones(lines: string[]): Milestone[] {
   return lines
@@ -195,7 +197,7 @@ function parseMilestones(lines: string[]): Milestone[] {
     .map((l) => {
       const m = l.match(MILESTONE);
       if (!m) throw new Error(`curriculum.md "## Milestones": can't read line "${l}"`);
-      return { week: Number(m[1]), start: m[2], focus: m[3].trim(), doneWhen: m[4].trim() };
+      return { week: Number(m[1]), start: m[2], focus: m[3].replace(META, '').trim(), doneWhen: m[4].trim() };
     });
 }
 

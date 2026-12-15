@@ -107,13 +107,16 @@ export function fromOpencode2(input: unknown): Result<Session> {
       errors.push(`${p}: expected { id, time: { created }, type }`);
       return;
     }
+    // Harness entries (system, idle, compaction summaries) are not the conversation, and some
+    // carry no text at all. They sit between the parts of one turn, so they are skipped, not errors.
+    if (!CONVERSATION.has(raw.type)) return;
     const text = messageText(raw);
     if (text === null) {
       errors.push(`${p}: expected a text string or a content array`);
       return;
     }
-    // Empty text and harness events (system, idle, tool-only) sit between the parts of one turn.
-    if (!CONVERSATION.has(raw.type) || text.trim() === '') return;
+    // A tool-only or empty entry is part of the same turn as its neighbours.
+    if (text.trim() === '') return;
     const role = raw.type as Role;
     if (current && current.role === role) {
       current.text = joinText([current.text, text]);

@@ -73,6 +73,7 @@ export function mergeProposal(graph: Graph, evidence: readonly Evidence[], propo
         constraint: e.constraint,
         confidence: e.confidence,
         hints: e.hints,
+        task: e.task,
       }))
       // Stable, so lines that tie on every key keep their order.
       .sort((a, b) => compare(a.date, b.date) || compare(a.source.kind, b.source.kind) || compare(a.source.ref, b.source.ref) || compare(a.node, b.node)),

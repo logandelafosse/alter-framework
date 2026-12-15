@@ -25,12 +25,14 @@ const reasons: Record<string, string> = {
   'evidence-invalid-unknown-node.jsonl': 'unknown node "ghost"',
   'evidence-invalid-outcome.jsonl': 'line 2: outcome',
   'evidence-invalid-confidence.jsonl': 'confidence',
+  'time-invalid.jsonl': 'line 2: activeMinutes: more than wallMinutes',
   'graph/invalid-dangling': 'no node "ghost"',
   'graph/invalid-cross-course': 'no node "valid-other:missing-node"',
   'graph/invalid-node-no-sources': 'node "b" has no sources',
   'graph/invalid-link-no-sources': 'link 0 (a -> b) has no sources',
   'graph/invalid-duplicate': 'duplicate node id "a"',
   'graph/invalid-cycle': 'cycle: a -> b -> c -> a',
+  'graph/invalid-handle-collision': 'nodes "idea-6309" and "idea-24228" share handle n1f8443',
   'graph/invalid-shape': 'nodes[0].kind',
   'box/invalid': 'line 2: outcome',
   'box/invalid-evidence-without-graph': 'needs a graph.json',
@@ -40,7 +42,7 @@ type Case = { name: string; script: string; args: string[]; valid: boolean };
 
 const graphFixture = join(fixtures, 'graph', 'valid', 'graph.json');
 const fileCases: Case[] = readdirSync(fixtures)
-  .map((name) => ({ name, m: name.match(/^(curriculum|library|evidence|session)-(valid|invalid)/) }))
+  .map((name) => ({ name, m: name.match(/^(curriculum|library|evidence|session|time)-(valid|invalid)/) }))
   .filter(({ m }) => m !== null)
   .map(({ name, m }) => {
     const kind = m![1];
@@ -112,7 +114,7 @@ describe('committed courses', () => {
 describe('personal data stays out of git', () => {
   const ignored = (path: string) => run('git', ['check-ignore', '--quiet', '--no-index', path]).code === 0;
 
-  it.each(['courses/any-course/sessions/ses_1.json', 'courses/any-course/sessions/ses_1.proposal.json', 'courses/any-course/sessions/ses_1.proposal.draft.json', 'courses/any-course/evidence.jsonl'])(
+  it.each(['courses/any-course/sessions/ses_1.json', 'courses/any-course/sessions/ses_1.proposal.json', 'courses/any-course/sessions/ses_1.proposal.draft.json', 'courses/any-course/evidence.jsonl', 'courses/any-course/time.jsonl', 'courses/any-course/week-01.time.jsonl'])(
     'ignores %s',
     (path) => {
       expect(ignored(path)).toBe(true);

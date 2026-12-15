@@ -1,7 +1,8 @@
 import type { Cue, Graph, Kind, Proposal, Result, Session } from './types.ts';
 import { parseEvidenceLine } from './evidence.ts';
+import { HANDLE, nodeResolver } from './handle.ts';
 import { readSession, asksForAnswer, type TutorTag } from './protocol.ts';
-import { SLUG, SLUG_PATTERN, at, checkKeys, isCalendarDate, isNonEmptyString, isOneOf } from './shape.ts';
+import { SLUG, SLUG_PATTERN, at, checkKeys, isCalendarDate, isNonEmptyString, isOneOf, isRecord } from './shape.ts';
 
 // The Registrar's proposal for one session (architecture.md, "Data shapes").
 // draftProposal pre-fills everything the session protocol states. The Registrar fills the blanks
@@ -26,7 +27,9 @@ export type Draft = {
 
 const SHA256 = /^[0-9a-f]{64}$/;
 const COURSE_ENDPOINT = new RegExp(`^${SLUG_PATTERN}:${SLUG_PATTERN}$`);
-const EVIDENCE_KEYS = ['message', 'node', 'outcome', 'date', 'cue', 'combined', 'constraint', 'confidence', 'hints'];
+const EVIDENCE_KEYS = ['message', 'node', 'outcome', 'date', 'cue', 'combined', 'constraint', 'confidence', 'hints', 'task'];
+// A proposal written before tasks existed has no "task" on its evidence; it reads as "recall".
+const withTask = (e: unknown) => (isRecord(e) && !('task' in e) ? { ...e, task: 'recall' } : e);
 
 function checkSlug(x: unknown, path: string, errors: string[]): void {
   if (typeof x !== 'string' || !SLUG.test(x)) errors.push(`${path}: expected a node id slug, got ${JSON.stringify(x)}`);
@@ -74,9 +77,10 @@ export function parseProposal(input: unknown): Result<Proposal> {
       checkMessages(l.messages, at(p, 'messages'), errors);
     });
 
-  if (!Array.isArray(input.evidence)) errors.push('evidence: expected an array');
+  const evidence = Array.isArray(input.evidence) ? input.evidence.map(withTask) : null;
+  if (evidence === null) errors.push('evidence: expected an array');
   else
-    input.evidence.forEach((e, i) => {
+    evidence.forEach((e, i) => {
       const p = at('evidence', i);
       if (!checkKeys(e, EVIDENCE_KEYS, p, errors)) return;
       if (!isNonEmptyString(e.message)) errors.push(`${at(p, 'message')}: expected a message id`);
@@ -87,37 +91,53 @@ export function parseProposal(input: unknown): Result<Proposal> {
       if (!r.ok) errors.push(...r.errors.map((err) => `${p}.${err}`));
     });
 
-  return errors.length ? { ok: false, errors } : { ok: true, value: input as Proposal };
+  return errors.length ? { ok: false, errors } : { ok: true, value: { ...input, evidence } as Proposal };
 }
 
 // ---- Reading the session protocol ----
 
 type Prefill = Omit<Draft['evidence'][number], 'message' | 'outcome'>;
 
-const refId = (n: { id: string; isNew: boolean }) => (n.isNew ? `new:${n.id}` : n.id);
 const dateOf = (iso: string) => iso.slice(0, 10);
+
+type Reading = Pick<Prefill, 'cue' | 'combined' | 'constraint' | 'task'>;
+const WEAKEST: Reading = { cue: 'familiar', combined: 1, constraint: null, task: 'recall' };
+
+// How a prompt tag reads its answers, or null for a tag that is not a prompt a hint ladder can follow.
+function promptReading(tag: TutorTag): Reading | null {
+  switch (tag.kind) {
+    case 'check':
+    case 'practice':
+      return { cue: tag.cue, combined: tag.combined, constraint: tag.constraint, task: 'recall' };
+    case 'author':
+    case 'critique':
+      return { cue: 'new', combined: 1, constraint: null, task: tag.kind };
+    default:
+      return null;
+  }
+}
 
 // What the protocol states about each answer, keyed by the learner message, one entry per node.
 // A predict or probe states no cue, so its answer gets the weakest reading: familiar, alone, no
-// constraint. An answer after [hint n/4] takes hints n and the cue, combined and constraint of the
-// check or practice prompt the ladder follows.
-function prefills(session: Session): Map<string, Prefill[]> {
+// constraint. An author or critique prompt is a new cue, alone, unconstrained, and sets the task.
+// An answer after [hint n/4] takes hints n and the cue, combined, constraint and task of the
+// prompt the ladder follows.
+function prefills(session: Session, graph: Graph): Map<string, Prefill[]> {
+  const refId = nodeResolver(graph);
   const byMessage = new Map<string, Prefill[]>();
-  let prompt: Extract<TutorTag, { kind: 'check' | 'practice' }> | null = null;
+  let prompt: Reading | null = null;
   for (const { tag, reply, answer } of readSession(session).exchanges) {
-    if (tag.kind === 'check' || tag.kind === 'practice') prompt = tag;
+    const own = promptReading(tag);
+    if (own) prompt = own;
     if (!reply || !asksForAnswer(tag)) continue;
 
-    let cue: Cue = 'familiar';
-    let combined = 1;
-    let constraint: string | null = null;
     const hints = tag.kind === 'hint' ? tag.step : 0;
-    const from = tag.kind === 'hint' ? prompt : tag.kind === 'check' || tag.kind === 'practice' ? tag : null;
-    if (from) ({ cue, combined, constraint } = from);
+    const from = tag.kind === 'hint' ? prompt : own;
+    const { cue, combined, constraint, task } = from ?? WEAKEST;
 
     byMessage.set(
       reply.id,
-      tag.nodes.map((n) => ({ node: refId(n), date: dateOf(reply.at), cue, combined, constraint, confidence: answer?.confidence ?? null, hints })),
+      tag.nodes.map((n) => ({ node: refId(n), date: dateOf(reply.at), cue, combined, constraint, confidence: answer?.confidence ?? null, hints, task })),
     );
   }
   return byMessage;
@@ -126,6 +146,7 @@ function prefills(session: Session): Map<string, Prefill[]> {
 export function draftProposal(log: SessionLog, graph: Graph, extractedOn: string): Draft {
   const { session } = log;
   const known = new Map(graph.nodes.map((n) => [n.id, n]));
+  const refId = nodeResolver(graph);
 
   const nodes = new Map<string, Draft['nodes'][number]>();
   for (const { turn, tag } of readSession(session).exchanges) {
@@ -133,7 +154,7 @@ export function draftProposal(log: SessionLog, graph: Graph, extractedOn: string
       const id = refId(ref);
       let node = nodes.get(id);
       if (!node) {
-        const existing = ref.isNew ? undefined : known.get(ref.id);
+        const existing = known.get(id);
         node = { id, kind: existing?.kind ?? null, statement: existing?.statement ?? null, messages: [] };
         nodes.set(id, node);
       }
@@ -142,7 +163,7 @@ export function draftProposal(log: SessionLog, graph: Graph, extractedOn: string
   }
 
   const evidence: Draft['evidence'] = [];
-  for (const [message, entries] of prefills(session)) {
+  for (const [message, entries] of prefills(session, graph)) {
     for (const e of entries) evidence.push({ message, outcome: null, ...e });
   }
 
@@ -158,7 +179,8 @@ const samePrefill = (d: Prefill, e: ProposalEvidence) =>
   d.combined === e.combined &&
   d.constraint === e.constraint &&
   d.confidence === e.confidence &&
-  d.hints === e.hints;
+  d.hints === e.hints &&
+  d.task === e.task;
 
 export function validateProposal(proposal: Proposal, log: SessionLog, graph: Graph): string[] {
   const { session } = log;
@@ -177,10 +199,22 @@ export function validateProposal(proposal: Proposal, log: SessionLog, graph: Gra
   // also supports are certain to stay.
   const ids = new Set(graph.nodes.filter((n) => n.sources.some((s) => s.session !== session.id)).map((n) => n.id));
   const proposed = new Set<string>();
+  const statements = new Map<string, number>();
   proposal.nodes.forEach((n, i) => {
     if (proposed.has(n.id)) errors.push(`nodes[${i}]: duplicate node id "${n.id}"`);
+    if (/^\d+$/.test(n.id)) errors.push(`nodes[${i}].id: "${n.id}" is the session's placeholder number; name the idea with a descriptive slug`);
+    else if (HANDLE.test(n.id)) {
+      errors.push(`nodes[${i}].id: "${n.id}" is a handle; use the node id it stands for, or a descriptive slug for a new idea`);
+    }
     proposed.add(n.id);
     checkIds(n.messages, `nodes[${i}].messages`);
+    // A node is an idea stated as a claim. A Tutor question copied in is not one.
+    if (n.statement.trim().endsWith('?')) errors.push(`nodes[${i}].statement: a statement is a claim, not a question`);
+    const key = n.statement.trim().toLowerCase().replace(/\s+/g, ' ');
+    const first = statements.get(key);
+    if (first !== undefined) {
+      errors.push(`nodes[${i}].statement: same statement as nodes[${first}] ("${proposal.nodes[first].id}"); one idea is one node`);
+    } else statements.set(key, i);
   });
   for (const id of proposed) ids.add(id);
 
@@ -197,7 +231,7 @@ export function validateProposal(proposal: Proposal, log: SessionLog, graph: Gra
     checkIds(l.messages, `${p}.messages`);
   });
 
-  const tagged = prefills(session);
+  const tagged = prefills(session, graph);
   const seen = new Set<string>();
   proposal.evidence.forEach((e, i) => {
     const p = `evidence[${i}]`;
@@ -227,6 +261,18 @@ export function validateProposal(proposal: Proposal, log: SessionLog, graph: Gra
       }
     }
   });
+
+  // Every drafted entry whose reply has an answer: line stays, so a fail or a hint ladder
+  // cannot quietly disappear. Only a reply that did not answer (a question back) may be deleted.
+  const kept = new Map<string, number>();
+  for (const e of proposal.evidence) kept.set(e.message, (kept.get(e.message) ?? 0) + 1);
+  for (const { tag, reply, answer } of readSession(session).exchanges) {
+    if (!reply || !asksForAnswer(tag) || answer?.answer == null) continue;
+    const drafted = tag.nodes.length;
+    if ((kept.get(reply.id) ?? 0) < drafted) {
+      errors.push(`evidence: ${reply.id} has an answer: line, so its ${drafted} drafted ${drafted === 1 ? 'entry stays' : 'entries stay'}; set the outcome instead of deleting it`);
+    }
+  }
 
   return errors;
 }

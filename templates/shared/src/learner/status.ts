@@ -4,13 +4,14 @@ import type { Evidence, Status } from './types.ts';
 // Evidence with hints === HINT_LADDER means the answer was given: it counts as a fail.
 export const HINT_LADDER = 4;
 
-function isEffectiveSuccess(e: Evidence): boolean {
+export function isEffectiveSuccess(e: Evidence): boolean {
   return e.outcome === 'success' && e.hints < HINT_LADDER;
 }
 
-// The highest level whose condition holds, counting only effective successes.
+// The highest level whose condition holds, counting only effective recall successes. Author and
+// critique evidence measures higher-order work; milestone gates read it separately.
 export function status(nodeId: string, evidence: readonly Evidence[]): Status {
-  const successes = evidence.filter((e) => e.node === nodeId && isEffectiveSuccess(e));
+  const successes = evidence.filter((e) => e.node === nodeId && e.task === 'recall' && isEffectiveSuccess(e));
   const constrainedDays = new Set(
     successes.filter((e) => e.constraint !== null || e.combined >= 2).map((e) => e.date),
   );

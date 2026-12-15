@@ -1,7 +1,7 @@
 // Shared plumbing for the box checkers: arguments, file reads and the
 // exit convention (0 valid, 1 invalid, 2 usage or IO error).
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseGraph } from '../../templates/shared/src/learner/graph.ts';
 
@@ -57,4 +57,14 @@ export function courseResolver(graphFile) {
     const parsed = other.ok ? parseGraph(other.value) : other;
     return parsed.ok ? new Set(parsed.value.nodes.map((n) => n.id)) : undefined;
   };
+}
+
+// The course's graph for resolving tag handles, or an empty one when there is none yet or it is
+// invalid. Only for logging that must not fail because the graph does (time.jsonl).
+export function graphOrEmpty(course) {
+  const file = join(course, 'graph.json');
+  if (!existsSync(file)) return { nodes: [] };
+  const json = parseJson(readFileSync(file, 'utf8'));
+  const parsed = json.ok ? parseGraph(json.value) : json;
+  return parsed.ok ? parsed.value : { nodes: [] };
 }

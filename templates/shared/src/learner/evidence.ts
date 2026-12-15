@@ -1,15 +1,17 @@
-import type { Evidence, Graph, Result } from './types.ts';
+import { TASKS, type Evidence, type Graph, type Result } from './types.ts';
 import { HINT_LADDER } from './status.ts';
-import { checkKeys, isCalendarDate, isNonEmptyString, isOneOf } from './shape.ts';
+import { checkKeys, isCalendarDate, isNonEmptyString, isOneOf, isRecord } from './shape.ts';
 
-const KEYS = ['node', 'date', 'source', 'outcome', 'cue', 'combined', 'constraint', 'confidence', 'hints'];
+const KEYS = ['node', 'date', 'source', 'outcome', 'cue', 'combined', 'constraint', 'confidence', 'hints', 'task'];
 const SESSION_REF = /^[^#\s]+#[^#\s]+$/;
 
 const isIntegerIn = (x: unknown, min: number, max: number): x is number =>
   Number.isInteger(x) && (x as number) >= min && (x as number) <= max;
 
-export function parseEvidenceLine(input: unknown): Result<Evidence> {
+// A line written before tasks existed has no "task"; it reads as "recall".
+export function parseEvidenceLine(raw: unknown): Result<Evidence> {
   const errors: string[] = [];
+  const input = isRecord(raw) && !('task' in raw) ? { ...raw, task: 'recall' } : raw;
   if (!checkKeys(input, KEYS, '', errors)) return { ok: false, errors };
 
   if (!isNonEmptyString(input.node)) errors.push('node: expected a non-empty string');
@@ -41,6 +43,7 @@ export function parseEvidenceLine(input: unknown): Result<Evidence> {
   if (!isIntegerIn(input.hints, 0, HINT_LADDER)) {
     errors.push(`hints: expected an integer from 0 to ${HINT_LADDER}, got ${JSON.stringify(input.hints)}`);
   }
+  if (!isOneOf(input.task, TASKS)) errors.push(`task: expected ${TASKS.map((t) => `"${t}"`).join(', ')}, got ${JSON.stringify(input.task)}`);
 
   return errors.length ? { ok: false, errors } : { ok: true, value: input as Evidence };
 }

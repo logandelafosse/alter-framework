@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { handle } from './handle.ts';
 import { draftProposal, parseProposal, validateProposal, type SessionLog } from './proposal.ts';
 import { parseSession } from './session.ts';
 import type { Graph, Proposal, Session } from './types.ts';
@@ -50,7 +51,7 @@ const baseProposal = (): Proposal => ({
   nodes: [{ id: 'hash-ring', kind: 'proposition', statement: 'Keys and nodes share one hash ring.', messages: ['m1'] }],
   links: [],
   evidence: [
-    { message: 'm2', node: 'hash-ring', outcome: 'success', date: '2026-12-03', cue: 'new', combined: 1, constraint: 'timed', confidence: 70, hints: 0 },
+    { message: 'm2', node: 'hash-ring', outcome: 'success', date: '2026-12-03', cue: 'new', combined: 1, constraint: 'timed', confidence: 70, hints: 0 , task: 'recall'},
   ],
 });
 
@@ -196,7 +197,7 @@ describe('validateProposal', () => {
     ]);
     const p: Proposal = {
       ...baseProposal(),
-      evidence: [{ message: 'm2', node: 'hash-ring', outcome: 'partial', date: '2026-12-03', cue: 'familiar', combined: 1, constraint: null, confidence: 40, hints: 0 }],
+      evidence: [{ message: 'm2', node: 'hash-ring', outcome: 'partial', date: '2026-12-03', cue: 'familiar', combined: 1, constraint: null, confidence: 40, hints: 0 , task: 'recall'}],
     };
     expect(validateProposal(p, logOf(session), EMPTY)).toEqual([]);
   });
@@ -207,7 +208,7 @@ describe('validateProposal', () => {
       ['user', 'the next node clockwise'],
     ]);
     const p = baseProposal();
-    p.evidence = [{ message: 'm2', node: 'hash-ring', outcome: 'success', date: '2026-12-03', cue: 'familiar', combined: 1, constraint: null, confidence: null, hints: 0 }];
+    p.evidence = [{ message: 'm2', node: 'hash-ring', outcome: 'success', date: '2026-12-03', cue: 'familiar', combined: 1, constraint: null, confidence: null, hints: 0 , task: 'recall'}];
     expect(validateProposal(p, logOf(session), EMPTY)).toEqual([]);
 
     p.evidence[0] = { ...p.evidence[0], cue: 'new', confidence: 80 };
@@ -217,9 +218,41 @@ describe('validateProposal', () => {
   });
 });
 
+describe('validateProposal: what the Registrar may not drop or blur', () => {
+  // Found by the end-to-end smoke test: a Registrar run kept 3 of 11 entries, wrote the
+  // Tutor's questions as statements, and left two nodes for one idea. The merge accepted it.
+  const full = () => proposalOf(tutorLoopProposal);
+
+  it('refuses a proposal that deletes an answered entry, naming the message', () => {
+    const p = full();
+    p.evidence = p.evidence.filter((e) => e.message !== 'msg_14');
+    expect(validateProposal(p, tutorLoop, EMPTY).join('\n')).toContain('evidence: msg_14 has an answer: line, so its 1 drafted entry stays');
+  });
+
+  it('still lets the Registrar delete an entry whose reply did not answer', () => {
+    const session = sessionOf([
+      ['assistant', '[check nodes=new:ring-walk cue=familiar combined=1]\nWhere?'],
+      ['user', 'wait, what is a ring?'],
+    ]);
+    expect(validateProposal({ ...baseProposal(), evidence: [] }, logOf(session), EMPTY)).toEqual([]);
+  });
+
+  it('refuses a statement that is a question', () => {
+    const p = full();
+    p.nodes[0] = { ...p.nodes[0], statement: 'Predict: does solid wax sink in liquid wax?' };
+    expect(validateProposal(p, tutorLoop, EMPTY).join('\n')).toContain('nodes[0].statement: a statement is a claim, not a question');
+  });
+
+  it('refuses two nodes with the same statement', () => {
+    const p = full();
+    p.nodes.push({ ...p.nodes[1], id: 'new-copy-of-it' });
+    expect(validateProposal(p, tutorLoop, EMPTY).join('\n')).toContain(`same statement as nodes[1] ("${p.nodes[1].id}")`);
+  });
+});
+
 describe('draftProposal', () => {
   const draft = draftProposal(tutorLoop, EMPTY, '2026-12-05');
-  const fixed = { date: '2026-12-03', constraint: null, outcome: null };
+  const fixed = { date: '2026-12-03', constraint: null, outcome: null, task: 'recall' };
 
   it('copies the session, its hash and the extraction date', () => {
     expect(draft.session).toBe('ses_sample_tutor_loop');
@@ -275,8 +308,8 @@ describe('draftProposal', () => {
       ['user', 'answer: x\nthinking: y\nconfidence: 10'],
     ]);
     expect(draftProposal(logOf(session), EMPTY, '2026-12-03').evidence).toEqual([
-      { message: 'm2', node: 'a', date: '2026-12-03', outcome: null, cue: 'familiar', combined: 1, constraint: null, confidence: 10, hints: 0 },
-      { message: 'm2', node: 'b', date: '2026-12-03', outcome: null, cue: 'familiar', combined: 1, constraint: null, confidence: 10, hints: 0 },
+      { message: 'm2', node: 'a', date: '2026-12-03', outcome: null, cue: 'familiar', combined: 1, constraint: null, confidence: 10, hints: 0, task: 'recall' },
+      { message: 'm2', node: 'b', date: '2026-12-03', outcome: null, cue: 'familiar', combined: 1, constraint: null, confidence: 10, hints: 0, task: 'recall' },
     ]);
   });
 
@@ -302,7 +335,7 @@ describe('draftProposal', () => {
       ['user', 'answer: x\nthinking: y\nconfidence: 70%'],
     ]);
     expect(draftProposal(logOf(session), EMPTY, '2026-12-03').evidence).toEqual([
-      { message: 'm2', node: 'a', date: '2026-12-03', outcome: null, cue: 'familiar', combined: 1, constraint: null, confidence: null, hints: 0 },
+      { message: 'm2', node: 'a', date: '2026-12-03', outcome: null, cue: 'familiar', combined: 1, constraint: null, confidence: null, hints: 0, task: 'recall' },
     ]);
   });
 
@@ -318,5 +351,80 @@ describe('draftProposal', () => {
 
   it('gives the same draft every time', () => {
     expect(draftProposal(tutorLoop, EMPTY, '2026-12-05')).toEqual(draft);
+  });
+});
+
+describe('handles in tags', () => {
+  const graph: Graph = {
+    version: 1,
+    nodes: [{ id: 'hash-ring', kind: 'proposition', statement: 'Keys and nodes share one hash ring.', sources: [{ session: 'ses_old', message: 'm1' }] }],
+    links: [],
+    extracted: {},
+  };
+  const withIds = sessionOf([
+    ['assistant', '[predict nodes=hash-ring,new:arc-owner]\nWhich node owns key k?'],
+    ['user', 'answer: the next one\nthinking: clockwise\nconfidence: 60'],
+    ['assistant', '[check nodes=hash-ring cue=new combined=1 constraint=timed]\nWhere does key k go?'],
+    ['user', 'answer: the next node clockwise\nthinking: walk the ring\nconfidence: 70'],
+  ]);
+  const withHandles = sessionOf(
+    withIds.messages.map((m) => [m.role, m.text.split('hash-ring').join(handle('hash-ring')).replace('new:arc-owner', 'new:1')]),
+  );
+
+  it('drafts the same proposal from handles as from readable ids, apart from the new idea\'s placeholder', () => {
+    const fromIds = JSON.stringify(draftProposal(logOf(withIds), graph, '2026-12-04'));
+    const fromHandles = JSON.stringify(draftProposal(logOf(withHandles), graph, '2026-12-04'));
+    expect(withHandles.messages[2].text).not.toContain('hash-ring');
+    expect(fromHandles).toBe(fromIds.split('new:arc-owner').join('new:1'));
+  });
+
+  it('fills kind and statement for a node the tag names by handle', () => {
+    const draft = draftProposal(logOf(withHandles), graph, '2026-12-04');
+    expect(draft.nodes.find((n) => n.id === 'hash-ring')).toMatchObject({ kind: 'proposition', statement: 'Keys and nodes share one hash ring.' });
+  });
+
+  it('accepts evidence for the node a handle names', () => {
+    const checkedByHandle = sessionOf(checked.messages.map((m) => [m.role, m.text.replace('hash-ring', handle('hash-ring'))]));
+    expect(validateProposal(baseProposal(), logOf(checkedByHandle), graph)).toEqual([]);
+  });
+
+  it('refuses a placeholder number or a handle as a node id', () => {
+    const p = baseProposal();
+    p.nodes.push({ id: '1', kind: 'skill', statement: 'One.', messages: ['m1'] });
+    p.nodes.push({ id: handle('hash-ring'), kind: 'skill', statement: 'Two.', messages: ['m1'] });
+    const errors = validateProposal(p, logOf(checked), EMPTY).join('\n');
+    expect(errors).toContain('nodes[1].id: "1" is the session\'s placeholder number');
+    expect(errors).toContain(`nodes[2].id: "${handle('hash-ring')}" is a handle`);
+  });
+});
+
+describe('draftProposal: author and critique', () => {
+  it('records the task of an author or critique prompt, and carries it through a hint ladder', () => {
+    const session = sessionOf([
+      ['assistant', '[author nodes=a]\nWrite a question.'],
+      ['user', 'answer: Q and key\nthinking: y\nconfidence: 60'],
+      ['assistant', '[critique nodes=b]\nHere is a worked answer.'],
+      ['user', 'answer: no flaw\nthinking: y\nconfidence: 50'],
+      ['assistant', '[hint 1/4 nodes=b]\nLook at step two.'],
+      ['user', 'answer: step two divides by zero\nthinking: y\nconfidence: 80'],
+    ]);
+    const reading = { date: '2026-12-03', outcome: null, cue: 'new', combined: 1, constraint: null };
+    expect(draftProposal(logOf(session), EMPTY, '2026-12-03').evidence).toEqual([
+      { message: 'm2', node: 'a', ...reading, confidence: 60, hints: 0, task: 'author' },
+      { message: 'm4', node: 'b', ...reading, confidence: 50, hints: 0, task: 'critique' },
+      { message: 'm6', node: 'b', ...reading, confidence: 80, hints: 1, task: 'critique' },
+    ]);
+  });
+
+  it('refuses a proposal that changes a drafted task', () => {
+    const session = sessionOf([
+      ['assistant', '[author nodes=hash-ring]\nWrite a question.'],
+      ['user', 'answer: Q\nthinking: y\nconfidence: 60'],
+    ]);
+    const p = baseProposal();
+    p.evidence = [{ message: 'm2', node: 'hash-ring', outcome: 'success', date: '2026-12-03', cue: 'new', combined: 1, constraint: null, confidence: 60, hints: 0, task: 'recall' }];
+    expect(validateProposal(p, logOf(session), EMPTY).join('\n')).toContain('m2 is a tagged answer');
+    p.evidence[0].task = 'author';
+    expect(validateProposal(p, logOf(session), EMPTY)).toEqual([]);
   });
 });

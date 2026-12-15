@@ -13,7 +13,6 @@ import {
 import { DOMAINS, parseCompletedWeeks, type Course } from './course';
 
 export const CCNA_NAMESPACE = 'alter:ccna';
-const WEEK0 = '2026-12-07';
 const LAST_WEEK = 25;
 const STATE_KEY = 'state';
 
@@ -90,9 +89,9 @@ function daysBetween(from: string, to: string): number {
   return Math.floor((b - a) / 86_400_000);
 }
 
-/** Week 0 starts 2026-12-07. Dates outside the plan clamp to 0 and 25. */
-export function currentWeek(now: Date): number {
-  const week = Math.floor(daysBetween(WEEK0, isoDate(now)) / 7);
+/** The week of the plan that contains `now`, counting from week 0's start date (progress.md's `started:`). Dates outside the plan clamp to 0 and 25. */
+export function currentWeek(now: Date, week0: string): number {
+  const week = Math.floor(daysBetween(week0, isoDate(now)) / 7);
   if (week < 0) return 0;
   if (week > LAST_WEEK) return LAST_WEEK;
   return week;
@@ -196,7 +195,7 @@ export function parseMilestoneLines(progressMd: string): MilestoneLine[] {
   return lines;
 }
 
-export function emptyState(started = WEEK0): StudyState {
+export function emptyState(started: string): StudyState {
   return {
     started,
     milestoneLines: [],

@@ -12,6 +12,10 @@ export type Graph = {
 
 export type Outcome = 'success' | 'partial' | 'fail';
 export type Cue = 'familiar' | 'new';
+// What the answer did with the idea: recalled or applied it, wrote a question that tests it
+// (analyze), or judged a worked answer that uses it (evaluate). Status counts only recall.
+export type Task = 'recall' | 'author' | 'critique';
+export const TASKS: readonly Task[] = ['recall', 'author', 'critique'];
 export type EvidenceSource = { kind: 'session' | 'output' | 'external'; ref: string }; // session ref: "<session-id>#<message-id>"
 export type Evidence = {
   node: string;
@@ -23,6 +27,7 @@ export type Evidence = {
   constraint: string | null;
   confidence: number | null; // 0–100
   hints: number; // 0–HINT_LADDER
+  task: Task; // "recall" when an older line has no task
 };
 
 export type Status = 'taught' | 'recalled' | 'transferred' | 'automatic';

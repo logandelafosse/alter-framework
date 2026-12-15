@@ -54,19 +54,19 @@ function state(partial: Partial<StudyState> = {}): StudyState {
 
 describe('currentWeek', () => {
   it('clamps dates before week 0 to 0', () => {
-    expect(currentWeek(utc('2026-12-06'))).toBe(0);
+    expect(currentWeek(utc('2026-12-06'), '2026-12-07')).toBe(0);
   });
 
   it('starts week 0 on 2026-12-07 and week 1 on 2026-12-14', () => {
-    expect(currentWeek(utc('2026-12-07'))).toBe(0);
-    expect(currentWeek(utc('2026-12-13'))).toBe(0);
-    expect(currentWeek(utc('2026-12-14'))).toBe(1);
+    expect(currentWeek(utc('2026-12-07'), '2026-12-07')).toBe(0);
+    expect(currentWeek(utc('2026-12-13'), '2026-12-07')).toBe(0);
+    expect(currentWeek(utc('2026-12-14'), '2026-12-07')).toBe(1);
   });
 
   it('clamps dates after 2027-06-06 to week 25', () => {
-    expect(currentWeek(utc('2027-06-06'))).toBe(25);
-    expect(currentWeek(utc('2027-06-07'))).toBe(25);
-    expect(currentWeek(utc('2028-01-01'))).toBe(25);
+    expect(currentWeek(utc('2027-06-06'), '2026-12-07')).toBe(25);
+    expect(currentWeek(utc('2027-06-07'), '2026-12-07')).toBe(25);
+    expect(currentWeek(utc('2028-01-01'), '2026-12-07')).toBe(25);
   });
 });
 
@@ -171,7 +171,7 @@ describe('exportProgressMd', () => {
     const exported = exportProgressMd(course, s, utc('2026-12-20'));
 
     expect(parseCompletedWeeks(exported)).toEqual(new Set([0, 13]));
-    expect(exported).toMatch(/^---\ntopic: ccna-200-301-v2\nstarted: 2026-12-07\n---/);
+    expect(exported).toMatch(/^---\ntopic: ccna-200-301-v2\nstarted: 2027-03-08\n---/);
     expect(exported).toContain('- Last active: 2026-12-20');
     expect(exported).toContain('- Consecutive active days: 3');
     expect(exported).toContain('- Milestones: 2/26');
@@ -204,7 +204,7 @@ describe('loadStudyState', () => {
     expect(again.cards[0].due).toBe('2026-12-08');
     expect(again.cards[0].reps).toBe(1);
     expect(again.milestones).toEqual([0]);
-    expect(again.started).toBe('2026-12-07');
+    expect(again.started).toBe('2027-03-08');
     expect(backend.keys().every((k) => k.startsWith('alter:ccna:'))).toBe(true);
     expect(backend.keys()).toContain('alter:ccna:state');
   });

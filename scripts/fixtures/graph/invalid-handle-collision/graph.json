@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "nodes": [
+    { "id": "idea-6309", "kind": "proposition", "statement": "One idea.", "sources": [{ "session": "ses_fixture", "message": "msg_1" }] },
+    { "id": "idea-24228", "kind": "proposition", "statement": "Another idea.", "sources": [{ "session": "ses_fixture", "message": "msg_1" }] }
+  ],
+  "links": [],
+  "extracted": {}
+}

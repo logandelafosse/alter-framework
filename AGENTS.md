@@ -11,10 +11,12 @@ Every learning goal lives in `courses/<topic-slug>/`. The roles read and write t
 - `notes/` — Tutor (open confusions and the next step, one file per session)
 - `outputs/` — Editor (learner drafts)
 - `insights.md` — Roommate (cross-domain connections)
+- `lessons/` — Lesson (weekly visual explainer and quiz; HTML is rendered and gitignored)
 - `progress.md` — Orchestrator (milestone tracking)
 - `graph.json` — Registrar (taught ideas and the reasoning steps between them)
 - `evidence.jsonl` — Registrar (how the learner answered; gitignored)
 - `sessions/` — session capture (verbatim logs; gitignored)
+- `time.jsonl` — clock time per session, lesson page and outside activity such as labs (gitignored)
 
 See `docs/box.md` for the exact file schemas.
 
@@ -32,6 +34,7 @@ All agent, command and skill definitions live in `.agents/`. Edit them there; no
 | Tutor | [`tutor.md`](.agents/agents/tutor.md) | primary | Socratic sessions → `notes/` |
 | Practice | [`practice.md`](.agents/agents/practice.md) | primary | Reviews due nodes; a script chooses the next prompt |
 | Probe | [`probe.md`](.agents/agents/probe.md) | primary | Finds the edge of what the learner knows before the Advisor plans |
+| Lesson | [`lesson.md`](.agents/agents/lesson.md) | all | Builds a week's lesson page with the `build-lesson` skill |
 | Editor | [`editor.md`](.agents/agents/editor.md) | primary | Refines drafts in `outputs/` |
 | Roommate | [`roommate.md`](.agents/agents/roommate.md) | primary | Writes `insights.md` |
 | Registrar | [`registrar.md`](.agents/agents/registrar.md) | all | Records a captured session in `graph.json` and `evidence.jsonl` through `scripts/merge-session.mjs` |
@@ -45,6 +48,7 @@ All agent, command and skill definitions live in `.agents/`. Edit them there; no
 ### Skills — `.agents/skills/`
 
 - [`pedagogy`](.agents/skills/pedagogy/SKILL.md) — evidence-based learning methods with citations.
+- [`build-lesson`](.agents/skills/build-lesson/SKILL.md) — build a week's lesson page; the Lesson agent follows it.
 - [`notebooklm-export`](.agents/skills/notebooklm-export/SKILL.md) — export the library as one NotebookLM-ready note.
 
 ### How tools load them

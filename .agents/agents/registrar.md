@@ -25,7 +25,9 @@ A course folder, such as `courses/<topic-slug>`, and a session id. The session m
 2. Read the log, `<course>/sessions/<session-id>.json`, the current `<course>/graph.json` if there is one, and the `## Sequence` of `<course>/curriculum.md`, which names the course's subject.
 3. Fill in the nodes. The draft lists one node per id the session's tags name, with the turns that name it in `messages`.
    - If the graph already has the id, its `kind` and `statement` are filled in. Keep them.
-   - A `new:<slug>` id is an idea the Tutor thought was new. If the session restates an idea already in the graph, use that node's id instead. Otherwise drop the `new:` prefix and keep the slug.
+   - Tags name nodes by handle, such as `n3fa2c1`. The draft has already replaced each handle with the node id it stands for. Never use a handle as a node id.
+   - A `new:<n>` id, such as `new:1`, is an idea the session thought was new. If the session restates an idea already in the graph, use that node's id instead. Otherwise give it a descriptive slug, lowercase words joined by hyphens, from the turns that teach it, such as `ice-open-lattice`. The number is only a placeholder.
+   - A `new:<slug>` id comes from a log written before handles. Treat it the same way: use the graph's id if the idea is already there, otherwise drop the `new:` prefix and keep the slug.
    - Give every node without one a `kind` and a `statement`. The kind is `proposition` for a claim, or `skill` for something the learner can do. The statement is one plain sentence, true on its own, in the words the session used.
    - When you change a `new:` id, change it the same way everywhere in the proposal.
    - You may add a node the tags missed if the session clearly taught it. Its `messages` are the turns that teach it.
@@ -39,7 +41,9 @@ A course folder, such as `courses/<topic-slug>`, and a session id. The session m
    - `success`: the answer is right, and the thinking holds up.
    - `partial`: part of it is right, or the answer is right for a wrong reason.
    - `fail`: the answer is wrong, or the learner did not know.
-   - Never change the other fields of a pre-filled entry: `message`, `date`, `cue`, `combined`, `constraint`, `confidence` and `hints` come from the tags and answer lines. Only change `node` where it is a `new:` id.
+   - For an `author` entry (`task: "author"`): `success` when the learner's question needs the idea to answer, cannot be answered by restating the node's statement, and its key is right. `partial` when it can be answered by recall alone, or the key is wrong. `fail` when there is no usable question.
+   - For a `critique` entry (`task: "critique"`): `success` when the verdict is right (flaw or no flaw) and, for a flaw, the learner locates it and says why it is wrong. `partial` when the verdict is right but the location or reason is wrong or missing. `fail` when the verdict is wrong.
+   - Never change the other fields of a pre-filled entry: `message`, `date`, `cue`, `combined`, `constraint`, `confidence`, `hints` and `task` come from the tags and answer lines. Only change `node` where it is a `new:` id.
    - If a reply did not answer the question, for example the learner asked something back, delete that entry rather than guess.
 6. A log from before the session protocol has no tag lines, so the draft has no nodes and no evidence.
    - Extract nodes and links from it as in steps 3 and 4.

@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { fromClaudeCode, normalizeOpencodeExport, opencodeExportArgs, serializeSession } from '../templates/shared/src/learner/capture.ts';
 import { parseSession } from '../templates/shared/src/learner/session.ts';
 import { sessionTime } from '../templates/shared/src/learner/clock.ts';
-import { parseJson, readOrExit, reportAndExit } from './lib/cli.mjs';
+import { graphOrEmpty, parseJson, readOrExit, reportAndExit } from './lib/cli.mjs';
 import { logEntries } from './lib/time.mjs';
 
 const USAGE = 'node scripts/capture-session.mjs (--opencode <sessionID> | --claude-code <path.jsonl>) --course <course-dir>';
@@ -87,4 +87,4 @@ try {
 console.log(`WROTE: ${file} (${normalized.value.messages.length} messages)`);
 
 // Time the session from its message timestamps (time.jsonl, gitignored).
-logEntries(course, [sessionTime(checked.value)]);
+logEntries(course, [sessionTime(checked.value, undefined, graphOrEmpty(course))]);

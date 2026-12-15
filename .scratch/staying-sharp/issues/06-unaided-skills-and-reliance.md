@@ -1,6 +1,6 @@
 # Unaided skills and a reliance line
 
-Status: ready-for-agent
+Status: resolved
 
 ## What to build
 
@@ -32,13 +32,15 @@ The Orchestrator copies the line into a `## Reliance` section of `progress.md`. 
 
 ## Acceptance criteria
 
-- [ ] A curriculum without `## Unaided` fails the checker.
-- [ ] `<node> unaided` blocks with one qualifying day and allows with two.
-- [ ] A success under `unaided` with `hints: 1` does not count toward `unaided`.
-- [ ] `RELIANCE` prints `HEAVY` for 3 given out of 10 answers, and not for 2 out of 10.
+- [x] A curriculum without `## Unaided` fails the checker.
+- [x] `<node> unaided` blocks with one qualifying day and allows with two.
+- [x] A success under `unaided` with `hints: 1` does not count toward `unaided`.
+- [x] `RELIANCE` prints `HEAVY` for 3 given out of 10 answers, and not for 2 out of 10.
 
 ## Blocked by
 
 04, 05 (gate grammar and curriculum module)
 
 ## Comments
+
+- 2026-12-15: `checkCurriculum` requires `## Unaided` (`None.` or `- <skill>: <why>` lines). `parseGate` accepts `<node> unaided`, which needs recall successes under `constraint: "unaided"` with `hints: 0` on two dates. `reliance()` in `report.ts` counts each answer once by its source, over the last 7 days. `session-report.mjs` prints `RELIANCE answers= hinted= given= [HEAVY]` and takes `--today` for tests (`report-cli.test.ts`). Fixtures got an example entry. The three committed courses got `## Unaided` with `None.` as a placeholder, because nobody has asked the learner the new interview question yet. Advisor (four sections, never invent entries), Orchestrator (fourth interview question, `## Reliance`, `HEAVY` message, `unaided` gates), Practice (`unaided` gives no hints) and `docs/box.md` updated.

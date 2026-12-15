@@ -1,6 +1,6 @@
 # Opaque node handles in tag lines
 
-Status: ready-for-agent
+Status: resolved
 
 ## What to build
 
@@ -18,14 +18,16 @@ The learner reads every tag line. A tag must not name the idea it tests.
 
 ## Acceptance criteria
 
-- [ ] A fixture session written with handles drafts the same proposal as the same session written with raw ids.
-- [ ] A graph with a handle collision fails `check-graph.mjs` and names both ids.
-- [ ] `next-prompt.mjs` output contains no readable node id (test against a fixture graph).
-- [ ] An existing captured session with `new:<slug>` tags still drafts without errors.
-- [ ] `tagsAreOpaque` passes on the new Tutor fixture and fails on the current one.
+- [x] A fixture session written with handles drafts the same proposal as the same session written with raw ids.
+- [x] A graph with a handle collision fails `check-graph.mjs` and names both ids.
+- [x] `next-prompt.mjs` output contains no readable node id (test against a fixture graph).
+- [x] An existing captured session with `new:<slug>` tags still drafts without errors.
+- [x] `tagsAreOpaque` passes on the new Tutor fixture and fails on the current one.
 
 ## Blocked by
 
 None.
 
 ## Comments
+
+- 2026-12-15: Changed from the plan: `handle(id)` is `n` plus 6 hex digits of FNV-1a, not SHA-256. `graph.ts` is also bundled into the browser knowledge-graph app, where `node:crypto` is unavailable. Handle collisions go to `validateGraph`, so `check-graph.mjs` reports them (fixture `graph/invalid-handle-collision`). `nodeResolver` lives in `handle.ts` and is used by `proposal.ts` (draft and validation) and `clock.ts` (`sessionNodes` for `time.jsonl`). `capture-session.mjs` and `log-time.mjs` pass the course graph through `graphOrEmpty`. `validateProposal` rejects a numeric placeholder or a handle as a node id. Added `practiceTag` handles, the `status.mjs` handle column, `--nodes` ids-or-handles, `tagsAreOpaque` in `eval-checks.ts`, and a `conceptual-handles.json` eval fixture. `run.mjs tutor` passes, and `--against old` fails on `new:key-movement`. Tutor, Practice, Probe, Editor, Roommate, Registrar, `box.md` and `architecture.md` updated. The knowledge-graph build passes.

@@ -5,7 +5,10 @@ import {
   proposalsMatch,
   misconceptionFailed,
   editorLocatesWithoutFix,
+  tagsAreOpaque,
 } from './eval-checks.ts';
+import { handle } from './handle.ts';
+import type { Session } from './types.ts';
 
 describe('eval-checks', () => {
   describe('citesOnlyExistingMessages', () => {
@@ -140,3 +143,23 @@ describe('eval-checks', () => {
     });
   });
 });
+
+describe('tagsAreOpaque', () => {
+  const session = (...texts: string[]): Session => ({
+    id: 'ses_t',
+    source: 'opencode',
+    started: '2026-12-03T09:00:00.000Z',
+    messages: texts.map((text, i) => ({ id: `m${i}`, role: i % 2 ? 'user' : 'assistant', text, at: '2026-12-03T09:00:00.000Z' })),
+  });
+
+  it('passes tags that name nodes by handle and new ideas by number', () => {
+    const r = tagsAreOpaque(session(`[predict nodes=${handle('hash-ring')},new:1]\nWhat happens?`, 'answer: a\nthinking: b\nconfidence: 50'));
+    expect(r).toMatchObject({ pass: true });
+  });
+
+  it('fails a readable id or a descriptive new slug, naming each', () => {
+    const r = tagsAreOpaque(session('[predict nodes=hash-ring,new:ice-open-lattice]\nWhat happens?'));
+    expect(r).toMatchObject({ pass: false, detail: 'tags name ideas the learner can read: hash-ring, new:ice-open-lattice' });
+  });
+});
+

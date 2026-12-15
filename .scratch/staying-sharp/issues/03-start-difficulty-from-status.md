@@ -1,6 +1,6 @@
 # Start practice difficulty from the node's status
 
-Status: ready-for-agent
+Status: resolved
 
 ## What to build
 
@@ -17,13 +17,15 @@ In `learner/practice.ts`:
 
 ## Acceptance criteria
 
-- [ ] With an `automatic` node first in the pool and no outcomes yet, the first tag has `cue=new` and `combined=2` (when two nodes are due).
-- [ ] With a `taught` node first, the first tag is unchanged from today.
-- [ ] Two failures from an `automatic` start ease one control, as the existing ladder does.
-- [ ] Existing `practice.test.ts` cases still pass, or are updated with the reason stated in the test name.
+- [x] With an `automatic` node first in the pool and no outcomes yet, the first tag has `cue=new` and `combined=2` (when two nodes are due).
+- [x] With a `taught` node first, the first tag is unchanged from today.
+- [x] Two failures from an `automatic` start ease one control, as the existing ladder does.
+- [x] Existing `practice.test.ts` cases still pass, or are updated with the reason stated in the test name.
 
 ## Blocked by
 
 02 (same file)
 
 ## Comments
+
+- 2026-12-15: `startControls` in `practice.ts` maps a status to its starting controls. `controlsAfter` takes an optional `start` (default: the easiest prompt, so existing callers and tests are unchanged). `nextPrompt` starts from `due[0].status`, or the lowest status among `--nodes`. Five new tests.

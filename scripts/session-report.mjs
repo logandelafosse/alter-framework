@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Print the session's clock time and retrieval ratio (with a session id), then calibration and status counts. The Orchestrator copies these
-// numbers into progress.md. It does not compute them itself.
-// Usage: node scripts/session-report.mjs <course-dir> [session-id]
+// Print the session's clock time and retrieval ratio (with a session id), then calibration, status
+// counts and hint reliance over the last 7 days. The Orchestrator copies these numbers into
+// progress.md. It does not compute them itself.
+// Usage: node scripts/session-report.mjs <course-dir> [session-id] [--today YYYY-MM-DD]
 // Exit 0 on success, 1 if a file is invalid, 2 on usage or IO error.
 
 import { existsSync, statSync } from 'node:fs';
@@ -9,13 +10,25 @@ import { join } from 'node:path';
 import { formatMinutes, sessionTime } from '../templates/shared/src/learner/clock.ts';
 import { parseEvidenceFile } from '../templates/shared/src/learner/evidence.ts';
 import { parseGraph } from '../templates/shared/src/learner/graph.ts';
-import { calibration, retrievalRatio, statusCounts } from '../templates/shared/src/learner/report.ts';
+import { calibration, reliance, retrievalRatio, statusCounts } from '../templates/shared/src/learner/report.ts';
 import { parseSession } from '../templates/shared/src/learner/session.ts';
 import { parseJson, readOrExit } from './lib/cli.mjs';
 
-const [dir, sessionId] = process.argv.slice(2);
+const USAGE = 'Usage: node scripts/session-report.mjs <course-dir> [session-id] [--today YYYY-MM-DD]';
+const args = process.argv.slice(2);
+let today = new Date().toISOString().slice(0, 10);
+const at = args.indexOf('--today');
+if (at !== -1) {
+  today = args[at + 1];
+  args.splice(at, 2);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(today ?? '')) {
+    console.error(USAGE);
+    process.exit(2);
+  }
+}
+const [dir, sessionId] = args;
 if (!dir) {
-  console.error('Usage: node scripts/session-report.mjs <course-dir> [session-id]');
+  console.error(USAGE);
   process.exit(2);
 }
 if (!existsSync(dir) || !statSync(dir).isDirectory()) {
@@ -64,3 +77,5 @@ const gap = cal.gap === null ? '—' : cal.gap.toFixed(2);
 console.log(`CALIBRATION readings=${cal.readings} gap=${gap}`);
 const counts = statusCounts(nodeIds, evidence.value);
 console.log(`STATUS taught=${counts.taught} recalled=${counts.recalled} transferred=${counts.transferred} automatic=${counts.automatic}`);
+const rel = reliance(evidence.value, today);
+console.log(`RELIANCE answers=${rel.answers} hinted=${rel.hinted} given=${rel.given}${rel.heavy ? ' HEAVY' : ''}`);

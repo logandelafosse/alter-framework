@@ -13,7 +13,7 @@ const styles = {
 
 const node = (id: string, statement = `${id} holds.`): GraphNode => ({ id, kind: 'proposition', statement, sources: [{ session: 's', message: 'm' }] });
 const ev = (n: string, outcome: Evidence['outcome'], date = '2026-12-01', cue: Evidence['cue'] = 'familiar'): Evidence => ({
-  node: n, date, source: { kind: 'session', ref: 's#m' }, outcome, cue, combined: 1, constraint: null, confidence: 60, hints: 0,
+  node: n, date, source: { kind: 'session', ref: 's#m' }, outcome, cue, combined: 1, constraint: null, confidence: 60, hints: 0, task: 'recall',
 });
 
 // Course "a": premise p leads to conclusion c. Course "b": q rests on a:c, across courses.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Print each node of a course's graph with its status, as status() computes it from evidence.jsonl.
-// One line per node, in graph order: "<node-id> <status>". A course with no evidence yet is all taught.
+// One line per node, in graph order: "<handle> <node-id> <status>". Tags name the node by its handle. A course with no evidence yet is all taught.
 // Usage: node scripts/status.mjs <course-dir>
 // Exit 0 on success (also when the course has no graph.json yet), 1 if the graph or evidence is
 // invalid, 2 on usage or IO error.
@@ -9,6 +9,7 @@ import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseEvidenceFile } from '../templates/shared/src/learner/evidence.ts';
 import { parseGraph } from '../templates/shared/src/learner/graph.ts';
+import { handle } from '../templates/shared/src/learner/handle.ts';
 import { status } from '../templates/shared/src/learner/status.ts';
 import { argsOrExit, parseJson, readOrExit } from './lib/cli.mjs';
 
@@ -37,4 +38,4 @@ const evidenceFile = join(dir, 'evidence.jsonl');
 const evidence = existsSync(evidenceFile) ? parseEvidenceFile(readOrExit(evidenceFile), graph.value) : { ok: true, value: [] };
 if (!evidence.ok) invalid(evidenceFile, evidence.errors);
 
-for (const node of graph.value.nodes) console.log(`${node.id} ${status(node.id, evidence.value)}`);
+for (const node of graph.value.nodes) console.log(`${handle(node.id)} ${node.id} ${status(node.id, evidence.value)}`);

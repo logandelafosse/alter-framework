@@ -1,6 +1,6 @@
 # Author and critique prompts, gated by milestone level
 
-Status: ready-for-agent
+Status: resolved
 
 ## What to build
 
@@ -40,11 +40,11 @@ The block message reads `gate does not test level <level>`.
 
 ## Acceptance criteria
 
-- [ ] A `transferred` node with no author evidence gets `[author nodes=<handle>]` from `next-prompt.mjs`.
-- [ ] Every third critique prompt prints `FLAW no`, and the tag never contains `FLAW`.
-- [ ] Author and critique evidence never changes `status()`.
-- [ ] `Level: analyze` with `Gate: x transferred` is BLOCKED with `gate does not test level analyze`.
-- [ ] Existing `evidence.jsonl` lines without `task` still pass `check-evidence.mjs`.
+- [x] A `transferred` node with no author evidence gets `[author nodes=<handle>]` from `next-prompt.mjs`.
+- [x] Every third critique prompt prints `FLAW no`, and the tag never contains `FLAW`.
+- [x] Author and critique evidence never changes `status()`.
+- [x] `Level: analyze` with `Gate: x transferred` is BLOCKED with `gate does not test level analyze`.
+- [x] Existing `evidence.jsonl` lines without `task` still pass `check-evidence.mjs`.
 
 ## Decision: `create` gate
 
@@ -55,3 +55,9 @@ Ship the simple rule above: `create` needs a `critiqued` need and an existing ou
 01, 03, 04
 
 ## Comments
+
+- 2026-12-15: Built as planned, with two additions:
+  1. **Pool rotation (a bug that already existed).** `nextPrompt` returned the same most-overdue nodes for every prompt in a session, because evidence is not merged until after the session. It now rotates the due list by the number of prompts asked, so a session moves across ideas. Higher-order prompts depend on this. `--nodes` problem sets are not rotated.
+  2. **Surprises read recall only.** A confident failed author attempt does not trigger a surprise (02).
+
+  Gate words are `authored` and `critiqued`. `GateNeed` is now `{ node, need }`, where `need` is a status or a task word. `levelProblem` in `report.ts` blocks a gate that does not test its milestone's level. `create` needs `critiqued` plus an `Output:`. `parseEvidenceLine` and `parseProposal` read a missing `task` as `recall`, and `merge.ts` always writes it. `FLAW yes|no` prints on its own line. Practice, Registrar, Orchestrator, pedagogy skill (King 1992), `box.md` and `architecture.md` updated.

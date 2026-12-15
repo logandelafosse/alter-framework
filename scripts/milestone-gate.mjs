@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Say whether a milestone may be checked off. A line with no Gate: is always blocked.
+// Say whether a milestone may be checked off. A line with no Gate:, no valid Level:, an Output:
+// file that does not exist, or a Gate: that does not test its Level: is always blocked.
 // Usage: node scripts/milestone-gate.mjs <course-dir> <milestone-line>
 // Exit 0 when the check is allowed, 1 when it is blocked or a file is invalid, 2 on usage or IO error.
 
@@ -7,7 +8,8 @@ import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseEvidenceFile } from '../templates/shared/src/learner/evidence.ts';
 import { parseGraph } from '../templates/shared/src/learner/graph.ts';
-import { milestoneGate, parseGate } from '../templates/shared/src/learner/report.ts';
+import { parseMilestoneLine } from '../templates/shared/src/learner/curriculum.ts';
+import { levelProblem, milestoneGate, parseGate } from '../templates/shared/src/learner/report.ts';
 import { parseJson, readOrExit } from './lib/cli.mjs';
 
 const [dir, ...rest] = process.argv.slice(2);
@@ -43,7 +45,23 @@ const evidence = existsSync(evidenceFile)
   : { ok: true, value: [] };
 if (!evidence.ok) invalid(evidenceFile, evidence.errors);
 
+const meta = parseMilestoneLine(line);
+if (!meta.ok) {
+  for (const e of meta.errors) console.log(`BLOCKED ${e}`);
+  process.exit(1);
+}
+const output = meta.value.output;
+if (output && !existsSync(join(dir, output.path))) {
+  console.log(`BLOCKED ${output.path} does not exist`);
+  process.exit(1);
+}
+
 const needs = parseGate(line);
+const level = levelProblem(meta.value, needs);
+if (level) {
+  console.log(`BLOCKED ${level}`);
+  process.exit(1);
+}
 const gate = milestoneGate(needs, evidence.value);
 if (!gate.ok) {
   if (needs.length === 0) console.log('BLOCKED no Gate: on the milestone');

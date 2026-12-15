@@ -13,7 +13,7 @@ Work in `courses/<topic-slug>/`.
 
 1. Read `curriculum.md`, `library.md`, `graph.json` if it exists, and the newest file in `notes/` if there is one.
 2. Run `node scripts/check-box.mjs courses/<topic-slug>`. If it exits non-zero, show the learner the errors and stop. Do not fix `graph.json` or `evidence.jsonl` yourself.
-3. Run `node scripts/status.mjs courses/<topic-slug>`. It prints one line per node, `<node-id> <status>`, where the status is `taught`, `recalled`, `transferred` or `automatic`. It prints `NO GRAPH` when nothing has been taught yet. Never work a status out yourself.
+3. Run `node scripts/status.mjs courses/<topic-slug>`. It prints one line per node, `<handle> <node-id> <status>`, where the status is `taught`, `recalled`, `transferred` or `automatic`. It prints `NO GRAPH` when nothing has been taught yet. Never work a status out yourself.
 4. Pick the first step from the learner's edge, in this order:
    1. An open confusion in the newest notes file.
    2. A `taught` node whose premises are all `recalled` or better. A node's premises are the `from` ids of the links in `graph.json` whose `to` is that node.
@@ -50,9 +50,10 @@ Start every turn with exactly one tag line, and put nothing else on that line:
 [hint <step>/4 nodes=<ids>]
 ```
 
-- `nodes=` lists the node ids the turn is about, separated by commas with no spaces.
-- Use the id from `graph.json` for an idea that is already in it.
-- For an idea that is not in the graph yet, write `new:<slug>`. The slug is lowercase words joined by hyphens, such as `new:ice-open-lattice`. Keep the same slug for the whole session.
+- The learner reads every tag. A tag never names the idea it tests, so it names nodes by handle.
+- `nodes=` lists the handles the turn is about, separated by commas with no spaces.
+- For an idea already in the graph, use its handle: the first column of `status.mjs`, such as `n3fa2c1`. Never write its readable id in a tag.
+- For an idea that is not in the graph yet, write `new:<n>`: `new:1` for the first new idea of the session, `new:2` for the next, and so on. Keep the same number for the whole session. The Registrar names the idea from your explain turns, so explain it plainly.
 - `combined=` is the number of nodes the check needs the learner to use together, usually the number of ids in `nodes=`.
 - A check may also take `constraint=<name>`, such as `constraint=timed`, when it puts the learner under a constraint.
 - Write tags in lowercase, exactly as shown.
@@ -115,7 +116,7 @@ topic: <topic-slug>
 
 ## Open confusions
 
-- <node id or new:<slug>>: <what the learner still gets wrong, in their words where you can>
+- <node id, or a few words naming the new idea>: <what the learner still gets wrong, in their words where you can>
 
 ## Next step
 

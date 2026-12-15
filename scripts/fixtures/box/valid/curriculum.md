@@ -17,9 +17,13 @@ time_budget: 6 hours/week
 - Consensus protocols in depth (Paxos/Raft internals) — out of scope for the destination.
 - Distributed transactions — defer until fundamentals land.
 
+## Unaided
+
+- Writing a tradeoff record: defending a design in writing is the destination itself.
+
 ## Milestones
 
-1. Week 1: Summarize the core vocabulary (consistency, availability, latency, throughput).
-2. Week 2: Trace a request end to end and explain each hop.
-3. Week 3: Write a one-page tradeoff analysis of a real system.
-4. Week 4: Produce and defend a design for a small service.
+1. Week 1: Summarize the core vocabulary (consistency, availability, latency, throughput). Level: remember.
+2. Week 2: Trace a request end to end and explain each hop. Level: understand.
+3. Week 3: Write a one-page tradeoff analysis of a real system. Level: analyze. Output: outputs/week-3-tradeoffs.md (exercises: weighing consistency against availability in a real system).
+4. Week 4: Produce and defend a design for a small service. Level: create. Output: outputs/week-4-design.md (exercises: turning requirements into a defended architecture).

@@ -12,6 +12,7 @@ const line: Evidence = {
   constraint: null,
   confidence: 70,
   hints: 1,
+  task: 'recall',
 };
 
 const graph: Graph = {
@@ -112,5 +113,18 @@ describe('parseEvidenceFile', () => {
     if (r.ok) return;
     expect(r.errors).toHaveLength(1);
     expect(r.errors[0]).toMatch(/^line 2: .*ghost/);
+  });
+});
+
+describe('parseEvidenceLine: task', () => {
+  it('reads a line with no task, written before tasks existed, as recall', () => {
+    const { task: _task, ...old } = line;
+    expect(parseEvidenceLine(old)).toEqual({ ok: true, value: line });
+  });
+
+  it('accepts author and critique, and rejects any other task', () => {
+    expect(parseEvidenceLine({ ...line, task: 'author' }).ok).toBe(true);
+    expect(parseEvidenceLine({ ...line, task: 'critique' }).ok).toBe(true);
+    expect(errorsOf({ ...line, task: 'summarize' })).toEqual(['task: expected "recall", "author", "critique", got "summarize"']);
   });
 });

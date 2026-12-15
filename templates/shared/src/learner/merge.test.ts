@@ -16,6 +16,7 @@ const answer = (message: string, node: string, outcome: Evidence['outcome']): Pr
   constraint: null,
   confidence: 60,
   hints: 0,
+  task: 'recall',
 });
 
 // Session A teaches the ring and the arc, and links them to key movement.
@@ -55,6 +56,7 @@ const external: Evidence = {
   constraint: null,
   confidence: null,
   hints: 0,
+  task: 'recall',
 };
 
 const apply = (graph: Graph, evidence: Evidence[], p: Proposal) => mergeProposal(graph, evidence, p);
@@ -86,6 +88,7 @@ describe('mergeProposal', () => {
       constraint: null,
       confidence: 60,
       hints: 0,
+      task: 'recall',
     });
   });
 
@@ -190,7 +193,7 @@ describe('serializeGraph and serializeEvidence', () => {
     expect(text.endsWith('}\n')).toBe(true);
     expect(Object.keys(JSON.parse(text))).toEqual(['version', 'nodes', 'links', 'extracted']);
     expect(serializeEvidence(evidence)).toBe(
-      '{"node":"hash-ring","date":"2026-12-04","source":{"kind":"session","ref":"ses_b#b2"},"outcome":"success","cue":"familiar","combined":1,"constraint":null,"confidence":60,"hints":0}\n',
+      '{"node":"hash-ring","date":"2026-12-04","source":{"kind":"session","ref":"ses_b#b2"},"outcome":"success","cue":"familiar","combined":1,"constraint":null,"confidence":60,"hints":0,"task":"recall"}\n',
     );
     expect(serializeEvidence([])).toBe('');
   });

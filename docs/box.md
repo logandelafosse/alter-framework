@@ -23,7 +23,7 @@ Validate every file a course folder has with `node scripts/check-box.mjs courses
 
 ## curriculum.md (Advisor)
 
-Must start with a YAML frontmatter block, then three sections, in order.
+Must start with a YAML frontmatter block, then four sections, in order.
 
 ```markdown
 ---
@@ -41,14 +41,23 @@ time_budget: <hours per week, e.g. "6 hours/week">
 
 <!-- what to deliberately ignore, each with a reason -->
 
+## Unaided
+
+- <skill>: <why it must stay the learner's>
+
 ## Milestones
 
-<!-- weekly checkpoints, each with a verifiable outcome -->
+- Week 1 — <outcome>. Level: <level>. Done when: <check>
+- Week 2 — <outcome>. Level: <level>. Output: outputs/<file>.md (exercises: <skill>). Done when: <check>
 ```
 
 - `destination` must be checkable — a neutral observer could say whether it's done.
 - The `Cut list` is as important as the `Sequence`.
+- `Unaided` lists the skills the learner said they will perform with no help, AI included, each as `- <skill>: <why>`. It says `None.` when they named none. Practice tests these skills under the reserved constraint `unaided`, which allows no hints.
 - `Milestones` are weekly, concrete, and finishable.
+- Every milestone line (`- ` or `1. `) has `Level:`, one of `remember`, `understand`, `apply`, `analyze`, `evaluate`, `create` (revised Bloom's taxonomy).
+- A milestone line may have `Output: outputs/<file> (exercises: <skill>)`, naming the draft the milestone asks for and the skill it exercises.
+- `Level:` and `Output:` come before `Done when:`, which lessons read to the end of the line.
 
 Validate with `node scripts/check-curriculum.mjs courses/<topic-slug>/curriculum.md`.
 
@@ -94,7 +103,7 @@ topic: <slug>
 
 ## Open confusions
 
-- <node id or new:<slug>>: <what the learner still gets wrong>
+- <node id, or a few words naming the new idea>: <what the learner still gets wrong>
 
 ## Next step
 
@@ -119,8 +128,8 @@ started: <YYYY-MM-DD>
 
 ## Milestones
 
-- [ ] Week 1 — <verifiable outcome>. Gate: <node-id> <status>, <node-id> <status>
-- [ ] Week 2 — <verifiable outcome>. Gate: <node-id> recalled
+- [ ] Week 1 — <verifiable outcome>. Level: <level>. Gate: <node-id> <status>, <node-id> <status>
+- [ ] Week 2 — <verifiable outcome>. Level: <level>. Output: outputs/<file>.md (exercises: <skill>). Gate: <node-id> recalled
 
 ## Streak
 
@@ -131,6 +140,10 @@ started: <YYYY-MM-DD>
 
 - Readings: <n>
 - Gap: <confidence minus outcome, or —>
+
+## Reliance
+
+- Last 7 days: <answers> answers, <hinted> hinted, <given> given<, HEAVY>
 
 ## Status
 
@@ -146,7 +159,16 @@ started: <YYYY-MM-DD>
 - This week: active <h m>
 ```
 
-`## Coverage` is gone. Status counts replace it. A milestone line with no `Gate:` cannot be checked off. `status` is `taught`, `recalled`, `transferred` or `automatic`.
+`## Coverage` is gone. Status counts replace it. Milestone lines copy `Level:` and `Output:` from `curriculum.md`. A milestone line with no `Gate:` or no valid `Level:` cannot be checked off, and neither can one whose `Output:` file does not exist. A gate need is `<node-id> <word>`. The word is a status (`taught`, `recalled`, `transferred`, `automatic`), `authored` (an effective author success), `critiqued` (an effective critique success) or `unaided` (recall successes under `constraint: "unaided"` with no hints, on at least two different days).
+
+The gate must test the milestone's level, or the line is blocked:
+
+| Level | The gate needs |
+|---|---|
+| `remember`, `understand`, `apply` | statuses alone |
+| `analyze` | at least one `<node> authored` |
+| `evaluate` | at least one `<node> critiqued` |
+| `create` | at least one `<node> critiqued`, and an `Output:` |
 
 The Orchestrator does not compute these numbers. It runs:
 
@@ -156,7 +178,7 @@ node scripts/milestone-gate.mjs courses/<topic-slug> "<milestone line>"
 node scripts/time-report.mjs courses/<topic-slug>
 ```
 
-`session-report.mjs` prints `TIME` (with a session id), `RETRIEVAL`, `CALIBRATION` and `STATUS`. `time-report.mjs` prints the course's `TIME total`, a `MODE` line per mode and a `WEEK` line per ISO week; `## Time` is copied from it. A retrieval line ending in `MOSTLY-READING` means the session was mostly reading. `milestone-gate.mjs` prints `ALLOWED` or `BLOCKED`. Exit 0 is the only permission to change `- [ ]` to `- [x]`.
+`session-report.mjs` prints `TIME` (with a session id), `RETRIEVAL`, `CALIBRATION`, `STATUS` and `RELIANCE answers=<n> hinted=<h> given=<g>`. `RELIANCE` covers the last 7 days and counts each answer once. `given` is answers reached only at hint 4/4. The line ends in `HEAVY` when `given` is more than a quarter of `answers`; `## Reliance` is copied from it. `time-report.mjs` prints the course's `TIME total`, a `MODE` line per mode and a `WEEK` line per ISO week; `## Time` is copied from it. A retrieval line ending in `MOSTLY-READING` means the session was mostly reading. `milestone-gate.mjs` prints `ALLOWED` or `BLOCKED`. Exit 0 is the only permission to change `- [ ]` to `- [x]`.
 
 ## graph.json (Registrar)
 
@@ -197,7 +219,7 @@ What the learner showed they can do. Each line is one JSON object about one node
 { "node": "consistent-hashing-key-movement", "date": "2026-12-03",
   "source": { "kind": "session", "ref": "ses_abc#msg_140" },
   "outcome": "success", "cue": "new", "combined": 2, "constraint": null,
-  "confidence": 70, "hints": 1 }
+  "confidence": 70, "hints": 1, "task": "recall" }
 ```
 
 The example spans three lines for reading. In the file, each object sits on one line.
@@ -214,10 +236,11 @@ The example spans three lines for reading. In the file, each object sits on one 
 | `constraint` | `null`, or a name such as `timed` |
 | `confidence` | `null`, or a number from 0 to 100 |
 | `hints` | an integer from 0 to 4: how many hints came before the answer |
+| `task` | `recall` (answering or applying), `author` (writing a question that tests the idea) or `critique` (judging a worked answer that uses it). A line with no `task` reads as `recall`. |
 
 The fourth hint is the full answer. A line with `hints: 4` counts as a fail whatever its `outcome` says.
 
-A node's status is computed from its evidence by `status()` in `templates/shared/src/learner/status.ts` and is never stored. Only an effective success counts: `outcome: "success"` with fewer than 4 hints. The status is the highest level whose condition holds.
+A node's status is computed from its evidence by `status()` in `templates/shared/src/learner/status.ts` and is never stored. Only an effective `recall` success counts: `outcome: "success"` with fewer than 4 hints. Author and critique evidence never changes the status. Milestone gates read it as `authored` and `critiqued`. The status is the highest level whose condition holds.
 
 | Status | Condition |
 |---|---|
@@ -251,7 +274,7 @@ node scripts/capture-session.mjs --claude-code ~/.claude/projects/<project-dir>/
   "source": "opencode",
   "started": "2026-12-03T09:00:00.000Z",
   "messages": [
-    { "id": "msg_123", "role": "assistant", "text": "[predict nodes=hash-ring]\n...", "at": "2026-12-03T09:00:01.000Z" }
+    { "id": "msg_123", "role": "assistant", "text": "[predict nodes=n3fa2c1]\n...", "at": "2026-12-03T09:00:01.000Z" }
   ]
 }
 ```
@@ -359,7 +382,12 @@ Practice reviews nodes that are already in the graph. It does not choose difficu
 node scripts/next-prompt.mjs courses/<topic-slug> --outcomes success,fail,partial --constraints timed,no-reference
 ```
 
-The script prints one `[practice nodes=... cue=... combined=...]` tag, or `NOTHING DUE`. `--nodes` tags a problem the learner brought. The results still reach `evidence.jsonl` only through the Registrar, after the session is captured.
+The script prints one `[practice nodes=... cue=... combined=...]` tag, with nodes named by handle, or `NOTHING DUE`. Each prompt in a session starts from the next due node, so the session moves across ideas.
+
+A node that is `transferred` or better gets higher-order prompts first:
+
+- `[author nodes=<handle>]` until it has an effective author success.
+- Then `[critique nodes=<handle>]` until it has an effective critique success. A critique prompt prints a second line, `FLAW yes` or `FLAW no`, which the agent follows and never shows. Every third critique has no flaw. `--nodes` tags a problem the learner brought. The results still reach `evidence.jsonl` only through the Registrar, after the session is captured.
 
 ## Recording a session (Registrar)
 
@@ -372,12 +400,13 @@ node scripts/merge-session.mjs courses/<topic-slug> <session-id>
 
 | File | Written by | What it holds |
 |---|---|---|
-| `sessions/<id>.proposal.draft.json` | `draft-proposal.mjs` | One node per id the session's tags name, and one evidence entry per answer and node. Everything the tags and answer lines state is filled in. The Registrar's blanks are `null`, and ideas not in the graph keep their `new:<slug>` id. |
+| `sessions/<id>.proposal.draft.json` | `draft-proposal.mjs` | One node per id the session's tags name, and one evidence entry per answer and node. Everything the tags and answer lines state is filled in. Handles are already replaced by the node ids they stand for. The Registrar's blanks are `null`, and ideas not in the graph keep their `new:<n>` placeholder until the Registrar names them. |
 | `sessions/<id>.proposal.json` | Registrar | The draft with the blanks filled: node kinds and statements, links, and each answer's `outcome`. |
 | `graph.json`, `evidence.jsonl` | `merge-session.mjs` | The course graph and evidence with this session's proposal applied. |
 
 - `draft-proposal.mjs` prints `UP-TO-DATE` and writes nothing when `graph.json`'s `extracted` already holds the log's SHA-256.
-- An answer after `[hint n/4]` gets `hints: n` and the cue, combined count and constraint of the check or practice prompt the ladder follows. An answer to a predict or probe gets `cue: "familiar"`, `combined: 1` and no constraint, since nothing has been taught yet.
+- An answer to `[author]` or `[critique]` gets that `task`, `cue: "new"`, `combined: 1` and no constraint. Every other answer gets `task: "recall"`.
+- An answer after `[hint n/4]` gets `hints: n` and the cue, combined count, constraint and task of the prompt the ladder follows. An answer to a predict or probe gets `cue: "familiar"`, `combined: 1` and no constraint, since nothing has been taught yet.
 - `merge-session.mjs` checks the proposal against the log and the graph: every message id exists, evidence cites learner messages, pre-filled fields are unchanged, and every link endpoint is a node or `<course>:<id>`. Evidence from a log without tags must read `cue: "familiar"`, `combined: 1`, `constraint: null`, `confidence: null` and `hints: 0`.
 - The merge removes everything the session contributed before (its sources on nodes and links, nodes and links left with none, and evidence whose ref starts with `<session-id>#`), then adds the proposal. Running it twice changes nothing. Output is sorted, so the same inputs give the same bytes.
 - It writes nothing unless the merged graph and evidence pass the checkers' parsers, then runs `check-box` on the course.

@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { handle } from './handle.ts';
 
 // Runs scripts/draft-proposal.mjs and scripts/merge-session.mjs as the Registrar does, on the
 // synthetic tutor-loop session and its hand-written proposal.
@@ -73,12 +74,14 @@ describe('scripts/merge-session.mjs', () => {
     expect(read('evidence.jsonl').trim().split('\n')).toHaveLength(11);
 
     // The statuses that follow: the ice idea only succeeded on a new cue after the ladder ended.
-    expect(run('status.mjs', course).stdout.trim().split('\n')).toEqual([
-      'floats-if-less-dense transferred',
-      'ice-open-lattice transferred',
-      'lakes-freeze-top-down transferred',
-      'solids-pack-tighter recalled',
-    ]);
+    expect(run('status.mjs', course).stdout.trim().split('\n')).toEqual(
+      [
+        'floats-if-less-dense transferred',
+        'ice-open-lattice transferred',
+        'lakes-freeze-top-down transferred',
+        'solids-pack-tighter recalled',
+      ].map((line) => `${handle(line.split(' ')[0])} ${line}`),
+    );
   });
 
   it('changes nothing when run again, and the next draft reports UP-TO-DATE', () => {

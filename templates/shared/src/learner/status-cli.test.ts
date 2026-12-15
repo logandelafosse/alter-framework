@@ -4,6 +4,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { handle } from './handle.ts';
 
 // Runs scripts/status.mjs as the Tutor does: `node scripts/status.mjs <course-dir>`.
 
@@ -24,18 +25,20 @@ describe('scripts/status.mjs', () => {
     // node-owns-arc: a success after the full answer (hints 4) is a fail → taught
     const r = status(join(box, 'valid'));
     expect(r.code).toBe(0);
-    expect(r.stdout.trim().split('\n')).toEqual([
-      'hash-ring transferred',
-      'node-owns-arc taught',
-      'consistent-hashing-key-movement transferred',
-      'place-a-key taught',
-    ]);
+    expect(r.stdout.trim().split('\n')).toEqual(
+      [
+        'hash-ring transferred',
+        'node-owns-arc taught',
+        'consistent-hashing-key-movement transferred',
+        'place-a-key taught',
+      ].map((line) => `${handle(line.split(' ')[0])} ${line}`),
+    );
   });
 
   it('marks every node taught when the course has no evidence yet', () => {
     const r = status(join(box, 'valid-other'));
     expect(r.code).toBe(0);
-    expect(r.stdout.trim()).toBe('modulo-hashing taught');
+    expect(r.stdout.trim()).toBe(`${handle('modulo-hashing')} modulo-hashing taught`);
   });
 
   it('says so and exits 0 when the course has no graph yet', () => {

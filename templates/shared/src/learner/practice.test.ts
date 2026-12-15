@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { handle } from './handle.ts';
 import { parseTutorTag } from './protocol.ts';
 import {
   controlsAfter,
@@ -143,16 +144,17 @@ describe('controlsAfter', () => {
 });
 
 describe('nextPrompt', () => {
-  it('names node ids on every prompt, in a tag the protocol parser accepts', () => {
+  it('names nodes by handle on every prompt, in a tag the protocol parser accepts', () => {
     const prompt = spec([]);
     expect(prompt.nodes.length).toBeGreaterThan(0);
     expect(prompt.combined).toBe(prompt.nodes.length);
     const tag = practiceTag(prompt);
-    expect(tag).toContain(`nodes=${prompt.nodes.join(',')}`);
+    expect(tag).toContain(`nodes=${prompt.nodes.map(handle).join(',')}`);
+    for (const id of prompt.nodes) expect(tag).not.toContain(id);
     const parsed = parseTutorTag(tag);
     expect(parsed.ok).toBe(true);
     if (parsed.ok && parsed.value && parsed.value.kind === 'practice') {
-      expect(parsed.value.nodes.map((n) => n.id)).toEqual(prompt.nodes);
+      expect(parsed.value.nodes.map((n) => n.id)).toEqual(prompt.nodes.map(handle));
     }
   });
 

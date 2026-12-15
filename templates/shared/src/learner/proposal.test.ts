@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { handle } from './handle.ts';
 import { draftProposal, parseProposal, validateProposal, type SessionLog } from './proposal.ts';
 import { parseSession } from './session.ts';
 import type { Graph, Proposal, Session } from './types.ts';
@@ -350,5 +351,49 @@ describe('draftProposal', () => {
 
   it('gives the same draft every time', () => {
     expect(draftProposal(tutorLoop, EMPTY, '2026-12-05')).toEqual(draft);
+  });
+});
+
+describe('handles in tags', () => {
+  const graph: Graph = {
+    version: 1,
+    nodes: [{ id: 'hash-ring', kind: 'proposition', statement: 'Keys and nodes share one hash ring.', sources: [{ session: 'ses_old', message: 'm1' }] }],
+    links: [],
+    extracted: {},
+  };
+  const withIds = sessionOf([
+    ['assistant', '[predict nodes=hash-ring,new:arc-owner]\nWhich node owns key k?'],
+    ['user', 'answer: the next one\nthinking: clockwise\nconfidence: 60'],
+    ['assistant', '[check nodes=hash-ring cue=new combined=1 constraint=timed]\nWhere does key k go?'],
+    ['user', 'answer: the next node clockwise\nthinking: walk the ring\nconfidence: 70'],
+  ]);
+  const withHandles = sessionOf(
+    withIds.messages.map((m) => [m.role, m.text.split('hash-ring').join(handle('hash-ring')).replace('new:arc-owner', 'new:1')]),
+  );
+
+  it('drafts the same proposal from handles as from readable ids, apart from the new idea\'s placeholder', () => {
+    const fromIds = JSON.stringify(draftProposal(logOf(withIds), graph, '2026-12-04'));
+    const fromHandles = JSON.stringify(draftProposal(logOf(withHandles), graph, '2026-12-04'));
+    expect(withHandles.messages[2].text).not.toContain('hash-ring');
+    expect(fromHandles).toBe(fromIds.split('new:arc-owner').join('new:1'));
+  });
+
+  it('fills kind and statement for a node the tag names by handle', () => {
+    const draft = draftProposal(logOf(withHandles), graph, '2026-12-04');
+    expect(draft.nodes.find((n) => n.id === 'hash-ring')).toMatchObject({ kind: 'proposition', statement: 'Keys and nodes share one hash ring.' });
+  });
+
+  it('accepts evidence for the node a handle names', () => {
+    const checkedByHandle = sessionOf(checked.messages.map((m) => [m.role, m.text.replace('hash-ring', handle('hash-ring'))]));
+    expect(validateProposal(baseProposal(), logOf(checkedByHandle), graph)).toEqual([]);
+  });
+
+  it('refuses a placeholder number or a handle as a node id', () => {
+    const p = baseProposal();
+    p.nodes.push({ id: '1', kind: 'skill', statement: 'One.', messages: ['m1'] });
+    p.nodes.push({ id: handle('hash-ring'), kind: 'skill', statement: 'Two.', messages: ['m1'] });
+    const errors = validateProposal(p, logOf(checked), EMPTY).join('\n');
+    expect(errors).toContain('nodes[1].id: "1" is the session\'s placeholder number');
+    expect(errors).toContain(`nodes[2].id: "${handle('hash-ring')}" is a handle`);
   });
 });

@@ -4,6 +4,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { handle } from './handle.ts';
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
 
@@ -33,10 +34,11 @@ function course(evidence = '') {
 }
 
 describe('scripts/next-prompt.mjs', () => {
-  it('prints a practice tag that names node ids', () => {
+  it('prints a practice tag that names nodes by handle, not by readable id', () => {
     const r = run(course(), '--today', '2026-12-10');
     expect(r.code).toBe(0);
-    expect(r.stdout.trim()).toMatch(/^\[practice nodes=hash-ring cue=familiar combined=1\]$/);
+    expect(r.stdout.trim()).toBe(`[practice nodes=${handle('hash-ring')} cue=familiar combined=1]`);
+    expect(r.stdout).not.toContain('hash-ring');
   });
 
   it('hardens after three successes and eases after two failures', () => {
@@ -44,7 +46,7 @@ describe('scripts/next-prompt.mjs', () => {
     const hard = run(dir, '--today', '2026-12-10', '--outcomes', 'success,success,success');
     expect(hard.stdout).toContain('combined=2');
     const easy = run(dir, '--today', '2026-12-10', '--outcomes', 'success,success,success,fail,fail');
-    expect(easy.stdout.trim()).toBe('[practice nodes=hash-ring cue=familiar combined=1]');
+    expect(easy.stdout.trim()).toBe(`[practice nodes=${handle('hash-ring')} cue=familiar combined=1]`);
   });
 
   it('prints NOTHING DUE when every node is inside its interval', () => {

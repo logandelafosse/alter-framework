@@ -98,7 +98,7 @@ topic: <slug>
 
 ## Open confusions
 
-- <node id or new:<slug>>: <what the learner still gets wrong>
+- <node id, or a few words naming the new idea>: <what the learner still gets wrong>
 
 ## Next step
 
@@ -255,7 +255,7 @@ node scripts/capture-session.mjs --claude-code ~/.claude/projects/<project-dir>/
   "source": "opencode",
   "started": "2026-12-03T09:00:00.000Z",
   "messages": [
-    { "id": "msg_123", "role": "assistant", "text": "[predict nodes=hash-ring]\n...", "at": "2026-12-03T09:00:01.000Z" }
+    { "id": "msg_123", "role": "assistant", "text": "[predict nodes=n3fa2c1]\n...", "at": "2026-12-03T09:00:01.000Z" }
   ]
 }
 ```
@@ -363,7 +363,7 @@ Practice reviews nodes that are already in the graph. It does not choose difficu
 node scripts/next-prompt.mjs courses/<topic-slug> --outcomes success,fail,partial --constraints timed,no-reference
 ```
 
-The script prints one `[practice nodes=... cue=... combined=...]` tag, or `NOTHING DUE`. `--nodes` tags a problem the learner brought. The results still reach `evidence.jsonl` only through the Registrar, after the session is captured.
+The script prints one `[practice nodes=... cue=... combined=...]` tag, with nodes named by handle, or `NOTHING DUE`. `--nodes` tags a problem the learner brought. The results still reach `evidence.jsonl` only through the Registrar, after the session is captured.
 
 ## Recording a session (Registrar)
 
@@ -376,7 +376,7 @@ node scripts/merge-session.mjs courses/<topic-slug> <session-id>
 
 | File | Written by | What it holds |
 |---|---|---|
-| `sessions/<id>.proposal.draft.json` | `draft-proposal.mjs` | One node per id the session's tags name, and one evidence entry per answer and node. Everything the tags and answer lines state is filled in. The Registrar's blanks are `null`, and ideas not in the graph keep their `new:<slug>` id. |
+| `sessions/<id>.proposal.draft.json` | `draft-proposal.mjs` | One node per id the session's tags name, and one evidence entry per answer and node. Everything the tags and answer lines state is filled in. Handles are already replaced by the node ids they stand for. The Registrar's blanks are `null`, and ideas not in the graph keep their `new:<n>` placeholder until the Registrar names them. |
 | `sessions/<id>.proposal.json` | Registrar | The draft with the blanks filled: node kinds and statements, links, and each answer's `outcome`. |
 | `graph.json`, `evidence.jsonl` | `merge-session.mjs` | The course graph and evidence with this session's proposal applied. |
 

@@ -1,3 +1,7 @@
+import { HANDLE } from './handle.ts';
+import { readSession } from './protocol.ts';
+import type { Session } from './types.ts';
+
 export interface EvalCheck {
   name: string;
   pass: boolean;
@@ -93,4 +97,21 @@ export function editorLocatesWithoutFix(firstTurn: string, problems: readonly st
   }
 
   return { name: 'editorLocatesWithoutFix', pass: true, detail: 'located every problem and did not name the fix' };
+}
+
+/** Every tag names a known node by handle and a new idea by number, so no tag tells the learner the idea. */
+export function tagsAreOpaque(session: Session): EvalCheck {
+  const readable: string[] = [];
+  for (const { tag } of readSession(session).exchanges) {
+    for (const ref of tag.nodes) {
+      const ok = ref.isNew ? /^[1-9]\d*$/.test(ref.id) : HANDLE.test(ref.id);
+      if (!ok) readable.push(ref.isNew ? `new:${ref.id}` : ref.id);
+    }
+  }
+  const names = [...new Set(readable)];
+  return {
+    name: 'tagsAreOpaque',
+    pass: names.length === 0,
+    detail: names.length ? `tags name ideas the learner can read: ${names.join(', ')}` : 'every tag names nodes by handle or new:<n>',
+  };
 }

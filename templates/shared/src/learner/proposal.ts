@@ -1,5 +1,6 @@
 import type { Cue, Graph, Kind, Proposal, Result, Session } from './types.ts';
 import { parseEvidenceLine } from './evidence.ts';
+import { HANDLE, nodeResolver } from './handle.ts';
 import { readSession, asksForAnswer, type TutorTag } from './protocol.ts';
 import { SLUG, SLUG_PATTERN, at, checkKeys, isCalendarDate, isNonEmptyString, isOneOf } from './shape.ts';
 
@@ -94,14 +95,14 @@ export function parseProposal(input: unknown): Result<Proposal> {
 
 type Prefill = Omit<Draft['evidence'][number], 'message' | 'outcome'>;
 
-const refId = (n: { id: string; isNew: boolean }) => (n.isNew ? `new:${n.id}` : n.id);
 const dateOf = (iso: string) => iso.slice(0, 10);
 
 // What the protocol states about each answer, keyed by the learner message, one entry per node.
 // A predict or probe states no cue, so its answer gets the weakest reading: familiar, alone, no
 // constraint. An answer after [hint n/4] takes hints n and the cue, combined and constraint of the
 // check or practice prompt the ladder follows.
-function prefills(session: Session): Map<string, Prefill[]> {
+function prefills(session: Session, graph: Graph): Map<string, Prefill[]> {
+  const refId = nodeResolver(graph);
   const byMessage = new Map<string, Prefill[]>();
   let prompt: Extract<TutorTag, { kind: 'check' | 'practice' }> | null = null;
   for (const { tag, reply, answer } of readSession(session).exchanges) {
@@ -126,6 +127,7 @@ function prefills(session: Session): Map<string, Prefill[]> {
 export function draftProposal(log: SessionLog, graph: Graph, extractedOn: string): Draft {
   const { session } = log;
   const known = new Map(graph.nodes.map((n) => [n.id, n]));
+  const refId = nodeResolver(graph);
 
   const nodes = new Map<string, Draft['nodes'][number]>();
   for (const { turn, tag } of readSession(session).exchanges) {
@@ -133,7 +135,7 @@ export function draftProposal(log: SessionLog, graph: Graph, extractedOn: string
       const id = refId(ref);
       let node = nodes.get(id);
       if (!node) {
-        const existing = ref.isNew ? undefined : known.get(ref.id);
+        const existing = known.get(id);
         node = { id, kind: existing?.kind ?? null, statement: existing?.statement ?? null, messages: [] };
         nodes.set(id, node);
       }
@@ -142,7 +144,7 @@ export function draftProposal(log: SessionLog, graph: Graph, extractedOn: string
   }
 
   const evidence: Draft['evidence'] = [];
-  for (const [message, entries] of prefills(session)) {
+  for (const [message, entries] of prefills(session, graph)) {
     for (const e of entries) evidence.push({ message, outcome: null, ...e });
   }
 
@@ -180,6 +182,10 @@ export function validateProposal(proposal: Proposal, log: SessionLog, graph: Gra
   const statements = new Map<string, number>();
   proposal.nodes.forEach((n, i) => {
     if (proposed.has(n.id)) errors.push(`nodes[${i}]: duplicate node id "${n.id}"`);
+    if (/^\d+$/.test(n.id)) errors.push(`nodes[${i}].id: "${n.id}" is the session's placeholder number; name the idea with a descriptive slug`);
+    else if (HANDLE.test(n.id)) {
+      errors.push(`nodes[${i}].id: "${n.id}" is a handle; use the node id it stands for, or a descriptive slug for a new idea`);
+    }
     proposed.add(n.id);
     checkIds(n.messages, `nodes[${i}].messages`);
     // A node is an idea stated as a claim. A Tutor question copied in is not one.
@@ -205,7 +211,7 @@ export function validateProposal(proposal: Proposal, log: SessionLog, graph: Gra
     checkIds(l.messages, `${p}.messages`);
   });
 
-  const tagged = prefills(session);
+  const tagged = prefills(session, graph);
   const seen = new Set<string>();
   proposal.evidence.forEach((e, i) => {
     const p = `evidence[${i}]`;

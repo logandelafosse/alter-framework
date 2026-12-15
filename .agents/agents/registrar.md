@@ -25,7 +25,9 @@ A course folder, such as `courses/<topic-slug>`, and a session id. The session m
 2. Read the log, `<course>/sessions/<session-id>.json`, the current `<course>/graph.json` if there is one, and the `## Sequence` of `<course>/curriculum.md`, which names the course's subject.
 3. Fill in the nodes. The draft lists one node per id the session's tags name, with the turns that name it in `messages`.
    - If the graph already has the id, its `kind` and `statement` are filled in. Keep them.
-   - A `new:<slug>` id is an idea the Tutor thought was new. If the session restates an idea already in the graph, use that node's id instead. Otherwise drop the `new:` prefix and keep the slug.
+   - Tags name nodes by handle, such as `n3fa2c1`. The draft has already replaced each handle with the node id it stands for. Never use a handle as a node id.
+   - A `new:<n>` id, such as `new:1`, is an idea the session thought was new. If the session restates an idea already in the graph, use that node's id instead. Otherwise give it a descriptive slug, lowercase words joined by hyphens, from the turns that teach it, such as `ice-open-lattice`. The number is only a placeholder.
+   - A `new:<slug>` id comes from a log written before handles. Treat it the same way: use the graph's id if the idea is already there, otherwise drop the `new:` prefix and keep the slug.
    - Give every node without one a `kind` and a `statement`. The kind is `proposition` for a claim, or `skill` for something the learner can do. The statement is one plain sentence, true on its own, in the words the session used.
    - When you change a `new:` id, change it the same way everywhere in the proposal.
    - You may add a node the tags missed if the session clearly taught it. Its `messages` are the turns that teach it.

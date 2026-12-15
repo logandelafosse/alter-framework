@@ -32,6 +32,7 @@ const reasons: Record<string, string> = {
   'graph/invalid-link-no-sources': 'link 0 (a -> b) has no sources',
   'graph/invalid-duplicate': 'duplicate node id "a"',
   'graph/invalid-cycle': 'cycle: a -> b -> c -> a',
+  'graph/invalid-handle-collision': 'nodes "idea-6309" and "idea-24228" share handle n1f8443',
   'graph/invalid-shape': 'nodes[0].kind',
   'box/invalid': 'line 2: outcome',
   'box/invalid-evidence-without-graph': 'needs a graph.json',

@@ -1,4 +1,5 @@
-import type { Result, Session } from './types.ts';
+import type { Graph, Result, Session } from './types.ts';
+import { HANDLE, nodeResolver } from './handle.ts';
 import { readSession, type TutorTag } from './protocol.ts';
 import { SLUG, checkKeys, isCalendarDate, isIsoTimestamp, isNonEmptyString, isOneOf } from './shape.ts';
 
@@ -82,17 +83,28 @@ export function sessionMode(session: Session): TimeMode {
   return best;
 }
 
-/** Node ids named in a session's tags, in first-seen order. New ideas (new:<slug>) are left out. */
-export function sessionNodes(session: Session): string[] {
+/**
+ * Node ids named in a session's tags, in first-seen order. A handle is resolved through the graph
+ * and left out when the graph does not have it. New ideas (new:<x>) are left out.
+ */
+export function sessionNodes(session: Session, graph: Pick<Graph, 'nodes'> = { nodes: [] }): string[] {
+  const resolve = nodeResolver(graph);
   const seen = new Set<string>();
   for (const { tag } of readSession(session).exchanges) {
-    for (const ref of tag.nodes) if (!ref.isNew) seen.add(ref.id);
+    for (const ref of tag.nodes) {
+      const id = resolve(ref);
+      if (!ref.isNew && !HANDLE.test(id)) seen.add(id);
+    }
   }
   return [...seen];
 }
 
 /** Clock time for a captured session, from its message timestamps. */
-export function sessionTime(session: Session, capMinutes: number = IDLE_CAP_MINUTES): TimeEntry {
+export function sessionTime(
+  session: Session,
+  capMinutes: number = IDLE_CAP_MINUTES,
+  graph: Pick<Graph, 'nodes'> = { nodes: [] },
+): TimeEntry {
   const times = session.messages.map((m) => Date.parse(m.at)).sort((a, b) => a - b);
   const cap = capMinutes * 60000;
   let active = 0;
@@ -106,7 +118,7 @@ export function sessionTime(session: Session, capMinutes: number = IDLE_CAP_MINU
     start,
     activeMinutes: roundMinutes(active),
     wallMinutes: roundMinutes(wall),
-    nodes: sessionNodes(session),
+    nodes: sessionNodes(session, graph),
     note: null,
   };
 }

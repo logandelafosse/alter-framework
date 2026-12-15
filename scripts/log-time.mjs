@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { MANUAL_MODES, localDate, manualTime, parseTimeFile, sessionTime } from '../templates/shared/src/learner/clock.ts';
 import { parseSession } from '../templates/shared/src/learner/session.ts';
 import { SLUG, isCalendarDate } from '../templates/shared/src/learner/shape.ts';
-import { parseJson, readOrExit, reportAndExit } from './lib/cli.mjs';
+import { graphOrEmpty, parseJson, readOrExit, reportAndExit } from './lib/cli.mjs';
 import { logEntries } from './lib/time.mjs';
 
 const USAGE =
@@ -56,7 +56,7 @@ if (flags['--session']) {
   const json = parseJson(readOrExit(file));
   const session = json.ok ? parseSession(json.value) : json;
   if (!session.ok) reportAndExit(file, session.errors);
-  entries = [sessionTime(session.value)];
+  entries = [sessionTime(session.value, undefined, graphOrEmpty(course))];
 } else if (flags['--import']) {
   const file = flags['--import'];
   const parsed = parseTimeFile(readOrExit(file));

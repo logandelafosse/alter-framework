@@ -1,4 +1,5 @@
 import type { Cue, Evidence, Graph, Outcome, Status } from './types.ts';
+import { handle } from './handle.ts';
 import { isEffectiveSuccess, status } from './status.ts';
 
 // Practice spacing from architecture.md. A node is due when the days since its last
@@ -162,12 +163,13 @@ export function controlsAfter(
   return current;
 }
 
+/** The tag for a prompt. It names nodes by handle, so the learner cannot read which idea it tests. */
 export function practiceTag(spec: PromptSpec): string {
   if (spec.nodes.length === 0) throw new Error('a practice prompt must name its node ids');
   if (spec.combined !== spec.nodes.length) {
     throw new Error(`combined=${spec.combined} does not match ${spec.nodes.length} node ids`);
   }
-  const parts = [`nodes=${spec.nodes.join(',')}`, `cue=${spec.cue}`, `combined=${spec.combined}`];
+  const parts = [`nodes=${spec.nodes.map(handle).join(',')}`, `cue=${spec.cue}`, `combined=${spec.combined}`];
   if (spec.constraint) parts.push(`constraint=${spec.constraint}`);
   return `[practice ${parts.join(' ')}]`;
 }

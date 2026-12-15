@@ -85,16 +85,16 @@ type TimeEntry = {
 The protocol is structured so that the Registrar and the transcript lint read it deterministically.
 
 - **Each assistant turn** in a teaching, practice or probe session starts with one tag line:
-  - `[predict nodes=a,b]`
-  - `[explain nodes=a]`
-  - `[check nodes=a cue=familiar combined=1]`
-  - `[hint 2/4 nodes=a]`
-  - `[practice nodes=a,b cue=new combined=2 constraint=timed]`
-  - `[probe nodes=a]`
+  - `[predict nodes=n3fa2c1,new:1]`
+  - `[explain nodes=n3fa2c1]`
+  - `[check nodes=n3fa2c1 cue=familiar combined=1]`
+  - `[hint 2/4 nodes=n3fa2c1]`
+  - `[practice nodes=n3fa2c1,new:1 cue=new combined=2 constraint=timed]`
+  - `[probe nodes=n3fa2c1]`
   - `[locate]` (Editor)
   - `[revise]` (Editor)
   - `[map]` (Roommate)
-  - `nodes=` names node ids, or `new:<slug>` for an idea not yet in the graph.
+  - `nodes=` names a graph node by its **handle**, or `new:<n>` (`new:1`, `new:2`, ... per session) for an idea not yet in the graph. The learner reads every tag, so a tag never names the idea it tests. `handle(id)` (`learner/handle.ts`) is `n` plus six hex digits of an FNV-1a hash of the id. `validateGraph` rejects colliding handles and ids shaped like a handle. `draftProposal` resolves a handle to its id; a raw id or `new:<slug>` from an older log still resolves. `scripts/status.mjs` prints `<handle> <node-id> <status>`, and `next-prompt.mjs` prints handles.
 - **Each learner answer** to a predict, check, practice or probe turn contains these lines:
   ```
   answer: ...

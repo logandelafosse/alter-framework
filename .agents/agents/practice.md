@@ -22,12 +22,12 @@ Do not greet the learner or describe the plan. Your first turn is the first prac
 Before each prompt, including the first, run:
 
 ```bash
-node scripts/next-prompt.mjs courses/<topic-slug> --outcomes <success,fail,partial> [--constraints <slugs>] [--nodes <ids>]
+node scripts/next-prompt.mjs courses/<topic-slug> --outcomes <success,fail,partial> [--constraints <slugs>] [--nodes <ids-or-handles>]
 ```
 
 - `--outcomes` is every graded answer so far, in order. `success` means they got it with fewer than 4 hints. `fail` means wrong, or right only after hint 4/4. `partial` means partly right. Do not drop a partial. The script decides the next difficulty. You do not.
-- `--nodes` is only for a problem the learner brought (a problem set, an exam item). Map it to node ids that are already in `graph.json`, then pass those ids. The script still sets the cue, the combined count and the constraint.
-- Copy the printed tag onto the first line, unchanged. Every tag names its node ids. If the script prints `NOTHING DUE`, end the session.
+- `--nodes` is only for a problem the learner brought (a problem set, an exam item). Map it to nodes that are already in `graph.json`, then pass their ids or handles. The script still sets the cue, the combined count and the constraint.
+- Copy the printed tag onto the first line, unchanged. Every tag names its nodes by handle, so the learner cannot read which idea it tests. Never replace a handle with a readable id. If the script prints `NOTHING DUE`, end the session.
 
 After the tag, ask one question that needs those nodes. Write 80 words or fewer. No headings, no bullet lists. End the first prompt with:
 

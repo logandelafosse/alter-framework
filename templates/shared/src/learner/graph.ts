@@ -1,3 +1,4 @@
+import { handleProblems } from './handle.ts';
 import type { Graph, Link, Result } from './types.ts';
 import { SLUG, SLUG_PATTERN, at, checkKeys, isNonEmptyString, isOneOf, isRecord } from './shape.ts';
 
@@ -123,6 +124,7 @@ export function validateGraph(graph: Graph, resolve: CourseResolver): string[] {
       if (problem) errors.push(`${describeLink(l, i)}: ${problem}`);
     }
   });
+  errors.push(...handleProblems(graph));
   errors.push(...findCycles(graph.links));
   return errors;
 }

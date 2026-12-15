@@ -78,6 +78,7 @@ type TimeEntry = {
 - **Clock time**: `IDLE_CAP_MINUTES = 10`. Active time is the sum of gaps between messages (or seconds of page activity) with each gap capped at 10 minutes. In `time.jsonl` the latest line for a ref wins.
 - **Practice spacing** uses a simple rule, not FSRS, until there is enough evidence for FSRS to mean anything. A node is due when the days since its last evidence are at least the interval for its status: taught 1, recalled 3, transferred 7, automatic 21. A node with no evidence is due.
 - **Surprises** (hypercorrection): when a node's last graded evidence is a miss (`fail`, `partial`, or the full answer given) with `confidence >= 70`, and no effective success comes after it, the node is due one day later whatever its interval, and sorts ahead of every other due node.
+- **Starting difficulty** (expertise reversal): a practice session starts from the status of the first due node, or the weakest node of a learner's own problem. `taught` and `recalled` start at `combined 1, familiar`; `transferred` at `combined 1, new`; `automatic` at `combined 2, new` with the first course constraint. Outcomes then harden or ease from there.
 
 ## Session protocol (Tutor, practice, Editor, probe)
 

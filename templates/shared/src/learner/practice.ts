@@ -1,4 +1,4 @@
-import type { Cue, Evidence, Graph, Outcome } from './types.ts';
+import type { Cue, Evidence, Graph, Outcome, Status } from './types.ts';
 import { isEffectiveSuccess, status } from './status.ts';
 
 // Practice spacing from architecture.md. A node is due when the days since its last
@@ -99,14 +99,32 @@ function easier(current: Controls): Controls {
   return current;
 }
 
-/** Replay outcomes from the easiest prompt. Three successes harden one control; two failures ease one. */
+const STATUS_RANK: Record<Status, number> = { taught: 0, recalled: 1, transferred: 2, automatic: 3 };
+const EASIEST: Controls = { combined: 1, cue: 'familiar', constraint: null };
+
+/** Where a session starts for a node at this status, so a learner never climbs back to what they already showed. */
+export function startControls(nodeStatus: Status, constraints: readonly string[], maxCombined: number): Controls {
+  const cap = Math.max(1, Math.min(MAX_COMBINED, maxCombined));
+  switch (nodeStatus) {
+    case 'taught':
+    case 'recalled':
+      return EASIEST;
+    case 'transferred':
+      return { combined: 1, cue: 'new', constraint: null };
+    case 'automatic':
+      return { combined: Math.min(2, cap), cue: 'new', constraint: constraints[0] ?? null };
+  }
+}
+
+/** Replay outcomes from the start. Three successes harden one control; two failures ease one. */
 export function controlsAfter(
   recent: readonly Outcome[],
   constraints: readonly string[],
   maxCombined: number,
+  start: Controls = EASIEST,
 ): Controls {
   const cap = Math.max(1, Math.min(MAX_COMBINED, maxCombined));
-  let current: Controls = { combined: 1, cue: 'familiar', constraint: null };
+  let current: Controls = { ...start, combined: Math.min(start.combined, cap) };
   let successRun = 0;
   let failRun = 0;
   const graded: Outcome[] = [];
@@ -163,13 +181,22 @@ export function nextPrompt(args: {
   externalNodes?: readonly string[];
 }): PromptSpec | null {
   const constraints = args.constraints ?? [];
-  const pool = args.externalNodes?.length
-    ? [...args.externalNodes]
-    : dueNodes(args.graph, args.evidence, args.today).map((node) => node.id);
-  if (pool.length === 0) return null;
+  let pool: string[];
+  let startStatus: Status;
+  if (args.externalNodes?.length) {
+    pool = [...args.externalNodes];
+    startStatus = pool
+      .map((id) => status(id, args.evidence))
+      .reduce((low, s) => (STATUS_RANK[s] < STATUS_RANK[low] ? s : low));
+  } else {
+    const due = dueNodes(args.graph, args.evidence, args.today);
+    if (due.length === 0) return null;
+    pool = due.map((node) => node.id);
+    startStatus = due[0].status;
+  }
 
   const cap = Math.min(MAX_COMBINED, pool.length);
-  const controls = controlsAfter(args.recent, constraints, cap);
+  const controls = controlsAfter(args.recent, constraints, cap, startControls(startStatus, constraints, cap));
   const count = Math.min(controls.combined, pool.length);
   const nodes = pool.slice(0, count);
   return { nodes, cue: controls.cue, combined: nodes.length, constraint: controls.constraint };

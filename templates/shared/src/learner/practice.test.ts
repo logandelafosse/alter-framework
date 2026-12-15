@@ -156,6 +156,45 @@ describe('nextPrompt', () => {
     }
   });
 
+  describe('starting difficulty', () => {
+    const automatic = [
+      evidence({ node: 'hash-ring', date: '2026-10-30', outcome: 'success', cue: 'new', constraint: 'timed' }),
+      evidence({ node: 'hash-ring', date: '2026-11-01', outcome: 'success', cue: 'new', constraint: 'timed' }),
+      evidence({ node: 'key-movement', date: '2026-12-01', outcome: 'success' }),
+      evidence({ node: 'node-owns-arc', date: '2026-12-10', outcome: 'success' }),
+    ];
+
+    it('starts an automatic node at a new cue with two nodes combined', () => {
+      const prompt = nextPrompt({ graph, evidence: automatic, today: '2026-12-10', recent: [] });
+      expect(prompt).toEqual({ nodes: ['hash-ring', 'key-movement'], cue: 'new', combined: 2, constraint: null });
+    });
+
+    it('adds the first course constraint for an automatic node', () => {
+      const prompt = nextPrompt({ graph, evidence: automatic, today: '2026-12-10', recent: [], constraints: ['timed'] });
+      expect(prompt?.constraint).toBe('timed');
+    });
+
+    it('starts a taught node at the easiest prompt', () => {
+      expect(spec([])).toMatchObject({ cue: 'familiar', combined: 1, constraint: null });
+    });
+
+    it('still eases below the start after two failures', () => {
+      const prompt = nextPrompt({ graph, evidence: automatic, today: '2026-12-10', recent: ['fail', 'fail'] });
+      expect(prompt).toMatchObject({ cue: 'familiar', combined: 2 });
+    });
+
+    it('starts an external problem set from its weakest node', () => {
+      const prompt = nextPrompt({
+        graph,
+        evidence: automatic,
+        today: '2026-12-10',
+        recent: [],
+        externalNodes: ['hash-ring', 'key-movement'],
+      });
+      expect(prompt).toMatchObject({ cue: 'familiar', combined: 1 });
+    });
+  });
+
   it('picks the most overdue nodes and stops when nothing is due', () => {
     const seen = graph.nodes.map((n) => evidence({ node: n.id, date: '2026-12-10', outcome: 'success' }));
     expect(nextPrompt({ graph, evidence: seen, today: '2026-12-10', recent: [] })).toBeNull();

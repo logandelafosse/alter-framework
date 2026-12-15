@@ -29,6 +29,10 @@ started: 2026-12-07
 - Readings: 0
 - Gap: —
 
+## Reliance
+
+- Last 7 days: 0 answers, 0 hinted, 0 given
+
 ## Status
 
 - taught: 4
@@ -40,4 +44,4 @@ started: 2026-12-07
 
 - Total: active 30m, wall 18h 14m
 - By mode: probe 30m
-- This week: active 30m
+- This week: active 0m

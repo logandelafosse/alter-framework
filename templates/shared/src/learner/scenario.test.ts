@@ -110,3 +110,16 @@ describe('check output', () => {
     expect(cliRejected('FGT (static) # end\nFGT #')).toBeNull();
   });
 });
+
+describe('scenarioTargets and higher-order tasks', () => {
+  it('picks targets from recall answers only', () => {
+    const graph = { version: 1 as const, nodes: [{ id: 'rpf-check', kind: 'proposition' as const, statement: 'RPF.', sources: [] }], links: [], extracted: {} };
+    const recalled = { ...ev('rpf-check', 'success', '2026-12-01') };
+    const failedAuthor = { ...ev('rpf-check', 'fail', '2026-12-02'), task: 'author' as const };
+    expect(scenarioTargets(graph, [recalled, failedAuthor], new Set())).toEqual([]);
+    expect(scenarioTargets(graph, [failedAuthor, { ...ev('rpf-check', 'fail', '2026-12-03') }], new Set())).toEqual([
+      { node: 'rpf-check', outcome: 'fail', date: '2026-12-03' },
+    ]);
+  });
+});
+

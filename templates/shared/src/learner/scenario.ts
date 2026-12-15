@@ -146,11 +146,13 @@ export function parseScenario(input: unknown, graph: Graph, sources: string): Re
 
 export type Target = { node: string; outcome: Exclude<Outcome, 'success'>; date: string };
 
-// Nodes to drill next: those whose latest answer was a fail or a partial and that no
-// scenario covers yet. Fails come before partials; older misses come first.
+// Nodes to drill next: those whose latest recall answer was a fail or a partial and that no
+// scenario covers yet. Author and critique answers measure other work, so they never pick a
+// target. Fails come before partials; older misses come first.
 export function scenarioTargets(graph: Graph, evidence: readonly Evidence[], covered: ReadonlySet<string>): Target[] {
   const latest = new Map<string, Evidence>();
   for (const e of evidence) {
+    if (e.task !== 'recall') continue;
     const prev = latest.get(e.node);
     if (!prev || e.date >= prev.date) latest.set(e.node, e);
   }

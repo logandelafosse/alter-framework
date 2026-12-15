@@ -27,6 +27,7 @@ Then read the node's statement in `graph.json`, its step in `curriculum.md` `## 
 Pick one fault that turns the misconception into a symptom. For `policy-route-vs-sdwan-rule`, a learner who thinks SD-WAN rules win will look at SD-WAN and find it configured correctly. The real cause is a policy route that matches first.
 
 - The ticket describes symptoms the way a user or a NOC would: what is slow, what fails, from where. Never the cause, never the config line.
+- The learner sees the scenario's `id` (in the file path `run` prints) and its `title`. Name both after the symptom, such as `branch-web-slow-after-change`, never after the node or the cause. Tags name nodes by handle for the same reason.
 - `tools` lists the diagnostics that reveal the cause: `diagnose debug flow`, `diagnose sniffer packet`, the session table, `diagnose firewall proute list`, `diagnose sys sdwan service`. Those are the course's troubleshooting habits.
 - `base` builds the working setup from the `clean` snapshot, which has port1 on DHCP, admin SSH by key, and nothing else. Configure everything else the scenario needs here: port3 and DHCP for the LAN client, SD-WAN members, health checks, policies. On 8.0 a new DHCP server entry only answers FortiSwitch and FortiExtender until you `set vci-match disable`. The isp leases port1 `10.101.0.50` (gateway `10.101.0.1`) and port2 `10.102.0.50` (gateway `10.102.0.1`) and answers DNS on both gateways.
 - `fault` breaks it. `netem` adds link conditions, such as loss on WAN1 to fail an SLA, and stays applied through the fix.

@@ -36,27 +36,29 @@ started: 2026-12-07
 
 ## Streak
 
-- Last active: 2026-12-08
+- Last active: 2026-12-15
 - Consecutive active days: 1
 
 ## Calibration
 
 - Readings: 0
 - Gap: —
+- Note: the 2026-12-15 Tutor answers put `confidence:` on the same line as the answer, so the parser recorded none. Put each of the three fields on its own line.
 
 ## Reliance
 
-- Last 7 days: 0 answers, 0 hinted, 0 given
+- Last 7 days: 14 answers, 4 hinted, 0 given
 
 ## Status
 
 - taught: 4
 - recalled: 2
-- transferred: 0
+- transferred: 5
 - automatic: 0
 
 ## Time
 
-- Total: active 30m, wall 18h 14m
-- By mode: probe 30m
-- This week: active 0m
+- Total: active 2h 07m, wall 27h 25m
+- By mode: tutor 1h 38m, probe 30m
+- This week: active 1h 38m
+- Correction: session ses_d84f8264affeoDeFAyRvCl9k3j logged 1h 38m active, but only 37m of it was tutoring (the rest was repo maintenance in the same session). True study time to date: about 1h 07m.

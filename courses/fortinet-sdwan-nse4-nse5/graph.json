@@ -2,6 +2,125 @@
   "version": 1,
   "nodes": [
     {
+      "id": "fortigate-dhcp-server-own-settings",
+      "kind": "proposition",
+      "statement": "The FortiGate DHCP server stores its own range, netmask and gateway, so re-addressing its interface changes none of them and they must be updated to match.",
+      "sources": [
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27bfeeb5e001XenGUBwASEK4Nz"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27cf527d8001rbkdQR3ArkmJhi"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27cf6149e001MUbFjxQ7aWnUbi"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27cf84929001Hn9owDcwHxrpTz"
+        }
+      ]
+    },
+    {
+      "id": "fortios-get-prints-all-values",
+      "kind": "proposition",
+      "statement": "`get` lists an entry's configuration including default and customized values, while `show` lists only the values that were changed.",
+      "sources": [
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27cfa74ab001GOoBOdexh4n370"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27cfc6378001ucXiPMvWBHow0h"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27cfcf529001ASEdyl1PEnzOXk"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27cfd4d2f001tZb7YhM2iXGrif"
+        }
+      ]
+    },
+    {
+      "id": "fortios-next-end-save-abort",
+      "kind": "proposition",
+      "statement": "In FortiOS, `next` saves the table entry being edited and `end` saves and leaves the `config` command, and `abort` drops anything typed before either one.",
+      "sources": [
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27bf1bf0c00108xjPcT4Pfw9X3"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27bf53bd1001bRotwufMpQaddU"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27bf59752001peAG4NagLwcrWL"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27bf5a490001t9O77NzPyR4CbV"
+        }
+      ]
+    },
+    {
+      "id": "fortios-set-replaces-list",
+      "kind": "skill",
+      "statement": "Use `set` to replace a whole list field such as `allowaccess`, `append` to add an entry and `unselect` to remove one, so you do not lock yourself out.",
+      "sources": [
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27bfbde7d001yvbuQg00K0xFVp"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27bfcadf2001zxiugnwmfj4b5b"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27bfcf682001dtIdjcOZpDrtdy"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27bfdfb1d001171RxiVNNewE8D"
+        }
+      ]
+    },
+    {
+      "id": "fortios-show-non-default-only",
+      "kind": "proposition",
+      "statement": "`show` prints only configuration values that differ from the default, and `show full-configuration` prints every field, defaults included.",
+      "sources": [
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27bf67a8d001pz5E8p9GWj2omX"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27bf8e950001Kfn7HTlq4LOpQW"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27bf96103001NdBKZWxRVLM63w"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27bfa18d4001DgcQagy6R8KKUr"
+        },
+        {
+          "session": "ses_d84f8264affeoDeFAyRvCl9k3j",
+          "message": "msg_27bfacad0001Xu3nLXaSFvhDFr"
+        }
+      ]
+    },
+    {
       "id": "policy-route-vs-sdwan-rule",
       "kind": "proposition",
       "statement": "FortiGate checks policy routes before SD-WAN rules, so a matching policy route decides the egress even when an SD-WAN rule would pick another member.",
@@ -73,6 +192,10 @@
     "a96b0ff5-cf98-4500-9623-c9c2f8104b80": {
       "at": "2026-12-08",
       "sha256": "8ebb30205f3a223a404bb9790a611155e362474c00d04c94cc9a077c98759b4d"
+    },
+    "ses_d84f8264affeoDeFAyRvCl9k3j": {
+      "at": "2026-12-15",
+      "sha256": "879b322423ea7c3b1bac59da9a1e5d8c47ed9e2f44dca424235a72b0bd96ab50"
     }
   }
 }

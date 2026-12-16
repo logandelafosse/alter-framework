@@ -20,6 +20,8 @@ usage() {
   cat <<'EOF'
 Usage: lab <command> [args]
 
+  up [fgt]                    start everything in order: networks, isp, the FortiGate (default fgt80), lan-client
+  down [fgt]                  shut down lan-client, the FortiGate and isp
   net-up                      define and start the three lab networks (idempotent)
   net-down                    stop the lab networks
   create <name> <image>       import a FortiGate-VM KVM image (.qcow2 or Fortinet .zip) as VM <name>
@@ -197,6 +199,12 @@ status() {
 
 cmd="${1:-}"; shift || true
 case "$cmd" in
+  up)       fgt="${1:-fgt80}"; virsh dominfo "$fgt" &>/dev/null || die "no VM $fgt; see 'lab create'"
+            net_up; isp_cmd up
+            if virsh list --name --state-running | grep -qx "$fgt"; then echo "UP: $fgt (already running)"
+            else virsh start "$fgt" >/dev/null && echo "STARTED: $fgt (FortiOS takes about a minute to boot)"; fi
+            client_cmd up ;;
+  down)     helper_down lan-client; helper_down "${1:-fgt80}"; helper_down isp ;;
   net-up)   net_up ;;
   net-down) net_down ;;
   create)   create "$@" ;;

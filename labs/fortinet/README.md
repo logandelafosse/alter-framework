@@ -49,6 +49,7 @@ Fault tickets aimed at what you missed, built with the `build-lab-scenario` skil
 
 | Command | Use |
 |---|---|
+| `lab up` / `lab down` | Start everything in order (networks, isp, fgt80, lan-client), or shut it all down |
 | `lab isp up` / `lab client up` | Start the helper VMs (built on first use) |
 | `lab client sh` / `lab client sh 'curl -I https://example.com'` | A LAN host to test DHCP, policies, NAT and web filtering from (curl, dig, traceroute, mtr, iperf3, tcpdump) |
 | `lab client renew` | Drop the LAN lease and ask the FortiGate for a new one |

@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "course": "fortinet-sdwan-nse4-nse5",
+  "week": 1,
+  "title": "Configure a FortiGate from its CLI and read back what you changed",
+  "why": "The NSE 4 exam opens with initial configuration, and your Week 1 check is a FortiGate built from a factory reset to a working LAN in under 20 minutes, console only. You know zone-and-policy firewalls from Juniper, so the new part is FortiOS's own grammar: how its CLI saves, shows and replaces values, and where its DHCP server lives. This is the written explainer you asked for after the 15 December session. The base box you build in the lab is what Week 2's policies and every later SD-WAN lab start from.",
+  "objectives": [
+    "Read `show` and `get` output for an interface or DHCP server entry, and say which values are defaults.",
+    "Predict which edits survive `next`, `end` and `abort`.",
+    "Change a list field such as `allowaccess` without dropping the options you still need.",
+    "Explain where the LAN's DHCP server lives and which of its settings change when the LAN is re-addressed.",
+    "Build a LAN with DHCP and restricted admin access from a factory-reset VM in under 20 minutes, CLI only, and back it up to your host."
+  ],
+  "steps": [
+    {
+      "node": "fortios-show-non-default-only",
+      "heading": "`show` prints only the values someone changed from the default",
+      "predict": "port3 has dozens of settings. How many lines do you expect `show system interface port3` to print, and why?",
+      "paragraphs": [
+        "FortiOS keeps its configuration as commands. `config system interface` opens the interface table, `edit \"port3\"` picks one entry, and each `set` line holds one field. Every field has a value, including the many you never touch: those hold their default.",
+        "`show` prints the configuration in that same `config`/`edit`/`set` form, but only values that are not set to their default. That is why port3 comes back in a handful of lines. The defaults still exist; `show` leaves them out.",
+        "The trap is reading a missing line as an unset field. It is a field at its default. Compare port1 and port3 below: port1 prints `set mode dhcp` because DHCP addressing was chosen, and port3 prints no `mode` line because it is still at the default.",
+        "On a full box the output gets long. `show | grep -f <word>` filters it and, with `-f`, keeps the `config` and `edit` lines around each match so you can see where it sits."
+      ],
+      "figure": "<svg role=\"img\" aria-label=\"Left: port3's fields, five set by someone (filled dots) and many at their defaults (hollow dots). Right: the show output, which prints only the five set fields.\" viewBox=\"0 0 560 232\"><text x=\"145\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--fg-3)\">every field of port3</text><rect x=\"10\" y=\"30\" width=\"270\" height=\"192\" rx=\"8\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><circle cx=\"28\" cy=\"50\" r=\"5\" fill=\"var(--fg-2)\"/><text x=\"42\" y=\"54\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">vdom \"root\"</text><circle cx=\"28\" cy=\"72\" r=\"5\" fill=\"var(--fg-2)\"/><text x=\"42\" y=\"76\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">ip 10.0.1.1 255.255.255.0</text><circle cx=\"28\" cy=\"94\" r=\"5\" fill=\"var(--fg-2)\"/><text x=\"42\" y=\"98\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">allowaccess ping ssh</text><circle cx=\"28\" cy=\"116\" r=\"5\" fill=\"var(--fg-2)\"/><text x=\"42\" y=\"120\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">type physical</text><circle cx=\"28\" cy=\"138\" r=\"5\" fill=\"var(--fg-2)\"/><text x=\"42\" y=\"142\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">snmp-index 3</text><circle cx=\"28\" cy=\"160\" r=\"5\" fill=\"none\" stroke=\"var(--fg-3)\" stroke-width=\"1.5\"/><text x=\"42\" y=\"164\" font-size=\"12\" fill=\"var(--fg-3)\" style=\"font-family: var(--font-mono)\">mode (default)</text><circle cx=\"28\" cy=\"182\" r=\"5\" fill=\"none\" stroke=\"var(--fg-3)\" stroke-width=\"1.5\"/><text x=\"42\" y=\"186\" font-size=\"12\" fill=\"var(--fg-3)\" style=\"font-family: var(--font-mono)\">status (default)</text><circle cx=\"28\" cy=\"204\" r=\"5\" fill=\"none\" stroke=\"var(--fg-3)\" stroke-width=\"1.5\"/><text x=\"42\" y=\"208\" font-size=\"12\" fill=\"var(--fg-3)\" style=\"font-family: var(--font-mono)\">dozens more (default)</text><text x=\"425\" y=\"20\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-3)\" style=\"font-family: var(--font-mono)\">show system interface port3</text><rect x=\"300\" y=\"30\" width=\"250\" height=\"192\" rx=\"8\" fill=\"var(--accent-muted)\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/><text x=\"310\" y=\"52\" font-size=\"11.5\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono); white-space: pre\">config system interface</text><text x=\"310\" y=\"72\" font-size=\"11.5\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono); white-space: pre\">  edit \"port3\"</text><text x=\"310\" y=\"92\" font-size=\"11.5\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono); white-space: pre\">    set vdom \"root\"</text><text x=\"310\" y=\"112\" font-size=\"11.5\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono); white-space: pre\">    set ip 10.0.1.1 255.255.255.0</text><text x=\"310\" y=\"132\" font-size=\"11.5\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono); white-space: pre\">    set allowaccess ping ssh</text><text x=\"310\" y=\"152\" font-size=\"11.5\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono); white-space: pre\">    set type physical</text><text x=\"310\" y=\"172\" font-size=\"11.5\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono); white-space: pre\">    set snmp-index 3</text><text x=\"310\" y=\"192\" font-size=\"11.5\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono); white-space: pre\">  next</text><text x=\"310\" y=\"212\" font-size=\"11.5\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono); white-space: pre\">end</text></svg>",
+      "caption": "Filled dot: a value someone set, which `show` prints. Hollow dot: a default, which exists but `show` leaves out.",
+      "example": {
+        "title": "Two interfaces, as `show` prints them",
+        "code": "FGT-VM64-KVM-7AZDLS # show system interface port3\nconfig system interface\n    edit \"port3\"\n        set vdom \"root\"\n        set ip 10.0.1.1 255.255.255.0\n        set allowaccess ping ssh\n        set type physical\n        set snmp-index 3\n    next\nend\n\nFGT-VM64-KVM-7AZDLS # show system interface port1\nconfig system interface\n    edit \"port1\"\n        set vdom \"root\"\n        set mode dhcp\n        set allowaccess ping https ssh http\n        set type physical\n        set snmp-index 1\n    next\nend",
+        "explain": "port1 has a `set mode dhcp` line and port3 has none: port3's mode is at its default, so `show` omits it. None of the interfaces' other fields, such as `status`, appear either, for the same reason. Captured on the lab VM (FortiOS 8.0.3) over SSH on 2026-12-16, with blank prompt lines removed and each command shown after the prompt it was typed at."
+      }
+    },
+    {
+      "node": "fortios-next-end-save-abort",
+      "heading": "`next` saves the entry, `end` saves and leaves, `abort` drops what is not saved yet",
+      "predict": "You edit port3 and type `next`, then edit port2 and type `abort`. Which of the two changes is still there afterwards?",
+      "paragraphs": [
+        "Inside `config`, `edit <name>` opens one entry and the prompt changes to show it, for example `(port3) #`. Your `set` lines change that entry, but they are pending until you save them.",
+        "Three words close an edit. `next` saves the entry and returns you to the table so you can edit another. `end` saves and leaves the `config` command. `abort` leaves without saving.",
+        "The trap is thinking `abort` undoes everything since `config`. It only drops what is still pending. An entry you already closed with `next` stays saved, as port3 does below.",
+        "In numbered tables such as firewall policies, `edit 0` creates a new entry without overwriting an existing one; FortiOS gives it the next unused number when you save with `next` or `end`."
+      ],
+      "figure": "<svg role=\"img\" aria-label=\"Two rows of commands. Row one edits port3, sets alias LAN and ends with next, so the change is saved. Row two edits port2, sets alias WAN2 and ends with abort, so that change is dropped.\" viewBox=\"0 0 560 196\"><text x=\"10\" y=\"30\" font-size=\"12\" fill=\"var(--fg-3)\">entry port3</text><rect x=\"10\" y=\"40\" width=\"112\" height=\"36\" rx=\"6\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"66\" y=\"63\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">edit port3</text><line x1=\"124\" y1=\"58\" x2=\"136\" y2=\"58\" stroke=\"var(--fg-3)\" stroke-width=\"2\"/><polygon points=\"136,53 144,58 136,63\" fill=\"var(--fg-3)\"/><rect x=\"140\" y=\"40\" width=\"112\" height=\"36\" rx=\"6\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"196\" y=\"63\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">set alias LAN</text><line x1=\"254\" y1=\"58\" x2=\"266\" y2=\"58\" stroke=\"var(--fg-3)\" stroke-width=\"2\"/><polygon points=\"266,53 274,58 266,63\" fill=\"var(--fg-3)\"/><rect x=\"270\" y=\"40\" width=\"112\" height=\"36\" rx=\"6\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"326\" y=\"63\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">next</text><line x1=\"384\" y1=\"58\" x2=\"396\" y2=\"58\" stroke=\"var(--fg-3)\" stroke-width=\"2\"/><polygon points=\"396,53 404,58 396,63\" fill=\"var(--fg-3)\"/><rect x=\"404\" y=\"34\" width=\"148\" height=\"48\" rx=\"6\" fill=\"var(--accent-muted)\" stroke=\"var(--accent)\" stroke-width=\"2\"/><text x=\"478\" y=\"53\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\">saved</text><text x=\"478\" y=\"71\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">alias \"LAN\"</text><text x=\"10\" y=\"126\" font-size=\"12\" fill=\"var(--fg-3)\">entry port2</text><rect x=\"10\" y=\"136\" width=\"112\" height=\"36\" rx=\"6\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"66\" y=\"159\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">edit port2</text><line x1=\"124\" y1=\"154\" x2=\"136\" y2=\"154\" stroke=\"var(--fg-3)\" stroke-width=\"2\"/><polygon points=\"136,149 144,154 136,159\" fill=\"var(--fg-3)\"/><rect x=\"140\" y=\"136\" width=\"112\" height=\"36\" rx=\"6\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"196\" y=\"159\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">set alias WAN2</text><line x1=\"254\" y1=\"154\" x2=\"266\" y2=\"154\" stroke=\"var(--fg-3)\" stroke-width=\"2\"/><polygon points=\"266,149 274,154 266,159\" fill=\"var(--fg-3)\"/><rect x=\"270\" y=\"136\" width=\"112\" height=\"36\" rx=\"6\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"326\" y=\"159\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">abort</text><line x1=\"384\" y1=\"154\" x2=\"396\" y2=\"154\" stroke=\"var(--fg-3)\" stroke-width=\"2\"/><polygon points=\"396,149 404,154 396,159\" fill=\"var(--fg-3)\"/><rect x=\"404\" y=\"130\" width=\"148\" height=\"48\" rx=\"6\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><text x=\"478\" y=\"149\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-3)\">dropped</text><text x=\"478\" y=\"167\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-3)\" style=\"font-family: var(--font-mono)\">alias \"WAN2\"</text><line x1=\"430\" y1=\"163\" x2=\"526\" y2=\"163\" stroke=\"var(--fg-2)\" stroke-width=\"1.5\"/></svg>",
+      "caption": "Solid gold box: kept, because `next` saved it. Dashed box with a struck line: thrown away by `abort`.",
+      "example": {
+        "title": "One change saved with `next`, one dropped with `abort`",
+        "code": "FGT-VM64-KVM-7AZDLS # config system interface\nFGT-VM64-KVM-7AZDLS (interface) # edit port3\nFGT-VM64-KVM-7AZDLS (port3) # set alias LAN\nFGT-VM64-KVM-7AZDLS (port3) # next\nFGT-VM64-KVM-7AZDLS (interface) # edit port2\nFGT-VM64-KVM-7AZDLS (port2) # set alias WAN2\nFGT-VM64-KVM-7AZDLS (port2) # abort\nFGT-VM64-KVM-7AZDLS # show system interface port3\nconfig system interface\n    edit \"port3\"\n        set vdom \"root\"\n        set ip 10.0.1.1 255.255.255.0\n        set allowaccess ping ssh\n        set type physical\n        set alias \"LAN\"\n        set snmp-index 3\n    next\nend\n\nFGT-VM64-KVM-7AZDLS # show system interface port2\nconfig system interface\n    edit \"port2\"\n        set vdom \"root\"\n        set type physical\n        set snmp-index 2\n    next\nend",
+        "explain": "port3 now has `set alias \"LAN\"` because `next` saved it before the `abort`. port2 has no `alias` line: `abort` discarded the pending `set alias WAN2`. Captured on the lab VM (FortiOS 8.0.3) over SSH on 2026-12-16, with blank prompt lines removed and each command shown after the prompt it was typed at."
+      }
+    },
+    {
+      "node": "fortios-set-replaces-list",
+      "heading": "`set` on a list field replaces the whole list; `append` and `unselect` change one option",
+      "predict": "port3's `allowaccess` is `ping ssh`. You type `set allowaccess https`. Does port3 still allow SSH?",
+      "paragraphs": [
+        "Some fields hold a list. `allowaccess` on an interface is one: it lists the management access the interface permits, from `ping`, `https`, `ssh`, `http`, `telnet`, `snmp` and `fgfm` (FortiManager). What is not on the list is not permitted on that interface.",
+        "When you configure a list, `set` removes the previous configuration and keeps exactly what you typed. To change one option, use the list subcommands: `append` adds an option, `unselect` removes one, `select` keeps only the ones you name, and `clear` empties the list.",
+        "This is how people lock themselves out. On the interface you manage the box through, `set allowaccess https` drops `ssh`, and SSH is no longer allowed there. Type `append allowaccess https` instead, and run `show` before `next`: inside the entry it already prints the pending list."
+      ],
+      "figure": "<svg role=\"img\" aria-label=\"Three rows of allowaccess chips. Before: ping and ssh. After set allowaccess https: only https, with ping and ssh struck out and ssh highlighted as lost. After append allowaccess https: ping, ssh and https.\" viewBox=\"0 0 560 222\"><text x=\"10\" y=\"39\" font-size=\"12\" fill=\"var(--fg-2)\" style=\"font-family: var(--font-mono)\">before</text><rect x=\"210\" y=\"20\" width=\"62\" height=\"28\" rx=\"14\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"241\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">ping</text><rect x=\"282\" y=\"20\" width=\"62\" height=\"28\" rx=\"14\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"313\" y=\"39\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">ssh</text><text x=\"10\" y=\"115\" font-size=\"12\" fill=\"var(--fg-2)\" style=\"font-family: var(--font-mono)\">set allowaccess https</text><rect x=\"210\" y=\"96\" width=\"62\" height=\"28\" rx=\"14\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"241\" y=\"115\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">https</text><rect x=\"282\" y=\"96\" width=\"62\" height=\"28\" rx=\"14\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><text x=\"313\" y=\"115\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-3)\" style=\"font-family: var(--font-mono)\">ping</text><line x1=\"292\" y1=\"110\" x2=\"334\" y2=\"110\" stroke=\"var(--fg-2)\" stroke-width=\"1.5\"/><rect x=\"354\" y=\"96\" width=\"62\" height=\"28\" rx=\"14\" fill=\"var(--accent-muted)\" stroke=\"var(--accent)\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/><text x=\"385\" y=\"115\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">ssh</text><line x1=\"364\" y1=\"110\" x2=\"406\" y2=\"110\" stroke=\"var(--accent)\" stroke-width=\"2\"/><text x=\"428\" y=\"115\" font-size=\"12\" fill=\"var(--fg-1)\">SSH not allowed</text><text x=\"10\" y=\"191\" font-size=\"12\" fill=\"var(--fg-2)\" style=\"font-family: var(--font-mono)\">append allowaccess https</text><rect x=\"210\" y=\"172\" width=\"62\" height=\"28\" rx=\"14\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"241\" y=\"191\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">ping</text><rect x=\"282\" y=\"172\" width=\"62\" height=\"28\" rx=\"14\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"313\" y=\"191\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">ssh</text><rect x=\"354\" y=\"172\" width=\"62\" height=\"28\" rx=\"14\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"385\" y=\"191\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">https</text><text x=\"428\" y=\"191\" font-size=\"12\" fill=\"var(--fg-2)\">one option added</text></svg>",
+      "caption": "Dashed, struck chips are options the command removed; the gold one is the SSH access you lose.",
+      "example": {
+        "title": "Replacing, adding and removing `allowaccess` options",
+        "code": "FGT-VM64-KVM-7AZDLS (port3) # set allowaccess ping\nFGT-VM64-KVM-7AZDLS (port3) # show\n        set allowaccess ping\nFGT-VM64-KVM-7AZDLS (port3) # append allowaccess ssh https\nFGT-VM64-KVM-7AZDLS (port3) # show\n        set allowaccess ping https ssh\nFGT-VM64-KVM-7AZDLS (port3) # unselect allowaccess https\nFGT-VM64-KVM-7AZDLS (port3) # show\n        set allowaccess ping ssh",
+        "explain": "`set allowaccess ping` left only `ping`. `append allowaccess ssh https` added two options to it, and `unselect allowaccess https` removed one. The `show` output is trimmed to the `allowaccess` line. Captured on the lab VM (FortiOS 8.0.3) over SSH on 2026-12-16, with blank prompt lines removed and each command shown after the prompt it was typed at."
+      }
+    },
+    {
+      "node": "fortigate-dhcp-server-own-settings",
+      "heading": "The DHCP server is an object on the FortiGate, tied to an interface, with its own settings",
+      "predict": "You change port3 from 10.0.1.1/24 to 10.0.5.1/24 and nothing else. What gateway and addresses do new LAN clients get?",
+      "paragraphs": [
+        "In this lab there is no separate DHCP machine. The DHCP server runs on the FortiGate: each entry in `config system dhcp server` is an object, and its `interface` field names the interface whose clients it serves. You can configure one or more DHCP servers on any FortiGate interface.",
+        "The entry keeps its own copy of everything it hands out: the address range (`config ip-range`, up to ten ranges), `netmask`, `default-gateway`, DNS options and lease time. None of these are read from the interface. Fortinet's own guide says it: if you change the interface address to a different network, you need to change the DHCP server settings to match.",
+        "A separate server appears only in relay mode, where the interface forwards clients' requests to an external DHCP server and returns its answers."
+      ],
+      "figure": "<svg role=\"img\" aria-label=\"Inside the FortiGate box, a DHCP server object holding its own interface, gateway, netmask and range points to the port3 interface, which connects to lan-client outside. A dashed, struck-out box labelled a separate DHCP box shows the device that does not exist here.\" viewBox=\"0 0 560 222\"><text x=\"200\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" fill=\"var(--fg-3)\">the FortiGate (fgt80)</text><rect x=\"10\" y=\"30\" width=\"380\" height=\"182\" rx=\"10\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><rect x=\"24\" y=\"46\" width=\"180\" height=\"150\" rx=\"8\" fill=\"var(--accent-muted)\" stroke=\"var(--accent)\" stroke-width=\"2\"/><text x=\"36\" y=\"68\" font-size=\"12\" fill=\"var(--fg-1)\">DHCP server object</text><text x=\"36\" y=\"96\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">interface \"port3\"</text><text x=\"36\" y=\"120\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">gateway 10.0.1.1</text><text x=\"36\" y=\"144\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">netmask /24</text><text x=\"36\" y=\"168\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">range .100-.199</text><line x1=\"206\" y1=\"121\" x2=\"262\" y2=\"121\" stroke=\"var(--fg-3)\" stroke-width=\"2\"/><polygon points=\"262,115 272,121 262,127\" fill=\"var(--fg-3)\"/><text x=\"238\" y=\"111\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--fg-3)\">serves</text><rect x=\"274\" y=\"91\" width=\"104\" height=\"60\" rx=\"6\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"326\" y=\"116\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">port3</text><text x=\"326\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-2)\" style=\"font-family: var(--font-mono)\">10.0.1.1/24</text><line x1=\"378\" y1=\"121\" x2=\"420\" y2=\"121\" stroke=\"var(--fg-3)\" stroke-width=\"2\"/><rect x=\"422\" y=\"91\" width=\"128\" height=\"60\" rx=\"6\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\"/><text x=\"486\" y=\"116\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">lan-client</text><text x=\"486\" y=\"136\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-2)\">asks for a lease</text><rect x=\"422\" y=\"166\" width=\"128\" height=\"40\" rx=\"6\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><text x=\"486\" y=\"191\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-3)\">a separate DHCP box</text><line x1=\"430\" y1=\"187\" x2=\"542\" y2=\"187\" stroke=\"var(--fg-2)\" stroke-width=\"1.5\"/></svg>",
+      "caption": "Gold: the DHCP server object, stored inside the FortiGate with its own gateway, netmask and range. The dashed, struck box is the separate device it is not.",
+      "example": {
+        "title": "The LAN's DHCP server on the lab VM",
+        "code": "FGT-VM64-KVM-7AZDLS # show system dhcp server\nconfig system dhcp server\n    edit 1\n        set dns-service default\n        set ntp-service local\n        set default-gateway 10.0.1.1\n        set netmask 255.255.255.0\n        set interface \"port3\"\n        config ip-range\n            edit 1\n                set start-ip 10.0.1.100\n                set end-ip 10.0.1.199\n            next\n        end\n    next\nend",
+        "explain": "`set interface \"port3\"` is the only link to the interface. `default-gateway`, `netmask` and the `ip-range` are the server's own values: re-address port3 and these lines still say 10.0.1.x until you change them. Captured on the lab VM (FortiOS 8.0.3) over SSH on 2026-12-16, with blank prompt lines removed and each command shown after the prompt it was typed at."
+      }
+    },
+    {
+      "node": "fortios-get-prints-all-values",
+      "heading": "`get` lists every field of an entry, defaults included",
+      "predict": "`show` prints three `set` lines for DHCP server 2. Will `get` on the same entry print more lines, fewer, or the same?",
+      "paragraphs": [
+        "Inside an entry, `get` lists that entry's configuration including default and customized values. `show` tells you what someone changed; `get` tells you everything the entry is doing. Use `get` when a missing line matters: `show` has no `lease-time`, and `get` prints `lease-time : 604800`.",
+        "Outside `config`, `get` also reads state, as in `get system status`, which you can abbreviate to `g sy stat`.",
+        "A third command came up in the Tutor session: `show full-configuration`. None of this week's FortiOS 8.0 pages names it, so this page doesn't claim how it differs from `get`. In the lab you run `show`, `get` and `show full-configuration` on port3 and write down what each prints: the line format, which fields appear, and whether defaults are among them."
+      ],
+      "figure": "<svg role=\"img\" aria-label=\"A grid of six DHCP server fields against three commands. show prints the three set fields only. get prints all six, defaults included. The show full-configuration column is a dashed box with a question mark, to be tested in the lab.\" viewBox=\"0 0 560 232\"><text x=\"250\" y=\"24\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-2)\" style=\"font-family: var(--font-mono)\">show</text><text x=\"330\" y=\"24\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">get</text><text x=\"466\" y=\"24\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--fg-3)\" style=\"font-family: var(--font-mono)\">show full-configuration</text><rect x=\"304\" y=\"36\" width=\"52\" height=\"176\" rx=\"8\" fill=\"var(--accent-muted)\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/><text x=\"10\" y=\"64\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">interface</text><text x=\"150\" y=\"64\" font-size=\"11\" fill=\"var(--fg-3)\">set</text><circle cx=\"250\" cy=\"60\" r=\"6\" fill=\"var(--fg-2)\"/><circle cx=\"330\" cy=\"60\" r=\"6\" fill=\"var(--accent)\"/><text x=\"10\" y=\"92\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">default-gateway</text><text x=\"150\" y=\"92\" font-size=\"11\" fill=\"var(--fg-3)\">set</text><circle cx=\"250\" cy=\"88\" r=\"6\" fill=\"var(--fg-2)\"/><circle cx=\"330\" cy=\"88\" r=\"6\" fill=\"var(--accent)\"/><text x=\"10\" y=\"120\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">netmask</text><text x=\"150\" y=\"120\" font-size=\"11\" fill=\"var(--fg-3)\">set</text><circle cx=\"250\" cy=\"116\" r=\"6\" fill=\"var(--fg-2)\"/><circle cx=\"330\" cy=\"116\" r=\"6\" fill=\"var(--accent)\"/><text x=\"10\" y=\"148\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">lease-time</text><text x=\"150\" y=\"148\" font-size=\"11\" fill=\"var(--fg-3)\">default</text><circle cx=\"250\" cy=\"144\" r=\"6\" fill=\"none\" stroke=\"var(--fg-3)\" stroke-width=\"1.5\"/><circle cx=\"330\" cy=\"144\" r=\"6\" fill=\"var(--accent)\"/><text x=\"10\" y=\"176\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">vci-match</text><text x=\"150\" y=\"176\" font-size=\"11\" fill=\"var(--fg-3)\">default</text><circle cx=\"250\" cy=\"172\" r=\"6\" fill=\"none\" stroke=\"var(--fg-3)\" stroke-width=\"1.5\"/><circle cx=\"330\" cy=\"172\" r=\"6\" fill=\"var(--accent)\"/><text x=\"10\" y=\"204\" font-size=\"12\" fill=\"var(--fg-1)\" style=\"font-family: var(--font-mono)\">status</text><text x=\"150\" y=\"204\" font-size=\"11\" fill=\"var(--fg-3)\">default</text><circle cx=\"250\" cy=\"200\" r=\"6\" fill=\"none\" stroke=\"var(--fg-3)\" stroke-width=\"1.5\"/><circle cx=\"330\" cy=\"200\" r=\"6\" fill=\"var(--accent)\"/><rect x=\"400\" y=\"36\" width=\"132\" height=\"176\" rx=\"8\" fill=\"none\" stroke=\"var(--line-2)\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><text x=\"466\" y=\"118\" text-anchor=\"middle\" font-size=\"28\" fill=\"var(--fg-3)\">?</text><text x=\"466\" y=\"148\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-3)\">compare it</text><text x=\"466\" y=\"166\" text-anchor=\"middle\" font-size=\"12\" fill=\"var(--fg-3)\">in the lab</text></svg>",
+      "caption": "Filled dot: printed. Hollow dot: left out. The dashed column is the open question you settle on port3 in the lab.",
+      "example": {
+        "title": "The same DHCP entry through `show` and `get`",
+        "code": "FGT-VM64-KVM-7AZDLS # show system dhcp server 2\nconfig system dhcp server\n    edit 2\n        set default-gateway 10.0.1.1\n        set netmask 255.255.255.0\n        set interface \"port3\"\n    next\nend\n\nFGT-VM64-KVM-7AZDLS # config system dhcp server\nFGT-VM64-KVM-7AZDLS (server) # edit 2\nFGT-VM64-KVM-7AZDLS (2) # get\nid                  : 2\nstatus              : enable\nlease-time          : 604800\n...\ndefault-gateway     : 10.0.1.1\nnetmask             : 255.255.255.0\ninterface           : port3\n...\nvci-match           : disable\n...",
+        "explain": "`show` prints three lines. `get` prints every field, including defaults such as `lease-time : 604800` and `vci-match : disable` that `show` never mentions. The `get` output is trimmed from about 45 lines (`...` marks cuts). Entry 2 was a throwaway second entry for this comparison. Captured on the lab VM (FortiOS 8.0.3) over SSH on 2026-12-16, with blank prompt lines removed and each command shown after the prompt it was typed at."
+      }
+    }
+  ],
+  "summary": [
+    "`show` prints only values that differ from the default, so a missing line means the field is at its default, not unset.",
+    "`next` saves the entry, `end` saves and leaves `config`, and `abort` drops only what no earlier `next` saved.",
+    "`set` on a list field such as `allowaccess` replaces the whole list; `append` and `unselect` add or remove one option.",
+    "The DHCP server is a `config system dhcp server` entry on the FortiGate, tied to an interface by `interface` and holding its own range, netmask and gateway.",
+    "`get` inside an entry prints every field, defaults included; how it compares with `show full-configuration` is yours to find on port3."
+  ],
+  "quiz": [
+    {
+      "id": "q1-missing-mode-line",
+      "nodes": [
+        "fortios-show-non-default-only"
+      ],
+      "cue": "familiar",
+      "prompt": "`show system interface port2` prints `set vdom`, `set type` and `set snmp-index`, and no `mode` or `allowaccess` line. A colleague says port2 has no addressing mode and no access settings. What do you tell them?",
+      "answer": "Both fields exist and hold their defaults. `show` leaves default values out, so missing lines mean default, not unset.",
+      "why": "`show` prints only values that differ from the default."
+    },
+    {
+      "id": "q2-next-then-abort",
+      "nodes": [
+        "fortios-next-end-save-abort"
+      ],
+      "cue": "familiar",
+      "prompt": "In `config system interface` you `edit port3`, `append allowaccess https`, `next`, then `edit port1`, `set allowaccess ping`, `abort`. What is port3's and port1's `allowaccess` now?",
+      "answer": "port3 has `https` added (saved by `next`). port1 is unchanged, because `abort` dropped the pending `set`.",
+      "why": "`next` saves the entry, and `abort` discards only what is still unsaved."
+    },
+    {
+      "id": "q3-abort-new-admin",
+      "nodes": [
+        "fortios-next-end-save-abort"
+      ],
+      "cue": "new",
+      "prompt": "You type `config system admin`, `edit \"ops\"`, then two `set` lines, and realise you don't want this account at all. What do you type so that no `ops` admin is saved?",
+      "answer": "`abort`, before any `next` or `end`.",
+      "why": "The new entry is still pending; `abort` leaves without saving, while `next` or `end` would save it."
+    },
+    {
+      "id": "q4-group-members",
+      "nodes": [
+        "fortios-set-replaces-list"
+      ],
+      "cue": "new",
+      "prompt": "A user group's `member` list is A, B, C, D. You want only B removed. Which command do you type, and what would `set member B` have done instead?",
+      "answer": "`unselect member B`. `set member B` would have replaced the list, leaving B as the only member.",
+      "why": "`set` on a list removes the previous configuration; `unselect` removes one option."
+    },
+    {
+      "id": "q5-add-snmp-on-wan",
+      "nodes": [
+        "fortios-set-replaces-list"
+      ],
+      "cue": "familiar",
+      "prompt": "You manage the box over SSH through port1, whose `allowaccess` is `ping https ssh`. You need to add `snmp`. Write the line, and say what `set allowaccess snmp` would have done to your next SSH login.",
+      "answer": "`append allowaccess snmp`. `set allowaccess snmp` leaves only `snmp`, so SSH to port1 would no longer be allowed.",
+      "why": "`set` replaces the whole list; `append` adds to it."
+    },
+    {
+      "id": "q6-same-subnet-error",
+      "nodes": [
+        "fortigate-dhcp-server-own-settings"
+      ],
+      "cue": "new",
+      "prompt": "port3 already has DHCP server 1 for 10.0.1.100-199. You create server 2 on port3 and give it the range 10.0.1.200-210. FortiOS answers `Another DHCP server with the same subnet has already been created` and discards the range. What does this tell you, and how do you add those addresses?",
+      "answer": "Each server is an object tied to an interface's network, and one already serves that subnet. Add a second `ip-range` to server 1 instead (it allows up to ten).",
+      "why": "A server keeps its own ranges, and a server-mode entry holds up to ten of them."
+    },
+    {
+      "id": "q7-readdress-lan",
+      "nodes": [
+        "fortigate-dhcp-server-own-settings"
+      ],
+      "cue": "familiar",
+      "prompt": "You move port3 to 192.168.50.1/24. Clients now get 10.0.1.x addresses with gateway 10.0.1.1. Which lines do you change, and where are they?",
+      "answer": "In `config system dhcp server`, the entry with `interface \"port3\"`: `default-gateway`, `netmask` if it changed, and the `ip-range` start and end IPs.",
+      "why": "The server stores its own range, netmask and gateway; re-addressing the interface changes none of them."
+    },
+    {
+      "id": "q8-lease-time-missing",
+      "nodes": [
+        "fortios-get-prints-all-values",
+        "fortios-show-non-default-only"
+      ],
+      "cue": "familiar",
+      "prompt": "A teammate says the LAN DHCP server has no lease time because `show system dhcp server` doesn't list one. What do you run to settle it, and what kind of value do you expect?",
+      "answer": "`config system dhcp server`, `edit <id>`, `get`. It prints `lease-time` with its default value (604800 on the lab VM).",
+      "why": "`show` omits defaults; `get` lists default and customized values."
+    }
+  ],
+  "lab": {
+    "title": "Build the base box from the console and back it up to your host",
+    "steps": [
+      "Use the lab VM fgt80 from `labs/fortinet/`; `labs/fortinet/lab reset fgt80 clean` brings it back at any time. Start it with `lab isp up`, `lab client up` and `virsh -c qemu:///system start fgt80`. First, the two Week 0 checks: run `lab gui fgt80` and open the GUI from your phone or another computer, then run `lab client renew` and `lab client sh 'ping -c 3 10.0.1.1'`. Record both results in `courses/fortinet-sdwan-nse4-nse5/outputs/week-01.md`.",
+      "Read what the trial gives you. On the console (`lab console fgt80`), run `get system status` and find `License Status` and `VM Resources`. The permanent trial allows one copy per FortiCloud account, at most 1 CPU and 2 GB, three interfaces, three firewall policies and three routes, and no FortiCare or FortiGuard support. FortiGuard is the paid signature and lookup service that the FortiGate validates over the Internet. If the status ever reads `Invalid`, firewall policies stop working. FortiAI (the assistant and CLI Code Lab) needs a FortiAI subscription or an OpenAI key, and each admin profile allows or blocks it. In the GUI, find its icon in the banner and note whether it accepts a question. Then use the FortiGate Upgrade Path Tool to list the path from 7.4.x to 8.0.3 for FortiGate-VM64. Upgrading to the next minor or major version needs a valid Firmware & General Updates (FMWR) license, so don't upgrade fgt80. Write all of this in `week-01.md`.",
+      "Start the timed attempt. Run `execute factoryreset keepvmlicense` (`keepvmlicense` keeps the trial), log back in on the console as `admin`, and set a password. Start a 20-minute timer. Set port1 to `mode dhcp` with `allowaccess ping https ssh` (the lab's GUI forward and SSH use port1), and port3 to `ip 10.0.1.1 255.255.255.0` with `allowaccess ping https ssh`. Once a list exists, change it with `append` or `unselect`, and run `show` before each `next`.",
+      "Restrict admin access. In `config system accprofile`, create a profile `ro` with read-only groups such as `set sysgrp read` and `set netgrp read`. In `config system admin`, create `ops` with `set accprofile \"ro\"`, a password, `set trusthost1 10.0.1.0 255.255.255.0` and `set trusthost2 10.101.0.254 255.255.255.255` (your host on WAN1), and give `admin` the same two trusted hosts. Once every admin has trusted hosts, admin access on each interface works only from them, except ping. Prove it: SSH from your host works, but `lab isp sh 'ssh -o BatchMode=yes -o ConnectTimeout=5 admin@10.101.0.50'` from 10.101.0.1 does not. Keep a `lab console fgt80` session open while you test.",
+      "Serve the LAN. In `config system dhcp server`, run `edit 0`, then `set interface \"port3\"`, `set netmask 255.255.255.0`, `set default-gateway 10.0.1.1` and `set dns-service default`, and add `config ip-range` entry 1 from 10.0.1.100 to 10.0.1.199. Before `next`, run `get` and read `vci-match`. When it is enabled, the server answers only requests whose vendor class ID matches `vci-string`. The course's lab notes record new 8.0 entries that served only FortiSwitch and FortiExtender until `set vci-match disable`; a CLI-made entry on fgt80 showed `disable`, so read yours. Then run `lab client renew` and `lab client sh 'ip -4 addr show lan'`. When the address is in 10.0.1.100-199, stop the timer and write the time in `week-01.md`.",
+      "Untimed from here. On port3, run `show system interface port3`, then `show full-configuration system interface port3` (use `?` if that form is refused), then `get` inside `config system interface` / `edit port3`. In `week-01.md`, write how the three differ: line format, which fields appear, and whether defaults are included.",
+      "Back up to your host as `admin`. On 8.0.3, `execute backup config` no longer offers SCP or TFTP, so use `execute export config`. Enable SCP with `config system global`, `set admin-scp enable`, `end`. Then run `execute export config standard secrypt scp <repo>/courses/fortinet-sdwan-nse4-nse5/outputs/week-01-fgt80.conf 10.0.1.254 <host-user> <host-password> <backup-password>`; 10.0.1.254 is your host on the LAN, and its SSH server must accept the login. Secrypt encrypts only the secrets and leaves the rest as readable text. Export a second copy with `full encrypted`, which encrypts the whole file, and open both with `head`. Obfuscated files can't be restored, and the export has no unprotected option. Log in as `ops` and try the same export: a read-only System profile can't back up. Then restore the encrypted copy with `execute restore config scp ...` plus its password. Restoring overwrites the configuration and may reboot. Check that `show system dhcp server` is back.",
+      "Break it, then fix it. Plant one fault, such as `set allowaccess ping` on port3, `set vci-match enable` with `set vci-string \"none\"` on the DHCP server, or a trusted host that leaves out 10.0.1.0/24. Then diagnose it from lan-client's symptoms using only `diagnose sniffer packet port3 '<filter>' 4`, `diagnose debug flow filter addr <client-ip>` with `diagnose debug flow trace start <count>` and `diagnose debug enable` (then `diagnose debug disable`), and `diagnose sys session list`. Fix it and take a fresh secrypt export into `outputs/`. In `week-01.md`, write the fault, the evidence and the fix."
+    ],
+    "done": "Starting from `execute factoryreset keepvmlicense`, you reached a LAN where lan-client gets a 10.0.1.x lease from the FortiGate's own DHCP server, and admin access works only over the protocols and trusted hosts you chose. You did it in under 20 minutes from the console, without the GUI. A secrypt backup of the result is in `outputs/`. That is the Week 1 milestone, N4-D1a."
+  }
+}

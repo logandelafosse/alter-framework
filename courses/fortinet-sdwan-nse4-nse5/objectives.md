@@ -35,7 +35,7 @@ Always-open references:
 **1.1 Initial configuration** (step N4-D1a)
 - Factory defaults, basic setup: https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/954635/getting-started
 - FortiGuard licenses: https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/42459/fortiguard · https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/206588/fortiguard-settings
-- Administrative access: https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/294491/administrator-profiles · https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/119030/management-access
+- Administrative access: https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/294491/administrator-profiles · https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/574723/interface-settings · https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/14906/administrator-account-options
 - DHCP server: https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/783526/dhcp-servers-and-relays
 - Configuration backup and restore: https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/702257/configuration-backup-and-restore
 - Firmware upgrades: https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/596131/upgrading-individual-devices · https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/849341/upgrading-all-devices
